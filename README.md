@@ -1,8 +1,23 @@
 # Halves
 
+![A Halves picture: circles of every size in red, blue, yellow and green, split down from big discs to dust](docs/hero.png)
+
 Tap a circle and it splits into four, each half as wide. Eight sizes, from big discs down to dust. Every shape is a note, and the picture plays its own groove.
 
 An homage to a little circle-splitting toy from the early iPad years.
+
+**▶ [Play Halves](https://walkadwill.github.io/halves/)** on your phone or tablet. No install, no account, works offline.
+
+## Gallery
+
+Every picture below was drawn by the app itself, one tap at a time.
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/sample-mosaic.png" width="240" alt="Mosaic palette circles"> | <img src="docs/sample-ink.png" width="240" alt="Ink palette circles with rich shading"> | <img src="docs/sample-celadon.png" width="240" alt="Celadon palette rounded squares"> |
+| **Mosaic** · circles | **Ink** · rich shading | **Celadon** · rounded |
+| <img src="docs/sample-dusk.png" width="240" alt="Dusk palette squares"> | <img src="docs/sample-quilt.png" width="240" alt="Quilt mode, quartered circles with prints"> | <img src="docs/sample-quilt2.png" width="240" alt="Quilt mode, two-colour Drunkard's Path with binding"> |
+| **Dusk** · squares | **Quilt** · quartered circles, prints | **Quilt** · two-colour Drunkard's Path, binding |
 
 ## Play
 
