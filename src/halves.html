@@ -151,6 +151,21 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <p class="small">How far each shape's hue and lightness drift from its palette colour.</p>
     <h2>Shape</h2>
     <div class="row" id="shapes"></div>
+    <div id="quiltOpts" class="pane" hidden>
+      <h2>Quilt block</h2>
+      <div class="row" id="qBlock"></div>
+      <h2>Fabric mix</h2>
+      <div class="row" id="qMix"></div>
+      <h2>Value</h2>
+      <div class="row" id="qValue"></div>
+      <p class="small">Contrast between circle and background matters more than colour.</p>
+      <h2>Quilting lines</h2>
+      <div class="row" id="qLines"></div>
+      <h2>Prints</h2>
+      <div class="row" id="qPrints"></div>
+      <h2>Binding</h2>
+      <div class="row" id="qBind"></div>
+    </div>
     <h2>Background</h2>
     <div class="row" id="bgs"></div>
   </div>
@@ -300,7 +315,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   };
   const colourOf = n => shade(colours()[n.ci] ?? colours()[0], n.v);
   // node: x,y = top-left in cell units, s = side in cell units, d = depth, ci = palette colour index, v = shade offset, kids = null | [4]
-  const node = (x, y, s, d, ci, v, born, fx, fy) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy }; n.c = colourOf(n); return n; };
+  const node = (x, y, s, d, ci, v, born, fx, fy, q) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy, q: q ?? ((Math.random() * 2147483647) | 0) }; n.c = colourOf(n); return n; };
 
   // ---------- layout: a grid of square root cells, two across the short side ----------
   function layout() {
@@ -320,7 +335,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const easeOut = t => 1 - Math.pow(1 - t, 3);
   const easeBack = t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
-  const SHAPES = ["Circle", "Square", "Rounded"];
+  const SHAPES = ["Circle", "Square", "Rounded", "Quilt"];
   let shape = 0;
   function shapePath(g, x, y, r) {
     g.beginPath();
@@ -328,12 +343,94 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     else if (shape === 2 && g.roundRect) g.roundRect(x - r, y - r, 2 * r, 2 * r, r * 0.38);
     else g.rect(x - r, y - r, 2 * r, 2 * r);
   }
+
+  // ---------- quilt: each shape becomes a pieced block; its fabrics come from a per-block seed, so they stay put ----------
+  const Q_BLOCKS = ["Quartered circle", "Drunkard's Path", "Half-square triangles"];
+  const Q_MIX = ["Scrappy", "Controlled", "Two-colour"];
+  const Q_VALUE = ["Light on dark", "Dark on light", "Mixed"];
+  const Q_LINES = ["None", "Grid", "Echo"];
+  const Q_PRINTS = ["Off", "Some"];
+  let qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1;
+  const seeded = q => () => { q |= 0; q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  function pools() {                                     // palette indices split into lighter and darker halves
+    const cols = colours(), idx = cols.map((_, i) => i).sort((a, b) => hexToHsl(cols[b])[2] - hexToHsl(cols[a])[2]);
+    const half = Math.ceil(idx.length / 2), light = idx.slice(0, half), dark = idx.slice(idx.length - half);
+    return { light, dark, all: idx, lightest: idx[0], darkest: idx[idx.length - 1] };
+  }
+  function blockFabrics(n) {                             // { bg: [4 colours], fg: [4 colours] } for one block
+    const r = seeded(n.q || 1), cols = colours(), p = pools(), amp = SHADES[shading];
+    const fgPool = qValue === 0 ? p.light : qValue === 1 ? p.dark : p.all;
+    const bgPool = qValue === 0 ? p.dark : qValue === 1 ? p.light : p.all;
+    const tone = ci => shade(cols[ci % cols.length], { h: (n.v?.h || 0) + (r() * 2 - 1) * amp.h, l: (n.v?.l || 0) + (r() * 2 - 1) * amp.l });
+    const pick = pool => pool[Math.floor(r() * pool.length)];
+    if (qMix === 2) {                                    // two-colour: the palette's lightest and darkest, alternating like a classic two-colour quilt
+      const A = qValue === 1 ? p.darkest : p.lightest, B = qValue === 1 ? p.lightest : p.darkest;
+      return { fg: [A, B, B, A].map(tone), bg: [B, A, A, B].map(tone) };
+    }
+    if (qMix === 1) {                                    // controlled: two fabrics for the circle, two for the background
+      const f = [pick(fgPool), pick(fgPool)], b = [pick(bgPool), pick(bgPool)];
+      return { fg: [f[0], f[1], f[1], f[0]].map(tone), bg: [b[0], b[1], b[1], b[0]].map(tone) };
+    }
+    return { fg: [0, 1, 2, 3].map(() => tone(pick(fgPool))), bg: [0, 1, 2, 3].map(() => tone(pick(bgPool))) };
+  }
+  function printOn(g, x, y, w, h, colour, r) {           // dots or stripes inside the current clip
+    const [, , l] = hexToHsl(colour.length === 7 ? colour : "#808080");
+    g.fillStyle = g.strokeStyle = l > 0.6 ? "rgba(20,20,24,0.45)" : "rgba(255,255,255,0.55)";
+    const step = Math.max(3, Math.min(w, h) / 5);
+    if (r() < 0.5) { for (let yy = y + step / 2; yy < y + h; yy += step) for (let xx = x + step / 2; xx < x + w; xx += step) { g.beginPath(); g.arc(xx, yy, step * 0.18, 0, 7); g.fill(); } }
+    else { g.lineWidth = Math.max(0.8, step * 0.22); g.beginPath(); for (let t = -h; t < w + h; t += step) { g.moveTo(x + t, y); g.lineTo(x + t + h, y + h); } g.stroke(); }
+  }
+  function drawBlock(g, cx, cy, half, n) {
+    if (half < 0.4) return;
+    const f = blockFabrics(n), r = seeded((n.q || 1) ^ 0x5bd1e995), x0 = cx - half, y0 = cy - half, q = half;   // q = side of one quarter
+    const quads = [[x0, y0], [cx, y0], [x0, cy], [cx, cy]];
+    const piece = (path, colour) => {
+      g.save(); path(); g.fillStyle = colour; g.fill();
+      if (qPrints === 1 && half > 6 && r() < 0.07) { g.clip(); printOn(g, cx - half, cy - half, half * 2, half * 2, colour, r); }
+      g.restore();
+    };
+    if (qBlock === 0) {                                  // quartered circle on a four-patch
+      quads.forEach(([x, y], i) => piece(() => { g.beginPath(); g.rect(x, y, q, q); }, f.bg[i]));
+      const R = half * 0.9, starts = [Math.PI, -Math.PI / 2, Math.PI / 2, 0];
+      starts.forEach((a, i) => piece(() => { g.beginPath(); g.moveTo(cx, cy); g.arc(cx, cy, R, a, a + Math.PI / 2); g.closePath(); }, f.fg[i]));
+    } else if (qBlock === 1) {                           // Drunkard's Path: each quarter has a quarter-circle in one corner
+      quads.forEach(([x, y], i) => {
+        piece(() => { g.beginPath(); g.rect(x, y, q, q); }, f.bg[i]);
+        const c = Math.floor(r() * 4), ax = c % 2 ? x + q : x, ay = c > 1 ? y + q : y;
+        const a0 = [0, Math.PI / 2, -Math.PI / 2, Math.PI][c];
+        piece(() => { g.beginPath(); g.moveTo(ax, ay); g.arc(ax, ay, q * 0.72, a0, a0 + Math.PI / 2); g.closePath(); }, f.fg[i]);
+      });
+    } else {                                             // half-square triangles turning as a pinwheel
+      quads.forEach(([x, y], i) => {
+        piece(() => { g.beginPath(); g.rect(x, y, q, q); }, f.bg[i]);
+        const corners = [[x, y], [x + q, y], [x + q, y + q], [x, y + q]], o = [0, 1, 3, 2][i];
+        piece(() => { g.beginPath(); g.moveTo(...corners[o]); g.lineTo(...corners[(o + 1) % 4]); g.lineTo(...corners[(o + 3) % 4]); g.closePath(); }, f.fg[i]);
+      });
+    }
+    if (qLines && half > 5) {                            // quilting stitches
+      g.save(); g.strokeStyle = "rgba(255,255,255,0.38)"; g.lineWidth = Math.max(0.6, half * 0.018);
+      g.setLineDash([Math.max(1.5, half * 0.06), Math.max(1.5, half * 0.05)]);
+      g.beginPath();
+      if (qLines === 1) { g.moveTo(cx, y0); g.lineTo(cx, cy + half); g.moveTo(x0, cy); g.lineTo(cx + half, cy); }
+      else { g.arc(cx, cy, half * 0.62, 0, 7); g.moveTo(cx + half * 0.32, cy); g.arc(cx, cy, half * 0.32, 0, 7); }
+      g.stroke(); g.restore();
+    }
+  }
+  function drawBinding(g, scale, ox, oy) {               // a border around the whole quilt
+    if (shape !== 3 || qBind < 0) return;
+    const w = cols * scale, h = rows * scale, b = Math.max(3, scale * 0.045);
+    g.fillStyle = colours()[qBind % colours().length];
+    g.fillRect(ox, oy, w, b); g.fillRect(ox, oy + h - b, w, b); g.fillRect(ox, oy, b, h); g.fillRect(ox + w - b, oy, b, h);
+  }
+
   function drawLeaf(g, n, now, scale, ox, oy) {
     const k = DUR && now !== Infinity ? Math.min(1, Math.max(0, (now - n.born) / DUR)) : 1;
     const tx = n.x + n.s / 2, ty = n.y + n.s / 2;
     let cx = n.fx + (tx - n.fx) * easeOut(k), cy = n.fy + (ty - n.fy) * easeOut(k);
     if (land) [cx, cy] = [cy, cx];
-    const r = (n.s / 2) * 0.94 * (k >= 1 ? 1 : Math.max(0, easeBack(k)));
+    const grow = k >= 1 ? 1 : Math.max(0, easeBack(k));
+    if (shape === 3) { drawBlock(g, ox + cx * scale, oy + cy * scale, (n.s / 2) * scale * grow, n); return; }
+    const r = (n.s / 2) * 0.94 * grow;
     shapePath(g, ox + cx * scale, oy + cy * scale, Math.max(0.35, r * scale));
     g.fillStyle = n.c; g.fill();
   }
@@ -371,6 +468,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
         drawLeaf(bctx, n, Infinity, L, OX, OY); drawLeaf(ctx, n, Infinity, L, OX, OY); live.delete(n);
       } else { drawLeaf(ctx, n, now, L, OX, OY); growing = true; }
     }
+    drawBinding(ctx, L, OX, OY);
     if (growing || now < animUntil) requestAnimationFrame(draw);
   }
   const kick = () => { animUntil = performance.now() + DUR + 40; requestAnimationFrame(draw); };
@@ -414,14 +512,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function recolour(n) {
     const prev = { ci: n.ci, v: n.v, c: n.c }, ci = sw >= 0 ? sw : pickIdx(n.ci);
     if (ci === n.ci && !SHADES[shading].l) return null;
-    n.ci = ci; n.v = jitter(null); n.c = colourOf(n); n.born = 0;
+    n.ci = ci; n.v = jitter(null); n.c = colourOf(n); n.born = 0; prev.q = n.q; n.q = (Math.random() * 2147483647) | 0;
     if (!live.has(n)) { eraseOnBase(n); drawLeaf(bctx, n, Infinity, L, OX, OY); }
     return { t: "paint", n, prev };
   }
   function revert(op) {
     if (op.t === "place") roots.delete(op.key);
     else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + op.n.s / 2; op.n.fy = op.n.y + op.n.s / 2; }
-    else if (op.t === "paint") { op.n.ci = op.prev.ci; op.n.v = op.prev.v; op.n.c = op.prev.c; }
+    else if (op.t === "paint") { op.n.ci = op.prev.ci; op.n.v = op.prev.v; op.n.c = op.prev.c; if (op.prev.q != null) op.n.q = op.prev.q; }
     else if (op.t === "clear") roots = op.prev;
   }
 
@@ -746,7 +844,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     };
     chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
-    chips("shapes", SHAPES, () => shape, i => { shape = i; rebuildBase(); draw(); drawPreview(); });
+    chips("shapes", SHAPES, () => shape, i => { shape = i; $("quiltOpts").hidden = shape !== 3; rebuildBase(); draw(); drawPreview(); });
+    const qset = fn => i => { fn(i); rebuildBase(); draw(); drawPreview(); };
+    chips("qBlock", Q_BLOCKS, () => qBlock, qset(i => { qBlock = i; }));
+    chips("qMix", Q_MIX, () => qMix, qset(i => { qMix = i; }));
+    chips("qValue", Q_VALUE, () => qValue, qset(i => { qValue = i; }));
+    chips("qLines", Q_LINES, () => qLines, qset(i => { qLines = i; }));
+    chips("qPrints", Q_PRINTS, () => qPrints, qset(i => { qPrints = i; }));
+    chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, qset(i => { qBind = i - 1; }));
+    [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
+    $("quiltOpts").hidden = shape !== 3;
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
     chips("beats", BEATS, () => beat, i => { setBeat(i); if (soundOn) ensureAudio(); });
     chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
@@ -786,12 +893,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const pad = 8, u = Math.min(r.height - pad * 2, (r.width - pad * 2) / 5), ox = (r.width - u * 5) / 2, oy = (r.height - u) / 2;
     let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
     const amp = SHADES[shading];
-    for (const [x, y, s, ci] of SAMPLE) {
+    SAMPLE.forEach(([x, y, s, ci], i) => {
       const v = { h: (rnd() * 2 - 1) * amp.h, l: (rnd() * 2 - 1) * amp.l };
       const cols = colours();
+      if (shape === 3) { drawBlock(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }); return; }
       shapePath(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, Math.max(0.6, s / 2 * 0.94 * u));
       g.fillStyle = shade(cols[ci % cols.length], v); g.fill();
-    }
+    });
   }
   function syncUi() {
     drawPreview();
@@ -842,6 +950,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const g = off.getContext("2d");
     g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(0, 0, off.width, off.height);
     paintAll(g, Infinity, L * k, OX * k, OY * k);
+    drawBinding(g, L * k, OX * k, OY * k);
     $("keepImg").src = off.toDataURL("image/png");
     closeSheets(); $("keep").hidden = false;
   };
@@ -878,8 +987,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
 
   // ---------- keep the picture across page updates ----------
-  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, k: n.kids ? n.kids.map(ser) : null });
-  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2); if (o.k) n.kids = o.k.map(de); return n; };
+  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, k: n.kids ? n.kids.map(ser) : null });
+  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); if (o.k) n.kids = o.k.map(de); return n; };
   // ---------- palette from a photo: tap colours in a picture (taken or imported); the photo never leaves the device ----------
   const PHOTO_KEY = "halves.photoPalette";
   const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -1031,12 +1140,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 3; }));
       pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
       soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0;
+      if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1 } = data.quilt);
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, photo: (PALETTES.find(p => p.photo) || {}).c }));
+  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
