@@ -68,6 +68,10 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .tab { font: 600 13px/1 var(--ui); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 10px 0; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--ink); color: var(--night); }
 .pane { display: grid; gap: 12px; }
+#preview { width: 100%; height: 92px; display: block; border-radius: 12px; border: 1px solid var(--rule); }
+.pal { display: inline-flex; align-items: center; gap: 7px; }
+.pdots { display: inline-flex; gap: 2px; }
+.pdots i { width: 7px; height: 7px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
 span.small, p.small { font-size: 12.5px; color: var(--muted); }
 #picker { position: fixed; inset: 0; z-index: 8; background: var(--night); display: flex; flex-direction: column; }
 #pc { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; cursor: crosshair; }
@@ -131,6 +135,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     </div>
   </div>
   <div class="pane" data-pane="look" role="tabpanel" hidden>
+    <canvas id="preview" aria-label="Sample of the current look"></canvas>
     <h2>Palette</h2>
     <div class="row" id="palettes"></div>
     <div class="row"><button class="t" id="photoBtn" type="button">Palette from a photo</button><input type="file" id="photoIn" accept="image/*" hidden><span class="small">Take or pick a photo, then tap its colours</span></div>
@@ -216,6 +221,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   ];
   let bg = 0;
   function applyBg() {
+    setTimeout(drawPreview, 0);
     const b = BGS[bg], s = document.documentElement.style;
     document.body.style.background = b.c;
     s.setProperty("--glyph", b.light ? "rgba(20, 22, 26, 0.42)" : "rgba(236, 238, 241, 0.32)");
@@ -670,6 +676,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     document.querySelectorAll("#settings .tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     document.querySelectorAll("#settings .pane").forEach(p => { p.hidden = p.dataset.pane !== name; });
     $("settings").scrollTop = 0;
+    if (name === "look") drawPreview();
   }
   document.querySelectorAll("#settings .tab").forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
   $("scrim").onclick = closeSheets;
@@ -679,7 +686,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const pb = $("palettes"); pb.textContent = "";
     PALETTES.forEach((p, i) => {
       const b = document.createElement("button");
-      b.className = "t"; b.type = "button"; b.textContent = p.name;
+      b.className = "t pal"; b.type = "button"; b.textContent = p.name;
+      const dots = document.createElement("span"); dots.className = "pdots"; dots.setAttribute("aria-hidden", "true");
+      for (const c of p.c) { const i = document.createElement("i"); i.style.background = c; dots.append(i); }
+      b.append(dots);
       b.setAttribute("aria-pressed", String(i === pal));
       b.onclick = () => setPalette(i);
       pb.append(b);
@@ -708,8 +718,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     };
     chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
-    chips("shapes", SHAPES, () => shape, i => { shape = i; rebuildBase(); draw(); });
-    chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; });
+    chips("shapes", SHAPES, () => shape, i => { shape = i; rebuildBase(); draw(); drawPreview(); });
+    chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
     chips("beats", BEATS, () => beat, i => { setBeat(i); if (soundOn) ensureAudio(); });
     const bb = $("bgs"); bb.textContent = "";
     BGS.forEach((x, i) => {
@@ -729,7 +739,33 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
     buildPickers(); syncUi(); rebuildBase(); draw();
   }
+  // A fixed little composition that shows the current palette, shading, shape and background without touching the picture.
+  const SAMPLE = [                                       // [x, y, size, colour index], in units of the strip's height
+    [0, 0, 1, 0],
+    [1, 0, .5, 1], [1.5, 0, .5, 2], [1, .5, .5, 3], [1.5, .5, .5, 4],
+    [2, 0, .5, 4], [2.5, 0, .25, 0], [2.75, 0, .25, 1], [2.5, .25, .25, 2], [2.75, .25, .25, 3], [2, .5, .5, 2], [2.5, .5, .5, 1],
+    [3, 0, 1, 3],
+    [4, 0, .5, 0], [4.5, 0, .5, 0], [4, .5, .5, 0], [4.5, .5, .25, 2], [4.75, .5, .25, 4], [4.5, .75, .25, 1], [4.75, .75, .125, 3], [4.875, .75, .125, 0], [4.75, .875, .125, 2], [4.875, .875, .125, 4],
+  ];
+  function drawPreview() {
+    const cvs = $("preview"); if (!cvs) return;
+    const r = cvs.getBoundingClientRect(); if (!r.width) return;              // hidden tab: draw when it opens
+    const d = Math.min(window.devicePixelRatio || 1, 3);
+    cvs.width = Math.round(r.width * d); cvs.height = Math.round(r.height * d);
+    const g = cvs.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
+    g.fillStyle = BGS[bg].c; g.fillRect(0, 0, r.width, r.height);
+    const pad = 8, u = Math.min(r.height - pad * 2, (r.width - pad * 2) / 5), ox = (r.width - u * 5) / 2, oy = (r.height - u) / 2;
+    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const amp = SHADES[shading];
+    for (const [x, y, s, ci] of SAMPLE) {
+      const v = { h: (rnd() * 2 - 1) * amp.h, l: (rnd() * 2 - 1) * amp.l };
+      const cols = colours();
+      shapePath(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, Math.max(0.6, s / 2 * 0.94 * u));
+      g.fillStyle = shade(cols[ci % cols.length], v); g.fill();
+    }
+  }
   function syncUi() {
+    drawPreview();
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
     $("mPaint").setAttribute("aria-pressed", String(mode === "paint"));
