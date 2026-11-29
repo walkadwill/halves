@@ -82,6 +82,18 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .sheet p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); max-width: 46ch; }
 .sheet p.small { font-size: 12.5px; color: var(--muted); }
 
+#guide { position: fixed; inset: 0; z-index: 7; background: rgba(5, 6, 8, 0.72); display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+.gcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: 22px 20px 18px; width: min(380px, 100%); display: grid; gap: 12px; }
+.gcard h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
+.gcard p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
+.gart { height: 92px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink); font-size: 30px; }
+.gart i { display: block; border-radius: 50%; }
+.gdots { display: flex; gap: 6px; justify-content: center; }
+.gdots span { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); }
+.gdots span.on { background: var(--ink); }
+.gnav { justify-content: space-between; }
+.gshow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
+.gshow input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 #keep { position: fixed; inset: 0; z-index: 6; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 #keep img { max-width: 100%; max-height: 74%; border-radius: 4px; -webkit-touch-callout: default; user-select: auto; }
 #keep p { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
@@ -118,26 +130,45 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   <div class="row">
     <button class="t" id="soundBtn" type="button" aria-pressed="true">Sound</button>
     <button class="t" id="grooveBtn" type="button" aria-pressed="true">Groove</button>
+    <button class="t" id="harmBtn" type="button" aria-pressed="true">Harmonic</button>
   </div>
   <h2>Scale</h2>
   <div class="row" id="scales"></div>
   <h2>Voice</h2>
   <div class="row" id="voices"></div>
-  <h2>Touch</h2>
+  <h2>What a tap does</h2>
   <div class="row">
     <button class="t" id="mSplit" type="button" aria-pressed="true">Split</button>
-    <button class="t" id="mPaint" type="button" aria-pressed="false">Paint</button>
+    <button class="t" id="mPaint" type="button" aria-pressed="false">Recolour</button>
+  </div>
+  <p class="small" id="modeHint">Split: a tap divides a shape into four.</p>
+  <h2>Picture</h2>
+  <div class="row">
     <button class="t" id="clear" type="button">Clear</button>
     <button class="t" id="keepBtn" type="button">Keep picture</button>
   </div>
 </section>
 <section class="sheet" id="about" hidden aria-label="About">
   <h2>Halves</h2>
-  <p>Tap empty space to place a circle. Tap a circle and it splits into four, each half as wide. Eight sizes, from big discs down to dust. Drag a finger across to split everything it touches.</p>
-  <p>Paint mode recolours instead of splitting. Pick a palette and a background in settings. Colour hold makes every split keep its circle's colour. Keep picture gives you an image to press and save.</p>
-  <p>Every circle is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note from the scale you choose. The groove listens to the whole picture: big circles carry the bass, middle sizes the chords, small ones the plucks and dust the shimmer.</p>
+  <p>Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Eight sizes, from big discs down to dust. Drag a finger across to split everything it touches.</p>
+  <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Keep picture gives you an image to press and save.</p>
+  <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord.</p>
+  <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small">An homage to a little circle-splitting toy from the early iPad years.</p>
 </section>
+<div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
+  <div class="gcard">
+    <div class="gart" id="gArt" aria-hidden="true"></div>
+    <h2 id="gTitle"></h2>
+    <p id="gBody"></p>
+    <div class="gdots" id="gDots" aria-hidden="true"></div>
+    <div class="row gnav">
+      <button class="t" id="gBack" type="button">Back</button>
+      <button class="t" id="gNext" type="button" aria-pressed="true">Next</button>
+    </div>
+    <label class="gshow"><input type="checkbox" id="gShow" checked> Show this guide when Halves opens</label>
+  </div>
+</div>
 <div id="keep" hidden>
   <img id="keepImg" alt="Your Halves picture">
   <p>Press and hold the picture to save it.</p>
@@ -324,7 +355,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   ];
   const VOICES = ["Pad", "Pluck", "Bells", "Arpeggio"];
   const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BPM = 84, STEP = 60 / BPM / 4;
-  let soundOn = true, groove = true, scale = 0, voice = 1;
+  let soundOn = true, groove = true, harmonic = true, scale = 0, voice = 1;
   let ac = null, master = null, wet = null, winStart = 0, winCount = 0;
 
   function ensureAudio() {
@@ -338,7 +369,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
     const rev = ac.createConvolver(); rev.buffer = ir;
     const delay = ac.createDelay(1); delay.delayTime.value = STEP * 3;
-    const fb = ac.createGain(); fb.gain.value = 0.3;
+    const fb = ac.createGain(); fb.gain.value = 0.2;
     const dlp = ac.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 2400;
     wet = ac.createGain(); wet.gain.value = 0.8;
     wet.connect(rev); rev.connect(master);
@@ -361,7 +392,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
       for (const det of [-8, 8]) { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det; o.connect(lp); oscs.push(o); }
     } else if (kind === "Bells") {
       a = 0.004; d = dur ?? 1.8; peak = 0.14; wetAmt = 0.55;
-      for (const [r, g] of [[1, 1], [2.76, 0.3], [5.4, 0.1]]) {
+      for (const [r, g] of [[1, 1], [2, 0.3], [3, 0.1]]) {        // harmonic partials, a music-box bell that sits in tune
         const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f * r;
         const gg = ac.createGain(); gg.gain.value = g; o.connect(gg); gg.connect(out); oscs.push(o);
       }
@@ -385,6 +416,29 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     if (now - winStart > 0.25) { winStart = now; winCount = 0; }
     return ++winCount <= 10;                              // a fast drag stays musical, never a wall of noise
   }
+  // ---------- harmony: one shared chord at a time; every note, taps included, snaps to it ----------
+  // The chord is a triad stacked inside the chosen scale (degrees r, r+2, r+4), rooted on the picture's
+  // most common colour among its bigger shapes, and it moves every two bars between the two leading colours.
+  let chordRoot = 0, chordPCs = new Set([0, 4, 7]);
+  const noteLog = [];                                    // last notes played, for checking harmony
+  function setChord(rootDeg) {
+    const sc = SCALES[scale].s, n = sc.length;
+    chordRoot = ((rootDeg % n) + n) % n;
+    chordPCs = new Set([0, 2, 4].map(k => (ROOT + sc[(chordRoot + k) % n]) % 12));
+  }
+  function chordMidi(k, octaveBase) {                    // k-th chord tone (0 root, 1 third, 2 fifth) above octaveBase
+    const sc = SCALES[scale].s, n = sc.length, i = chordRoot + k * 2;
+    return octaveBase + sc[i % n] + 12 * Math.floor(i / n);
+  }
+  function snap(m) {                                     // nearest pitch in the current chord, ties go down
+    for (let d = 0; d <= 6; d++) { if (chordPCs.has(((m - d) % 12 + 12) % 12)) return m - d; if (chordPCs.has(((m + d) % 12 + 12) % 12)) return m + d; }
+    return m;
+  }
+  function sound(midi, t, kind, vel, dur) {
+    const m = harmonic ? snap(midi) : midi;            // Free lets every note keep its own pitch
+    noteLog.push({ t, m, chord: [...chordPCs] }); if (noteLog.length > 400) noteLog.shift();
+    tone(m, t, kind, vel, dur);
+  }
   function playNodes(ns) {
     if (!soundOn) return;
     ensureAudio(); if (!ac) return;
@@ -392,37 +446,46 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     const sorted = [...ns].sort((a, b) => noteFor(a) - noteFor(b));
     const gap = kind === "Arpeggio" ? 0.11 : kind === "Pad" ? 0 : kind === "Bells" ? 0.06 : 0.03;
     const timbre = kind === "Arpeggio" ? "Pluck" : kind;
-    sorted.forEach((n, i) => { if (allowNote()) tone(noteFor(n), t + i * gap, timbre, ns.length > 1 ? 0.7 : 1); });
-    if (kind === "Arpeggio" && sorted.length && allowNote()) tone(noteFor(sorted[sorted.length - 1]) + 12, t + sorted.length * gap, "Pluck", 0.55);
+    sorted.forEach((n, i) => { if (allowNote()) sound(noteFor(n), t + i * gap, timbre, ns.length > 1 ? 0.7 : 1); });
+    if (kind === "Arpeggio" && sorted.length && allowNote()) sound(noteFor(sorted[sorted.length - 1]) + 12, t + sorted.length * gap, "Pluck", 0.55);
   }
-  // the groove reads the picture once a bar: big circles hold the bass, middles the chords, small ones the plucks, dust the sparkle
-  let nextT = 0, step = 0, bar = null;
+  // the groove reads the picture once a bar: big shapes hold the bass, middles the chord pad, small ones the plucks, dust the sparkle
+  let nextT = 0, step = 0, bar = null, barNo = 0;
   const any = arr => arr[Math.floor(Math.random() * arr.length)];
   function readPicture() {
     const byD = Array.from({ length: MAXD + 1 }, () => []);
     eachLeaf(n => byD[n.d].push(n));
     return { big: [...byD[0], ...byD[1]], mid: [...byD[2], ...byD[3]], small: [...byD[4], ...byD[5]], dust: [...byD[6], ...byD[7]] };
   }
+  function leadingDegrees(shapes) {
+    const count = new Map();
+    for (const n of shapes) { const d = degreeOf(n); count.set(d, (count.get(d) || 0) + n.s * n.s); }   // weighted by area
+    return [...count].sort((a, b) => b[1] - a[1]).map(([d]) => d);
+  }
   function scheduleStep(s, t) {
-    if (s === 0 || !bar) bar = readPicture();
-    const { big, mid, small, dust } = bar, sc = SCALES[scale].s;
-    if (s === 0 && big.length) tone(ROOT - 12 + sc[degreeOf(any(big)) % sc.length], t, "Pad", 0.9, STEP * 14);
-    if (s === 0 && mid.length >= 2) {
-      const degs = [...new Set(mid.map(degreeOf))].slice(0, 3);
-      for (const dg of degs) tone(ROOT + 12 + sc[dg % sc.length], t + 0.02, "Pad", 0.45, STEP * 15);
+    if (s === 0 || !bar) {
+      bar = readPicture();
+      if (s === 0) {
+        const lead = leadingDegrees([...bar.big, ...bar.mid]);
+        if (barNo % 2 === 0 && lead.length) setChord(lead[(barNo / 2) % Math.min(2, lead.length)]);
+        barNo++;
+      }
     }
-    if (s === 8 && big.length > 2) tone(ROOT - 12 + sc[degreeOf(any(big)) % sc.length], t, "Pad", 0.6, STEP * 6);
+    const { big, mid, small, dust } = bar;
+    if (s === 0 && big.length) sound(chordMidi(0, ROOT - 12), t, "Pad", 0.9, STEP * 14);
+    if (s === 0 && mid.length >= 2) for (let k = 0; k < 3; k++) sound(chordMidi(k, ROOT + 12), t + 0.02, "Pad", 0.4, STEP * 15);
+    if (s === 8 && big.length > 2) sound(chordMidi(2, ROOT - 12), t, "Pad", 0.55, STEP * 6);
     const pPluck = Math.min(0.6, small.length / 48 + mid.length / 120);
-    if ((mid.length || small.length) && Math.random() < pPluck) tone(noteFor(any(small.length ? small : mid)), t, "Pluck", 0.45);
+    if ((mid.length || small.length) && Math.random() < pPluck) sound(noteFor(any(small.length ? small : mid)), t, "Pluck", 0.45);
     const pDust = Math.min(0.5, dust.length / 80);
-    if (s % 2 === 1 && dust.length && Math.random() < pDust) tone(noteFor(any(dust)) - 12, t, "Bells", 0.3, 0.9);
+    if (s % 2 === 1 && dust.length && Math.random() < pDust) sound(noteFor(any(dust)) - 12, t, "Bells", 0.3, 0.9);
   }
   setInterval(() => {
     if (!ac || !soundOn || !groove || !roots.size || ac.state !== "running") { nextT = 0; return; }
     if (!nextT || nextT < ac.currentTime) { nextT = ac.currentTime + 0.05; step = 0; }
     while (nextT < ac.currentTime + 0.12) { scheduleStep(step, nextT); nextT += STEP; step = (step + 1) % 16; }
   }, 25);
-  window.__halvesAudio = () => ({ state: ac ? ac.state : "none", soundOn, groove, scale: SCALES[scale].name, voice: VOICES[voice] });
+  window.__halvesAudio = () => ({ notes: noteLog.slice(), state: ac ? ac.state : "none", soundOn, groove, scale: SCALES[scale].name, voice: VOICES[voice] });
 
   // ---------- strokes, any number of fingers ----------
   const strokes = new Map();
@@ -507,7 +570,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
         box2.append(b);
       });
     };
-    chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; if (soundOn) { ensureAudio(); previewScale(); } });
+    chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
     chips("shapes", SHAPES, () => shape, i => { shape = i; rebuildBase(); draw(); });
     const bb = $("bgs"); bb.textContent = "";
@@ -533,12 +596,14 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
     $("mPaint").setAttribute("aria-pressed", String(mode === "paint"));
+    $("modeHint").textContent = mode === "paint" ? "Recolour: a tap changes a shape's colour and leaves it whole." : "Split: a tap divides a shape into four.";
     $("undo").disabled = undoStack.length === 0;
     $("hold").setAttribute("aria-pressed", String(hold));
     $("soundBtn").setAttribute("aria-pressed", String(soundOn));
     $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off";
     $("grooveBtn").setAttribute("aria-pressed", String(groove));
     $("grooveBtn").disabled = !soundOn;
+    $("harmBtn").textContent = harmonic ? "Harmonic" : "Free"; $("harmBtn").setAttribute("aria-pressed", String(harmonic)); $("harmBtn").disabled = !soundOn;
     hidePrompt();
   }
   $("hold").onclick = () => { hold = !hold; syncUi(); };
@@ -553,6 +618,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     syncUi();
   };
   $("grooveBtn").onclick = () => { groove = !groove; syncUi(); };
+  $("harmBtn").onclick = () => { harmonic = !harmonic; syncUi(); };
   $("mSplit").onclick = () => { mode = "split"; syncUi(); };
   $("mPaint").onclick = () => { mode = "paint"; syncUi(); };
   $("undo").onclick = () => {
@@ -577,6 +643,36 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   };
   $("keepClose").onclick = () => { $("keep").hidden = true; };
 
+  // ---------- click-through guide, shown at start until the tickbox is cleared ----------
+  const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;
+  const GUIDE = [
+    { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Six fit the screen: two across, three down.", a: () => dot(colours()[0], 64) + dot(colours()[3], 64) },
+    { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down eight sizes to tiny dots. Drag a finger across to split everything it touches.",
+      a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
+    { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
+    { t: "Settings live under the gear", b: "Bottom left. Pick a palette, one colour or a mix, a background and a shape. Colour hold makes splits keep their shape's colour.", a: () => "⚙︎" },
+    { t: "Recolour instead of split", b: "Switch “What a tap does” to Recolour and a tap changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
+      a: () => dot(colours()[1], 56) + "→" + dot(colours()[4], 56) },
+    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Choose a scale and voice under the gear, or turn sound off.", a: () => "♪" },
+  ];
+  let gi = 0;
+  const gShowKey = "halves.guide";
+  function guideWanted() { try { return localStorage.getItem(gShowKey) !== "off"; } catch { return true; } }
+  function renderGuide() {
+    const s = GUIDE[gi];
+    $("gTitle").textContent = s.t; $("gBody").textContent = s.b; $("gArt").innerHTML = s.a();
+    $("gDots").innerHTML = GUIDE.map((_, i) => `<span class="${i === gi ? "on" : ""}"></span>`).join("");
+    $("gBack").disabled = gi === 0;
+    $("gNext").textContent = gi === GUIDE.length - 1 ? "Start" : "Next";
+  }
+  function openGuide() { gi = 0; $("gShow").checked = guideWanted(); closeSheets(); renderGuide(); $("guide").hidden = false; $("gNext").focus(); }
+  function closeGuide() { $("guide").hidden = true; }
+  $("gNext").onclick = () => { if (gi < GUIDE.length - 1) { gi++; renderGuide(); } else closeGuide(); };
+  $("gBack").onclick = () => { if (gi > 0) { gi--; renderGuide(); } };
+  $("gShow").onchange = () => { try { localStorage.setItem(gShowKey, $("gShow").checked ? "on" : "off"); } catch {} };
+  $("guideAgain").onclick = openGuide;
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
+
   // ---------- keep the picture across page updates ----------
   const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, c: n.c, k: n.kids ? n.kids.map(ser) : null });
   const de = o => { const n = node(o.x, o.y, o.s, o.d, o.c, 0, o.x + o.s / 2, o.y + o.s / 2); if (o.k) n.kids = o.k.map(de); return n; };
@@ -584,11 +680,12 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 3; }));
       pal = data.pal | 0; sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0;
     }
-    buildPickers(); syncUi(); layout();
+    buildPickers(); syncUi(); layout(); setChord(0);
+    if (guideWanted()) openGuide();
   }
-  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, scale, voice, shape }));
+  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
