@@ -256,7 +256,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "15.2.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "15.3.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -612,11 +612,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     iosPlayback();
     if (ac) { if (ac.state === "suspended") ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    ac = new AC();
+    try { ac = new AC({ latencyHint: "interactive" }); } catch { ac = new AC(); }
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
-    master = ac.createGain(); master.gain.value = 0.5;
-    master.connect(comp); comp.connect(ac.destination);
-    const len = Math.floor(ac.sampleRate * 2.6), ir = ac.createBuffer(2, len, ac.sampleRate);
+    const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
+    master = ac.createGain(); master.gain.value = 0.42;
+    master.connect(comp); comp.connect(lim); lim.connect(ac.destination);
+    const len = Math.floor(ac.sampleRate * (MAXV < 20 ? 1.6 : 2.6)), ir = ac.createBuffer(2, len, ac.sampleRate);
     for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
     const rev = ac.createConvolver(); rev.buffer = ir;
     const delay = ac.createDelay(1); delay.delayTime.value = STEP * 3; delayNode = delay;
@@ -633,8 +634,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const sc = SCALES[scale].s, idx = degreeOf(n) + (n.d % 2) * 2;
     return ROOT + 12 * OCT[n.d] + sc[idx % sc.length] + 12 * Math.floor(idx / sc.length);
   }
+  // Phones choke when a fast drag stacks up dozens of ringing notes: the audio thread falls behind (lag)
+  // and the sum overloads (crackle). So at most MAXV notes ring at once, louder crowds are scaled down,
+  // and a hard limiter guards the output.
+  const MAXV = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent) ? 14 : 24;
+  let voiceEnds = [];
   function tone(midi, t, kind, vel = 1, dur) {
     if (!ac) return;
+    const now = ac.currentTime; voiceEnds = voiceEnds.filter(e => e > now);
+    if (voiceEnds.length >= MAXV) return;
+    vel *= 1 / Math.sqrt(Math.max(1, voiceEnds.length / 4));
     const f = mtof(midi), out = ac.createGain(), send = ac.createGain(), oscs = [];
     out.connect(master); out.connect(send); send.connect(wet);
     let a, d, peak, wetAmt;
@@ -662,11 +671,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     out.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * vel), t + a);
     out.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
     for (const o of oscs) { o.start(t); o.stop(t + a + d + 0.05); }
+    voiceEnds.push(t + a + d + 0.05);
   }
   function allowNote() {
     const now = ac.currentTime;
     if (now - winStart > 0.25) { winStart = now; winCount = 0; }
-    return ++winCount <= 10;                              // a fast drag stays musical, never a wall of noise
+    return ++winCount <= 6;                               // a fast drag stays musical, never a wall of noise
   }
   // ---------- harmony: one shared chord at a time; every note, taps included, snaps to it ----------
   // The chord is a triad stacked inside the chosen scale (degrees r, r+2, r+4), rooted on the picture's

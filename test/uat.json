@@ -1,5 +1,5 @@
 {
-  "version": "15.2.0",
+  "version": "15.3.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 15.2.0."
+          "expect": "The info sheet shows Version 15.3.0."
         },
         {
           "id": "A4",
@@ -396,6 +396,15 @@
             "Try it in Safari and in Chrome."
           ],
           "expect": "You hear the notes even on silent. Turning Sound off in ⚙︎ stops them."
+        },
+        {
+          "id": "G10",
+          "title": "Busy drawing stays clean",
+          "steps": [
+            "Sound tab: Bells, Japanese, groove on, beat Prog Breaks.",
+            "On a detailed picture, drag fast across the screen several times."
+          ],
+          "expect": "Notes follow your finger closely, with no crackle, distortion or growing delay. A very fast drag thins the notes rather than stacking them up."
         }
       ]
     },
