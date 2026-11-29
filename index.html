@@ -225,12 +225,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 </section>
 <section class="sheet" id="about" hidden aria-label="About">
   <h2>Halves</h2>
-  <p>Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Eight sizes, from big discs down to dust. Drag a finger across to split everything it touches.</p>
+  <p class="small"><i>Variations on a colour theme visualisation toy – an homage to <a href="https://github.com/sroske/saturation" target="_blank" rel="noopener">Saturation</a></i></p>
+  <p>Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Twelve sizes, from big discs down to dust; pinch to zoom in. Drag a finger across to split everything it touches.</p>
   <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Keep picture gives you an image to press and save.</p>
   <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB or Prog Breaks beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small" id="verLabel"></p>
-  <p class="small">An homage to <b>Saturation</b> by Shawn Roske (2013), the circle-splitting iPad app that started it all.</p>
+  <p class="small">Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank you, Shawn, for the original idea.</p>
 </section>
 <section class="sheet" id="photoSrc" hidden aria-label="Palette from a photo">
   <h2>Palette from a photo</h2>
@@ -285,7 +286,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "18.1.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "18.2.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";

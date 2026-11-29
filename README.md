@@ -1,10 +1,12 @@
 # Halves
 
+*Variations on a colour theme visualisation toy – an homage to [Saturation](https://github.com/sroske/saturation)*
+
 ![A Halves picture: circles of every size in red, blue, yellow and green, split down from big discs to dust](docs/hero.png)
 
 Tap a circle and it splits into four, each half as wide. Keep going, down twelve sizes from big discs to dust. Pinch to dive deeper or to grow the picture outward, carve shapes away, or let it weather slowly back to calm. Every shape is a note, and the picture plays its own groove.
 
-An homage to **Saturation** by Shawn Roske (2013), the circle-splitting iPad app that started it all. Thank you, Shawn, for the original idea.
+Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank you, Shawn, for the original idea.
 
 **▶ [Play Halves](https://walkadwill.github.io/halves/)** on your phone or tablet. No install, no account, works offline. Not sure where to start? Open ⚙︎ and tap **🎲 Surprise me**.
 
@@ -102,7 +104,7 @@ Settled shapes are painted once onto a background layer and only shapes still gr
 
 New features raise the main number (16, 17, 18, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
-- **18** · 🎲 Surprise me; 18.1 credits Saturation by name
+- **18** · 🎲 Surprise me; 18.1 and 18.2 credit Saturation by name
 - **17** · Subtract: Carve, Gather and Impermanence
 - **16** · Pinch to zoom, twelve sizes, grow the picture outward
 - **15** · Full-screen phone layout, Edge guard, the tester page; then quilt speed-ups, resets, the iPhone silent switch and cleaner sound on busy phones (15.1 to 15.4)
