@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 16.0.0)
+# Halves · user acceptance test (version 17.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 16.0.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 17.0.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing
@@ -106,3 +106,15 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | Z5 | Grow the picture | 1. From the whole picture, pinch your fingers together well past the edges and let go. | Your picture shrinks into the top-left quarter of a bigger picture with three empty quarters to fill. Taps there place new shapes. |
 | Z6 | Grown picture survives | 1. After growing, close Halves fully and reopen it.<br>2. Tap Keep picture in ⚙︎ → Draw. | The grown picture comes back the same, and the kept image shows the whole grown picture. |
 | Z7 | Clear starts small again | 1. On a grown picture, tap Clear in ⚙︎ → Draw, then undo. | Clear gives an empty screen-sized picture; undo brings back the grown picture. |
+
+## Subtract
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| S1 | Carve | 1. ⚙︎ → Draw → Carve.<br>2. Tap a shape, then drag across several. | Each shape you touch disappears and the background shows through. Each removal plays a soft low note. |
+| S2 | Undo a carve | 1. Carve a shape, then tap ↩︎. | The shape comes back. |
+| S3 | Fill a hole | 1. Switch back to Split.<br>2. Tap a carved hole. | A shape grows back into the hole. |
+| S4 | Gather | 1. On a split area, press and hold a small shape for about half a second without moving. | Its group folds back into the bigger shape it came from, with a soft note (and a small buzz on phones that support it). Keep holding and drag to gather more. Undo brings the group back. |
+| S5 | Impermanence | 1. ⚙︎ → Draw → Impermanence on, speed Breath.<br>2. Make a detailed picture and leave part of it alone for a minute. | Untouched detail folds back into bigger shapes, smallest first, with soft low notes. Areas you keep tapping stay detailed. Shapes never fold below the first big ones. |
+| S6 | Impermanence speeds | 1. Try Tide and Seasons. | Tide fades over a few minutes; Seasons over hours, so the picture has changed when you come back later. |
+| S7 | Subtract survives | 1. Carve some holes and turn Impermanence on.<br>2. Close Halves fully and reopen. | Holes, the Carve mode and the Impermanence setting all come back. |

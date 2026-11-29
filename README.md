@@ -26,6 +26,7 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
 ## How it works
 
 - **Tap empty space** to place a shape. Two fit across and the rows fill the screen (four on most phones, three on iPad, two on near-square folding screens).
+- **Subtract** as well as add: switch a tap to **Carve** to remove shapes and leave holes the background shows through (tap a hole in Split to fill it), and **press and hold** to gather a group back into the shape it came from. **Impermanence** (Draw tab) lets untended detail slowly fold back into calm shapes, smallest first, at Breath, Tide or Seasons pace; whatever you keep touching stays.
 - **Pinch with two fingers** to zoom in and keep splitting, down twelve sizes; slide two fingers to look around, and tap **⤢** beside undo to see the whole picture again. **Pinch out past the edge** and your picture becomes the top-left quarter of a bigger one, with three empty quarters to fill. On a computer, the mouse wheel zooms.
 - **Tap a circle** to split it into four. **Drag** to split everything your finger crosses. Switch a tap to **Recolour** to change colours without splitting.
 - A short **guide** opens at the start; untick its box to skip it, and reopen it from ⓘ.

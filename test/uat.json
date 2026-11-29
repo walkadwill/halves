@@ -1,5 +1,5 @@
 {
-  "version": "16.0.0",
+  "version": "17.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 16.0.0."
+          "expect": "The info sheet shows Version 17.0.0."
         },
         {
           "id": "A4",
@@ -534,6 +534,71 @@
             "On a grown picture, tap Clear in ⚙︎ → Draw, then undo."
           ],
           "expect": "Clear gives an empty screen-sized picture; undo brings back the grown picture."
+        }
+      ]
+    },
+    {
+      "name": "Subtract",
+      "cases": [
+        {
+          "id": "S1",
+          "title": "Carve",
+          "steps": [
+            "⚙︎ → Draw → Carve.",
+            "Tap a shape, then drag across several."
+          ],
+          "expect": "Each shape you touch disappears and the background shows through. Each removal plays a soft low note."
+        },
+        {
+          "id": "S2",
+          "title": "Undo a carve",
+          "steps": [
+            "Carve a shape, then tap ↩︎."
+          ],
+          "expect": "The shape comes back."
+        },
+        {
+          "id": "S3",
+          "title": "Fill a hole",
+          "steps": [
+            "Switch back to Split.",
+            "Tap a carved hole."
+          ],
+          "expect": "A shape grows back into the hole."
+        },
+        {
+          "id": "S4",
+          "title": "Gather",
+          "steps": [
+            "On a split area, press and hold a small shape for about half a second without moving."
+          ],
+          "expect": "Its group folds back into the bigger shape it came from, with a soft note (and a small buzz on phones that support it). Keep holding and drag to gather more. Undo brings the group back."
+        },
+        {
+          "id": "S5",
+          "title": "Impermanence",
+          "steps": [
+            "⚙︎ → Draw → Impermanence on, speed Breath.",
+            "Make a detailed picture and leave part of it alone for a minute."
+          ],
+          "expect": "Untouched detail folds back into bigger shapes, smallest first, with soft low notes. Areas you keep tapping stay detailed. Shapes never fold below the first big ones."
+        },
+        {
+          "id": "S6",
+          "title": "Impermanence speeds",
+          "steps": [
+            "Try Tide and Seasons."
+          ],
+          "expect": "Tide fades over a few minutes; Seasons over hours, so the picture has changed when you come back later."
+        },
+        {
+          "id": "S7",
+          "title": "Subtract survives",
+          "steps": [
+            "Carve some holes and turn Impermanence on.",
+            "Close Halves fully and reopen."
+          ],
+          "expect": "Holes, the Carve mode and the Impermanence setting all come back."
         }
       ]
     }

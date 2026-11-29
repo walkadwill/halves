@@ -156,8 +156,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div class="row">
       <button class="t" id="mSplit" type="button" aria-pressed="true">Split</button>
       <button class="t" id="mPaint" type="button" aria-pressed="false">Recolour</button>
+      <button class="t" id="mCarve" type="button" aria-pressed="false">Carve</button>
     </div>
     <p class="small" id="modeHint">Split: a tap or swipe divides shapes into four.</p>
+    <h2>Impermanence</h2>
+    <div class="row"><button class="t" id="impBtn" type="button" aria-pressed="false">Impermanence</button><span class="small">Untended detail slowly folds back into calm shapes</span></div>
+    <div class="row" id="impSpeeds"></div>
     <h2>Colour of new shapes</h2>
     <div class="row" id="swatches"></div>
     <div class="row"><button class="t" id="hold" type="button" aria-pressed="false">Colour hold</button><span class="small">Splits keep their shape's colour</span></div>
@@ -279,7 +283,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "16.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "17.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -372,7 +376,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   };
   const colourOf = n => shade(colours()[n.ci] ?? colours()[0], n.v);
   // node: x,y = top-left in cell units, s = side in cell units, d = depth, ci = palette colour index, v = shade offset, kids = null | [4]
-  const node = (x, y, s, d, ci, v, born, fx, fy, q) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy, q: q ?? ((Math.random() * 2147483647) | 0) }; n.c = colourOf(n); return n; };
+  const node = (x, y, s, d, ci, v, born, fx, fy, q) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy, q: q ?? ((Math.random() * 2147483647) | 0), tt: Date.now() }; n.c = colourOf(n); return n; };
 
   // ---------- layout: a grid of square root cells, two across the short side ----------
   // ---------- camera: pinch to zoom in on detail, or out past the edge so the picture becomes a quarter of a bigger one ----------
@@ -521,6 +525,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
 
   function drawLeaf(g, n, now, scale, ox, oy) {
+    if (n.hole) return;                                       // carved away: the background shows through
     const k = DUR && now !== Infinity ? Math.min(1, Math.max(0, (now - n.born) / DUR)) : 1;
     const tx = n.x + n.s / 2, ty = n.y + n.s / 2;
     let cx = n.fx + (tx - n.fx) * easeOut(k), cy = n.fy + (ty - n.fy) * easeOut(k);
@@ -560,7 +565,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       if (m.kids) m.kids.forEach(walk); else list.push(m);
     };
     for (const [k, n] of roots) if (shown(k)) walk(n);
-    for (const m of tiny) { let x = m.x, y = m.y; if (land) [x, y] = [y, x]; bctx.fillStyle = m.c; bctx.fillRect(BX + x * BS, BY + y * BS, Math.max(0.6, m.s * BS), Math.max(0.6, m.s * BS)); }
+    for (const m of tiny) { let x = m.x, y = m.y; if (land) [x, y] = [y, x]; bctx.fillStyle = colourOf(m); bctx.fillRect(BX + x * BS, BY + y * BS, Math.max(0.6, m.s * BS), Math.max(0.6, m.s * BS)); }
     const gen = ++rebuildGen;
     if (list.length <= 600) { for (const n of list) drawLeaf(bctx, n, Infinity, BS, BX, BY); return; }
     let i = 0;
@@ -609,12 +614,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     else { cs = 2 ** (k - 1); const i = Math.floor(ux / cs), j = Math.floor(uy / cs); cx = i * cs; cy = j * cs; key = k + ":" + i + "," + j; }   // a grown quarter is a fresh screen of bigger cells
     let n = roots.get(key);
     if (!n) return { empty: key, cx, cy, cs };
+    let parent = null;
     while (n.kids) {
+      parent = n;
       const h = n.s / 2;
       const i = (ux >= n.x + h ? 1 : 0) + (uy >= n.y + h ? 2 : 0);
       n = n.kids[i];
     }
-    return { leaf: n };
+    return { leaf: n, parent };
   }
 
   // ---------- actions ----------
@@ -636,6 +643,24 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     for (const k of n.kids) live.add(k);
     return { t: "split", n };
   }
+  function carve(n) {
+    if (n.hole) return null;
+    n.hole = true;
+    if (!live.delete(n)) eraseOnBase(n);
+    return { t: "carve", n };
+  }
+  function refill(n, now) {
+    n.hole = false; n.born = now; n.fx = n.x + n.s / 2; n.fy = n.y + n.s / 2; live.add(n);
+    return { t: "fill", n };
+  }
+  function gather(p, now) {
+    if (!p.kids) return null;
+    const kids = p.kids, drop = m => { live.delete(m); if (m.kids) m.kids.forEach(drop); };
+    kids.forEach(drop);
+    p.kids = null; p.hole = false; p.c = colourOf(p); p.born = now;   // a parent keeps its first colour index, painted in today's palette p.fx = p.x + p.s / 2; p.fy = p.y + p.s / 2;
+    eraseOnBase(p); live.add(p); kick();
+    return { t: "gather", p, kids };
+  }
   function recolour(n) {
     const prev = { ci: n.ci, v: n.v, c: n.c }, ci = sw >= 0 ? sw : pickIdx(n.ci);
     if (ci === n.ci && !SHADES[shading].l) return null;
@@ -646,6 +671,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function revert(op) {
     if (op.t === "place") roots.delete(op.key);
     else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + op.n.s / 2; op.n.fy = op.n.y + op.n.s / 2; }
+    else if (op.t === "carve") op.n.hole = false;
+    else if (op.t === "fill") op.n.hole = true;
+    else if (op.t === "gather") op.p.kids = op.kids;
     else if (op.t === "paint") { op.n.ci = op.prev.ci; op.n.v = op.prev.v; op.n.c = op.prev.c; if (op.prev.q != null) op.n.q = op.prev.q; }
     else if (op.t === "clear") { roots = op.prev; grown = op.grown || 0; WR = op.WR || 0; const f = fitCam(); setCam(f.z, f.x, f.y); }
   }
@@ -778,6 +806,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     noteLog.push({ t, m, chord: [...chordPCs] }); if (noteLog.length > 400) noteLog.shift();
     tone(m, t, kind, vel, dur);
   }
+  function playSoft(n) {                                  // removing, gathering and weathering sound low and quiet
+    if (!soundOn || !ac || !allowNote()) return;
+    sound(noteFor(n) - 12, ac.currentTime + Math.max(0.03, ac.baseLatency || 0), "Bells", 0.3);
+  }
   function playNodes(ns) {
     if (!soundOn) return;
     ensureAudio(); if (!ac) return;
@@ -793,7 +825,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const any = arr => arr[Math.floor(Math.random() * arr.length)];
   function readPicture() {
     const byD = Array.from({ length: MAXD + 1 }, () => []);
-    eachLeaf(n => byD[Math.max(0, Math.min(MAXD, n.d))].push(n));
+    eachLeaf(n => { if (!n.hole) byD[Math.max(0, Math.min(MAXD, n.d))].push(n); });
     return { big: [...byD[0], ...byD[1]], mid: [...byD[2], ...byD[3]], small: [...byD[4], ...byD[5]], dust: byD.slice(6).flat() };
   }
   function leadingDegrees(shapes) {
@@ -916,6 +948,19 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       return;
     }
     const n = h.leaf;
+    n.tt = Date.now(); if (h.parent) h.parent.tt = n.tt;     // touching a shape tends it (Impermanence)
+    if (st.gather) {                                          // press and hold: fold groups back into the shape they came from
+      if (h.parent && !st.seen.has(h.parent)) { st.seen.add(h.parent); const op = gather(h.parent, now); if (op) { st.ops.push(op); playSoft(h.parent); } }
+      return;
+    }
+    if (n.hole) {
+      if (mode === "split" && !st.seen.has(n)) { st.seen.add(n); const op = refill(n, now); st.ops.push(op); kick(); playNodes([n]); }
+      return;
+    }
+    if (mode === "carve") {
+      if (!st.seen.has(n)) { st.seen.add(n); const op = carve(n); if (op) { st.ops.push(op); draw(); playSoft(n); } }
+      return;
+    }
     if (mode === "split") {
       if (now - n.born < DUR * 0.7 + 60) return;      // a fresh circle finishes growing before a drag splits it again
       if (n.s * VS < 3) return;                       // too small to see at this zoom: pinch in to split further
@@ -970,21 +1015,31 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     try { armBackGuard(); } catch (err) { report(err); }
     try { cv.setPointerCapture(e.pointerId); } catch {}
     if (soundOn) { try { ensureAudio(); } catch (err) { report(err); } }   // phones only allow sound to start from a touch; a sound fault must never block drawing
-    const st = { ops: [], seen: new Set(), placed: new Set(), t0: performance.now() };
+    const st = { ops: [], seen: new Set(), placed: new Set(), t0: performance.now(), p0: at(e), moved: false };
     strokes.set(e.pointerId, st);
     act(st, ...at(e));
+    st.lp = setTimeout(() => {                               // press and hold without moving: undo the tap, then gather
+      if (strokes.get(e.pointerId) !== st || st.moved || pinch) return;
+      for (let i = st.ops.length - 1; i >= 0; i--) revert(st.ops[i]);
+      st.ops = []; st.seen.clear(); st.gather = true; rebuildBase();
+      try { navigator.vibrate && navigator.vibrate(12); } catch {}
+      act(st, ...st.p0); draw();
+    }, 450);
   });
   cv.addEventListener("pointermove", e => {
     if (pins.has(e.pointerId)) pins.set(e.pointerId, at(e));
     if (pinch) { if (pins.size >= 2) movePinch(); return; }
     const st = strokes.get(e.pointerId); if (!st) return;
-    for (const ce of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) act(st, ...at(ce));
+    if (!st.moved) { const [x, y] = at(e); if (Math.hypot(x - st.p0[0], y - st.p0[1]) > 10) st.moved = true; }
+    const ces = e.getCoalescedEvents ? e.getCoalescedEvents() : [];   // some browsers hand back an empty list
+    for (const ce of (ces.length ? ces : [e])) act(st, ...at(ce));
   });
   const end = e => {
     pins.delete(e.pointerId);
     if (pinch) { if (pins.size < 2) { pinch = null; holdDraw = pins.size > 0; settleCam(); } return; }
     if (holdDraw) { if (!pins.size) holdDraw = false; return; }   // the finger left over from a pinch never draws
     const st = strokes.get(e.pointerId); if (!st) return;
+    clearTimeout(st.lp);
     strokes.delete(e.pointerId);
     if (st.ops.length) undoStack = [{ t: "group", items: st.ops }];   // only the last tap or stroke can be undone
     syncUi();
@@ -1057,6 +1112,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, i => { qBind = i - 1; draw(); drawPreview(); });
     [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
     $("quiltOpts").hidden = shape !== 3;
+    chips("impSpeeds", IMP.map(s => s.name), () => impSpeed, i => { impSpeed = i; });
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
     chips("beats", BEATS, () => beat, i => { setBeat(i); if (soundOn) ensureAudio(); });
     chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
@@ -1115,7 +1171,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false;
     setBeat(0); setChord(chordRoot);
   }
-  function resetDraw() { mode = "split"; hold = false; edgeGuard = true; }
+  function resetDraw() { mode = "split"; hold = false; edgeGuard = true; impOn = false; impSpeed = 1; }
   const armReset = (id, label, run) => {
     const b = $(id);
     b.onclick = () => {
@@ -1137,7 +1193,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
     $("mPaint").setAttribute("aria-pressed", String(mode === "paint"));
-    $("modeHint").textContent = mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : "Split: a tap or swipe divides shapes into four.";
+    $("mCarve").setAttribute("aria-pressed", String(mode === "carve"));
+    $("modeHint").textContent = (mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : mode === "carve" ? "Carve: a tap or swipe removes shapes and leaves holes. Back in Split, tap a hole to fill it." : "Split: a tap or swipe divides shapes into four.") + " Press and hold to gather a group back into one.";
+    $("impBtn").setAttribute("aria-pressed", String(impOn)); $("impSpeeds").hidden = !impOn;
     $("undo").disabled = undoStack.length === 0;
     $("hold").setAttribute("aria-pressed", String(hold));
     $("edgeBtn").setAttribute("aria-pressed", String(edgeGuard));
@@ -1166,6 +1224,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("bgBtn").onclick = () => { bgPlay = !bgPlay; syncUi(); };
   $("mSplit").onclick = () => { mode = "split"; syncUi(); };
   $("mPaint").onclick = () => { mode = "paint"; syncUi(); };
+  $("mCarve").onclick = () => { mode = "carve"; syncUi(); };
+  $("impBtn").onclick = () => { impOn = !impOn; if (impOn) { const t = Date.now(); eachLeaf(n => { n.tt = Math.max(n.tt || 0, t); }); } syncUi(); };
   $("undo").onclick = () => {
     const g = undoStack.pop(); if (!g) return;
     const items = g.items || [g];
@@ -1188,6 +1248,28 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("keepImg").src = off.toDataURL("image/png");
     closeSheets(); $("keep").hidden = false;
   };
+  // ---------- impermanence: untended detail slowly folds back into the shapes it came from, smallest first ----------
+  const IMP = [{ name: "Breath", age: 6e3, per: 3 }, { name: "Tide", age: 45e3, per: 2 }, { name: "Seasons", age: 36e5, per: 1 }];
+  let impOn = false, impSpeed = 1;
+  function weather() {
+    if (!impOn || document.hidden || !roots.size || strokes.size || pinch) return 0;
+    const sp = IMP[impSpeed], now = Date.now(), fam = [];
+    const walk = n => {
+      if (!n.kids) return;
+      let leafy = true, t = n.tt || 0;
+      for (const k of n.kids) { if (k.kids) { leafy = false; walk(k); } else t = Math.max(t, k.tt || 0); }
+      if (leafy && now - t > sp.age) fam.push([n, now - t]);
+    };
+    roots.forEach(walk);
+    if (!fam.length) return 0;
+    fam.sort((a, b) => b[0].d - a[0].d || b[1] - a[1]);
+    const pnow = performance.now(), batch = fam.slice(0, sp.per + Math.floor(fam.length / 25));
+    for (const [p] of batch) { gather(p, pnow); p.tt = now; playSoft(p); }
+    undoStack = []; syncUi(); saveSoon();
+    return batch.length;
+  }
+  setInterval(weather, 1000);
+  window.__halvesWeather = () => weather();
   $("fitBtn").onclick = () => animateCam(fitCam());
   window.__halvesCam = () => ({ z: camZ, fit: fitCam().z, grown, WR, keys: [...roots.keys()] });
   $("keepClose").onclick = () => { $("keep").hidden = true; };
@@ -1223,8 +1305,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
 
   // ---------- keep the picture across page updates ----------
-  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, k: n.kids ? n.kids.map(ser) : null });
-  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); if (o.k) n.kids = o.k.map(de); return n; };
+  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, t: Math.round((n.tt || 0) / 1000), ...(n.hole ? { h: 1 } : {}), k: n.kids ? n.kids.map(ser) : null });
+  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); n.tt = o.t ? o.t * 1000 : Date.now(); if (o.h) n.hole = true; if (o.k) n.kids = o.k.map(de); return n; };
   // ---------- palette from a photo: tap colours in a picture (taken or imported); the photo never leaves the device ----------
   const PHOTO_KEY = "halves.photoPalette";
   const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -1375,7 +1457,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }).concat(data.roots.filter(([k]) => k.includes(":")).map(([k, o]) => [k, de(o)])));
       grown = Math.min(8, (data.world && data.world.grown) | 0); WR = grown ? ((data.world && data.world.WR) | 0) || 4 : 0;
-      pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
+      pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = data.bg | 0; hold = !!data.hold;
       soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1 } = data.quilt);
       eachLeaf(n => { n.c = colourOf(n); });
@@ -1383,7 +1465,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, edgeGuard, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";
