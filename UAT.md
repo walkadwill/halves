@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 16)
+# Halves · user acceptance test (version 15.1.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 16. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 15.1.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing

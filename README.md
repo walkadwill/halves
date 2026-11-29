@@ -38,3 +38,7 @@ One HTML file, no build step, no dependencies. Settled shapes are painted once o
 ## Licence
 
 MIT. See `LICENSE`.
+
+## Versions
+
+New features raise the main number (15, 16, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …). The number shows in ⓘ and in the update banner check.

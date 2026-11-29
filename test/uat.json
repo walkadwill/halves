@@ -1,5 +1,5 @@
 {
-  "version": "16",
+  "version": "15.1.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 16."
+          "expect": "The info sheet shows Version 15.1.0."
         },
         {
           "id": "A4",
