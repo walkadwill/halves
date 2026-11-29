@@ -11,4 +11,7 @@ const html = head.replace("</head>", top + "\n</head>") + body + "\n" + foot;
 
 if (!html.includes("<title>Halves</title>") || !html.includes('id="c"')) throw new Error("build: page structure not found");
 await Bun.write("index.html", html);
-console.log(`index.html written (${html.length} bytes)`);
+const version = src.match(/const APP_VERSION = "([^"]+)"/)?.[1];
+if (!version) throw new Error("build: APP_VERSION not found");
+await Bun.write("version.json", JSON.stringify({ version }) + "\n");
+console.log(`index.html written (${html.length} bytes), version.json = ${version}`);

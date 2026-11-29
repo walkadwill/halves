@@ -99,6 +99,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gshow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
 .gshow input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 #keep { position: fixed; inset: 0; z-index: 6; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+#update { position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); font: 600 13px/1 var(--ui); color: var(--night); background: var(--ink); border: 0; border-radius: 999px; padding: 11px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.35); cursor: pointer; }
 #keep img { max-width: 100%; max-height: 74%; border-radius: 4px; -webkit-touch-callout: default; user-select: auto; }
 #keep p { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .prompt { transition: none; } }
@@ -192,6 +193,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Keep picture gives you an image to press and save.</p>
   <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB or Prog Breaks beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
+  <p class="small" id="verLabel"></p>
   <p class="small">An homage to a little circle-splitting toy from the early iPad years.</p>
 </section>
 <section class="sheet" id="photoSrc" hidden aria-label="Palette from a photo">
@@ -238,6 +240,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <label class="gshow"><input type="checkbox" id="gShow" checked> Show this guide when Halves opens</label>
   </div>
 </div>
+<button id="update" type="button" hidden>New version ready · Tap to update</button>
 <div id="keep" hidden>
   <img id="keepImg" alt="Your Halves picture">
   <p>Press and hold the picture to save it.</p>
@@ -246,6 +249,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
+  const APP_VERSION = "14";                             // bump with every published release; build.ts writes version.json from this
   const PALETTES = [
     { name: "Mosaic",  c: ["#e9b730", "#ee6a3c", "#e83c2b", "#2b63c1", "#748a3b"] },
     { name: "Celadon", c: ["#7fa99b", "#c3d4bf", "#3f6e68", "#e1b57c", "#b5654a"] },
@@ -1146,7 +1150,39 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c }));
-  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
+
+  // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
+  const STATE_KEY = "halves.state";
+  let saveTimer = 0, lastSaved = "";
+  function saveNow() {
+    clearTimeout(saveTimer); saveTimer = 0;
+    try { const s = JSON.stringify(snapshot()); if (s !== lastSaved) { localStorage.setItem(STATE_KEY, s); lastSaved = s; } } catch {}
+  }
+  const saveSoon = () => { if (!saveTimer) saveTimer = setTimeout(saveNow, 800); };
+  addEventListener("pointerup", saveSoon, true);
+  addEventListener("click", saveSoon, true);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+  addEventListener("pagehide", saveNow);
+  function savedState() { try { const s = JSON.parse(localStorage.getItem(STATE_KEY) || "null"); return s && Array.isArray(s.roots) ? s : null; } catch { return null; } }
+
+  // ---------- update notice: compare with the published version.json; never interrupts drawing ----------
+  async function checkForUpdate() {
+    if (!/^https?:$/.test(location.protocol)) return;
+    try {
+      const r = await fetch("version.json?t=" + Date.now(), { cache: "no-store" });
+      if (!r.ok) return;
+      const { version } = await r.json();
+      if (version && String(version) !== APP_VERSION) $("update").hidden = false;
+    } catch {}
+  }
+  $("update").onclick = () => { saveNow(); location.reload(); };
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
+  setInterval(checkForUpdate, 30 * 60 * 1000);
+  setTimeout(checkForUpdate, 4000);
+  $("verLabel").textContent = "Version " + APP_VERSION;
+
+  window.claude?.hot?.snapshot?.(snapshot);
+  window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? savedState() ?? {});
 })();
 </script>

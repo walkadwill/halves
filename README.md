@@ -23,6 +23,8 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
   - **Beat**: Off, Liquid DnB (174 bpm two-step, pads at half time) or Prog Breaks (130 bpm), synthesised in the browser.
   - **Play in background**: off by default, so the music fades out and pauses when Halves is hidden.
   - **Keep picture** gives you an image to press and save.
+- Your picture and settings **autosave** on the device, so they survive closing the app, restarts and updates.
+- When a new version is published, a **New version ready · Tap to update** banner appears; the version number is in ⓘ.
 
 ## Sound
 
