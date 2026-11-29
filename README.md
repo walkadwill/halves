@@ -19,6 +19,8 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
   - **Colour**: a mixed palette or one colour; **Colour hold** makes every split keep its parent's colour.
   - **Background** and **Shape** (circle, square, rounded).
   - **Sound**: Harmonic (every note fits one shared chord) or Free, eight scales (Pentatonic, Minor, Tonic, Dorian, Japanese, Hirajoshi, Egyptian, Hijaz) and four voices (Pad, Pluck, Bells, Arpeggio).
+  - **Beat**: Off, Liquid DnB (174 bpm two-step, pads at half time) or Prog Breaks (130 bpm), synthesised in the browser.
+  - **Play in background**: off by default, so the music fades out and pauses when Halves is hidden.
   - **Keep picture** gives you an image to press and save.
 
 ## Sound
