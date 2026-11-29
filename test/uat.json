@@ -1,5 +1,5 @@
 {
-  "version": "15.4.0",
+  "version": "16.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 15.4.0."
+          "expect": "The info sheet shows Version 16.0.0."
         },
         {
           "id": "A4",
@@ -470,6 +470,70 @@
             "Draw tab → tap Reset all settings twice."
           ],
           "expect": "Every setting returns to how Halves starts; the picture you drew is still there."
+        }
+      ]
+    },
+    {
+      "name": "Zoom and grow",
+      "cases": [
+        {
+          "id": "Z1",
+          "title": "Pinch to zoom in",
+          "steps": [
+            "Make a picture and split one corner down to small dots.",
+            "Put two fingers on that corner and spread them apart."
+          ],
+          "expect": "The picture zooms in smoothly around your fingers; nothing new is placed or split by the pinch. A ⤢ button appears beside undo."
+        },
+        {
+          "id": "Z2",
+          "title": "Split past the old limit",
+          "steps": [
+            "Zoomed in, keep tapping the small shapes.",
+            "Pinch in further and keep going."
+          ],
+          "expect": "Shapes keep splitting down to twelve sizes. Shapes too small to see at the current zoom do not split until you zoom in."
+        },
+        {
+          "id": "Z3",
+          "title": "Move around while zoomed",
+          "steps": [
+            "Zoomed in, slide two fingers together across the screen."
+          ],
+          "expect": "The view pans with your fingers; one finger still draws."
+        },
+        {
+          "id": "Z4",
+          "title": "Back to the whole picture",
+          "steps": [
+            "Tap the ⤢ button beside undo."
+          ],
+          "expect": "The view glides back to the whole picture and the button disappears."
+        },
+        {
+          "id": "Z5",
+          "title": "Grow the picture",
+          "steps": [
+            "From the whole picture, pinch your fingers together well past the edges and let go."
+          ],
+          "expect": "Your picture shrinks into the top-left quarter of a bigger picture with three empty quarters to fill. Taps there place new shapes."
+        },
+        {
+          "id": "Z6",
+          "title": "Grown picture survives",
+          "steps": [
+            "After growing, close Halves fully and reopen it.",
+            "Tap Keep picture in ⚙︎ → Draw."
+          ],
+          "expect": "The grown picture comes back the same, and the kept image shows the whole grown picture."
+        },
+        {
+          "id": "Z7",
+          "title": "Clear starts small again",
+          "steps": [
+            "On a grown picture, tap Clear in ⚙︎ → Draw, then undo."
+          ],
+          "expect": "Clear gives an empty screen-sized picture; undo brings back the grown picture."
         }
       ]
     }

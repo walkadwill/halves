@@ -2,7 +2,7 @@
 
 ![A Halves picture: circles of every size in red, blue, yellow and green, split down from big discs to dust](docs/hero.png)
 
-Tap a circle and it splits into four, each half as wide. Eight sizes, from big discs down to dust. Every shape is a note, and the picture plays its own groove.
+Tap a circle and it splits into four, each half as wide. Twelve sizes, from big discs down to dust, and a pinch takes you deeper or grows the picture outward. Every shape is a note, and the picture plays its own groove.
 
 An homage to a little circle-splitting toy from the early iPad years.
 
@@ -26,6 +26,7 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
 ## How it works
 
 - **Tap empty space** to place a shape. Two fit across and the rows fill the screen (four on most phones, three on iPad, two on near-square folding screens).
+- **Pinch with two fingers** to zoom in and keep splitting, down twelve sizes; slide two fingers to look around, and tap **⤢** beside undo to see the whole picture again. **Pinch out past the edge** and your picture becomes the top-left quarter of a bigger one, with three empty quarters to fill. On a computer, the mouse wheel zooms.
 - **Tap a circle** to split it into four. **Drag** to split everything your finger crosses. Switch a tap to **Recolour** to change colours without splitting.
 - A short **guide** opens at the start; untick its box to skip it, and reopen it from ⓘ.
 - **↩︎ (bottom centre)** undoes your last tap or stroke.

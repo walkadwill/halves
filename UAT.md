@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 15.4.0)
+# Halves · user acceptance test (version 16.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 15.4.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 16.0.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing
@@ -94,3 +94,15 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | R1 | Reset look | 1. Change the palette, shape (try Quilt) and background.<br>2. Look tab → tap Reset look, then tap again. | The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays. |
 | R2 | Reset sound | 1. Change scale, voice and switch the groove on.<br>2. Sound tab → tap Reset sound twice. | Sound returns to Bells, Japanese scale, groove and beat off, normal pitch. |
 | R3 | Reset all settings | 1. Change a few settings in every tab.<br>2. Draw tab → tap Reset all settings twice. | Every setting returns to how Halves starts; the picture you drew is still there. |
+
+## Zoom and grow
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| Z1 | Pinch to zoom in | 1. Make a picture and split one corner down to small dots.<br>2. Put two fingers on that corner and spread them apart. | The picture zooms in smoothly around your fingers; nothing new is placed or split by the pinch. A ⤢ button appears beside undo. |
+| Z2 | Split past the old limit | 1. Zoomed in, keep tapping the small shapes.<br>2. Pinch in further and keep going. | Shapes keep splitting down to twelve sizes. Shapes too small to see at the current zoom do not split until you zoom in. |
+| Z3 | Move around while zoomed | 1. Zoomed in, slide two fingers together across the screen. | The view pans with your fingers; one finger still draws. |
+| Z4 | Back to the whole picture | 1. Tap the ⤢ button beside undo. | The view glides back to the whole picture and the button disappears. |
+| Z5 | Grow the picture | 1. From the whole picture, pinch your fingers together well past the edges and let go. | Your picture shrinks into the top-left quarter of a bigger picture with three empty quarters to fill. Taps there place new shapes. |
+| Z6 | Grown picture survives | 1. After growing, close Halves fully and reopen it.<br>2. Tap Keep picture in ⚙︎ → Draw. | The grown picture comes back the same, and the kept image shows the whole grown picture. |
+| Z7 | Clear starts small again | 1. On a grown picture, tap Clear in ⚙︎ → Draw, then undo. | Clear gives an empty screen-sized picture; undo brings back the grown picture. |

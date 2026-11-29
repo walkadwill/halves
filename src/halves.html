@@ -39,6 +39,7 @@ body {
 #info { right: max(14px, env(safe-area-inset-right, 0px)); }
 #undo { left: 50%; transform: translateX(-50%); transition: opacity 200ms ease; }
 #undo:disabled { opacity: 0; pointer-events: none; }
+#fitBtn { left: calc(50% + 34px); }
 .corner:hover { color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
@@ -115,6 +116,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <button class="corner" id="undo" type="button" aria-label="Undo last tap" disabled>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4.5 9.5 9 5"/><path d="M4.5 9.5H14a5.5 5.5 0 0 1 0 11h-3"/></svg>
   </button>
+  </button>
+  <button class="corner" id="fitBtn" type="button" aria-label="Show the whole picture" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
   </button>
   <button class="corner" id="info" type="button" aria-label="About">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.6v6.2"/><circle cx="12" cy="7.4" r="0.6" fill="currentColor"/></svg>
@@ -256,7 +260,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "15.4.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "16.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -303,7 +307,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("prompt").style.color = b.light ? "#5b6068" : "";
     [...$("bgs").children].forEach((x, i) => x.setAttribute("aria-pressed", String(i === bg)));
   }
-  const MAXD = 7;                       // eight sizes: depth 0 (root) to 7
+  const MAXD = 11;                      // twelve sizes: depth 0 (root) to 11; pinch to zoom in on the small ones
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const DUR = reduce ? 0 : 300;
   const $ = id => document.getElementById(id);
@@ -352,6 +356,43 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const node = (x, y, s, d, ci, v, born, fx, fy, q) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy, q: q ?? ((Math.random() * 2147483647) | 0) }; n.c = colourOf(n); return n; };
 
   // ---------- layout: a grid of square root cells, two across the short side ----------
+  // ---------- camera: pinch to zoom in on detail, or out past the edge so the picture becomes a quarter of a bigger one ----------
+  // World units: a root cell is 1 wide. grown = how many times the picture has become a quarter; WR = the row count fixed at the first growth.
+  let grown = 0, WR = 0, camZ = 1, camX = 0, camY = 0, VS = 1, VX = 0, VY = 0, BS = 1, BX = 0, BY = 0;
+  const worldRows = () => grown ? WR : lrows;
+  function worldDims() {                                    // world size in screen axes, in units
+    const a = 2 * 2 ** grown, b = worldRows() * 2 ** grown;
+    return land ? [b, a] : [a, b];
+  }
+  function fitCam() {
+    const [wc, wr] = worldDims(), z = Math.min(W / (wc * L), H / (wr * L));
+    return { z, x: (W - wc * L * z) / 2 - OX, y: (H - wr * L * z) / 2 - OY };
+  }
+  const ZMAX = 2 ** 10;
+  function setCam(z, x, y) {
+    const fit = fitCam();
+    camZ = Math.min(fit.z * ZMAX, Math.max(fit.z * 0.45, z));
+    const S = L * camZ, [wc, wr] = worldDims(), ww = wc * S, wh = wr * S;
+    // keep part of the picture on screen
+    camX = Math.min(W * 0.5 - OX, Math.max(W * 0.5 - OX - ww, x));
+    camY = Math.min(H * 0.5 - OY, Math.max(H * 0.5 - OY - wh, y));
+    VS = S; VX = OX + camX; VY = OY + camY;
+    syncFitBtn();
+  }
+  const atFit = () => { const f = fitCam(); return Math.abs(camZ / f.z - 1) < 0.01 && Math.abs(camX - f.x) < 2 && Math.abs(camY - f.y) < 2; };
+  function syncFitBtn() { const b = document.getElementById("fitBtn"); if (b) b.hidden = atFit(); }
+  let camAnim = 0;
+  function animateCam(to, ms = 380, then) {
+    const from = { z: camZ, x: camX, y: camY }, t0 = performance.now(), id = ++camAnim;
+    const step = () => {
+      if (id !== camAnim) return;
+      const k = Math.min(1, (performance.now() - t0) / ms), e = 1 - Math.pow(1 - k, 3);
+      const z = from.z * Math.pow(to.z / from.z, e);
+      setCam(z, from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e); draw();
+      if (k < 1) requestAnimationFrame(step); else { rebuildBase(); draw(); if (then) then(); }
+    };
+    requestAnimationFrame(step);
+  }
   function layout() {
     const r = cv.getBoundingClientRect();
     W = r.width; H = r.height;
@@ -363,6 +404,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     cols = land ? lrows : 2; rows = land ? 2 : lrows;
     L = Math.min(W / cols, H / rows);
     OX = (W - cols * L) / 2; OY = (H - rows * L) / 2;
+    const f = fitCam(); setCam(f.z, f.x, f.y);
     rebuildBase(); draw();
   }
   new ResizeObserver(layout).observe(cv);
@@ -454,7 +496,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function drawBinding(g, scale, ox, oy) {               // a border around the whole quilt
     if (shape !== 3 || qBind < 0) return;
-    const w = cols * scale, h = rows * scale, b = Math.max(3, scale * 0.045);
+    const [wc, wr] = worldDims(), w = wc * scale, h = wr * scale, b = Math.max(3, Math.min(scale, L) * 0.045);
     g.fillStyle = colours()[qBind % colours().length];
     g.fillRect(ox, oy, w, b); g.fillRect(ox, oy + h - b, w, b); g.fillRect(ox, oy, b, h); g.fillRect(ox + w - b, oy, b, h);
   }
@@ -474,7 +516,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (n.kids) { for (const k of n.kids) drawNode(g, k, now, scale, ox, oy); return; }
     drawLeaf(g, n, now, scale, ox, oy);
   }
-  const shown = key => +key.split(",")[1] < lrows;      // rows beyond the screen (after a fold or rotation) are kept, just not drawn
+  const shown = key => key.includes(":") || +key.split(",")[1] < worldRows();   // rows beyond the screen (after a fold or rotation) are kept, just not drawn
   function paintAll(g, now, scale, ox, oy) { for (const [k, n] of roots) if (shown(k)) drawNode(g, n, now, scale, ox, oy); }
 
   // Settled shapes live on a background layer painted once; each frame only redraws the shapes still growing.
@@ -489,15 +531,24 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bctx.clearRect(0, 0, W, H);
     live.clear();
-    const list = [], walk = m => { if (m.kids) m.kids.forEach(walk); else list.push(m); };
+    BS = VS; BX = VX; BY = VY;
+    // only what is on screen is drawn; a branch smaller than a pixel or two is drawn as one dot of its colour
+    const list = [], tiny = [], walk = m => {
+      let x = m.x, y = m.y; if (land) [x, y] = [y, x];
+      const px = BX + x * BS, py = BY + y * BS, sz = m.s * BS;
+      if (px > W || py > H || px + sz < 0 || py + sz < 0) return;
+      if (m.kids && sz < 1.5) { tiny.push(m); return; }
+      if (m.kids) m.kids.forEach(walk); else list.push(m);
+    };
     for (const [k, n] of roots) if (shown(k)) walk(n);
+    for (const m of tiny) { let x = m.x, y = m.y; if (land) [x, y] = [y, x]; bctx.fillStyle = m.c; bctx.fillRect(BX + x * BS, BY + y * BS, Math.max(0.6, m.s * BS), Math.max(0.6, m.s * BS)); }
     const gen = ++rebuildGen;
-    if (list.length <= 600) { for (const n of list) drawLeaf(bctx, n, Infinity, L, OX, OY); return; }
+    if (list.length <= 600) { for (const n of list) drawLeaf(bctx, n, Infinity, BS, BX, BY); return; }
     let i = 0;
     const chunk = () => {
       if (gen !== rebuildGen) return;
       const t0 = performance.now();
-      while (i < list.length && performance.now() - t0 < 12) { const n = list[i++]; if (!n.kids) drawLeaf(bctx, n, Infinity, L, OX, OY); }
+      while (i < list.length && performance.now() - t0 < 12) { const n = list[i++]; if (!n.kids) drawLeaf(bctx, n, Infinity, BS, BX, BY); }
       draw();
       if (i < list.length) requestAnimationFrame(chunk);
     };
@@ -505,35 +556,40 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function eraseOnBase(n) {
     let x = n.x, y = n.y; if (land) [x, y] = [y, x];
-    bctx.clearRect(OX + x * L, OY + y * L, n.s * L, n.s * L);
+    bctx.clearRect(BX + x * BS, BY + y * BS, n.s * BS, n.s * BS);
   }
   function draw() {
     const now = performance.now();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, cv.width, cv.height);
+    const f = VS / BS;                                       // mid-gesture the last painted layer is stretched; it is repainted when the fingers lift
+    ctx.setTransform(f, 0, 0, f, dpr * (VX - BX * f), dpr * (VY - BY * f));
     ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let growing = false;
     for (const n of live) {
       if (n.kids) { live.delete(n); continue; }               // split again before it settled
       if (!DUR || now - n.born >= DUR) {
-        drawLeaf(bctx, n, Infinity, L, OX, OY); drawLeaf(ctx, n, Infinity, L, OX, OY); live.delete(n);
-      } else { drawLeaf(ctx, n, now, L, OX, OY); growing = true; }
+        drawLeaf(bctx, n, Infinity, BS, BX, BY); drawLeaf(ctx, n, Infinity, VS, VX, VY); live.delete(n);
+      } else { drawLeaf(ctx, n, now, VS, VX, VY); growing = true; }
     }
-    drawBinding(ctx, L, OX, OY);
+    drawBinding(ctx, VS, VX, VY);
     if (growing || now < animUntil) requestAnimationFrame(draw);
   }
   const kick = () => { animUntil = performance.now() + DUR + 40; requestAnimationFrame(draw); };
 
   // ---------- hit testing: straight down the tree ----------
   function hit(px, py) {
-    let ux = (px - OX) / L, uy = (py - OY) / L;
+    let ux = (px - VX) / VS, uy = (py - VY) / VS;
     if (land) [ux, uy] = [uy, ux];
-    const cx = Math.floor(ux), cy = Math.floor(uy);
-    if (cx < 0 || cy < 0 || cx >= 2 || cy >= lrows) return null;
-    const key = cx + "," + cy;
+    const wr = worldRows();
+    if (ux < 0 || uy < 0 || ux >= 2 * 2 ** grown || uy >= wr * 2 ** grown) return null;
+    let k = grown; while (k > 0 && ux < 2 * 2 ** (k - 1) && uy < wr * 2 ** (k - 1)) k--;
+    let key, cx, cy, cs = 1;
+    if (!k) { cx = Math.floor(ux); cy = Math.floor(uy); key = cx + "," + cy; }
+    else { cs = 2 ** (k - 1); const i = Math.floor(ux / cs), j = Math.floor(uy / cs); cx = i * cs; cy = j * cs; key = k + ":" + i + "," + j; }   // a grown quarter is a fresh screen of bigger cells
     let n = roots.get(key);
-    if (!n) return { empty: key, cx, cy };
+    if (!n) return { empty: key, cx, cy, cs };
     while (n.kids) {
       const h = n.s / 2;
       const i = (ux >= n.x + h ? 1 : 0) + (uy >= n.y + h ? 2 : 0);
@@ -543,8 +599,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
 
   // ---------- actions ----------
-  function place(key, cx, cy, now) {
-    const n = node(cx, cy, 1, 0, pickIdx(-1), jitter(null), now, cx + 0.5, cy + 0.5);
+  function place(key, cx, cy, cs, now) {
+    const n = node(cx, cy, cs, -Math.round(Math.log2(cs)), pickIdx(-1), jitter(null), now, cx + cs / 2, cy + cs / 2);
     roots.set(key, n); live.add(n);
     return { t: "place", key, n };
   }
@@ -565,14 +621,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const prev = { ci: n.ci, v: n.v, c: n.c }, ci = sw >= 0 ? sw : pickIdx(n.ci);
     if (ci === n.ci && !SHADES[shading].l) return null;
     n.ci = ci; n.v = jitter(null); n.c = colourOf(n); n.born = 0; prev.q = n.q; n.q = (Math.random() * 2147483647) | 0;
-    if (!live.has(n)) { eraseOnBase(n); drawLeaf(bctx, n, Infinity, L, OX, OY); }
+    if (!live.has(n)) { eraseOnBase(n); drawLeaf(bctx, n, Infinity, BS, BX, BY); }
     return { t: "paint", n, prev };
   }
   function revert(op) {
     if (op.t === "place") roots.delete(op.key);
     else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + op.n.s / 2; op.n.fy = op.n.y + op.n.s / 2; }
     else if (op.t === "paint") { op.n.ci = op.prev.ci; op.n.v = op.prev.v; op.n.c = op.prev.c; if (op.prev.q != null) op.n.q = op.prev.q; }
-    else if (op.t === "clear") roots = op.prev;
+    else if (op.t === "clear") { roots = op.prev; grown = op.grown || 0; WR = op.WR || 0; const f = fitCam(); setCam(f.z, f.x, f.y); }
   }
 
   // ---------- sound: size is pitch, colour is the note, the picture is the groove ----------
@@ -631,8 +687,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const degreeOf = n => n.ci ?? 0;
   function noteFor(n) {
-    const sc = SCALES[scale].s, idx = degreeOf(n) + (n.d % 2) * 2;
-    return ROOT + 12 * OCT[n.d] + sc[idx % sc.length] + 12 * Math.floor(idx / sc.length);
+    const sc = SCALES[scale].s, idx = degreeOf(n) + (((n.d % 2) + 2) % 2) * 2;
+    const oct = n.d < 0 ? -1 : OCT[Math.min(n.d, OCT.length - 1)];   // grown shapes go a little lower; the deepest dust stays in the top octave
+    return ROOT + 12 * oct + sc[idx % sc.length] + 12 * Math.floor(idx / sc.length);
   }
   // Phones choke when a fast drag stacks up dozens of ringing notes: the audio thread falls behind (lag)
   // and the sum overloads (crackle). So at most MAXV notes ring at once, louder crowds are scaled down,
@@ -717,8 +774,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const any = arr => arr[Math.floor(Math.random() * arr.length)];
   function readPicture() {
     const byD = Array.from({ length: MAXD + 1 }, () => []);
-    eachLeaf(n => byD[n.d].push(n));
-    return { big: [...byD[0], ...byD[1]], mid: [...byD[2], ...byD[3]], small: [...byD[4], ...byD[5]], dust: [...byD[6], ...byD[7]] };
+    eachLeaf(n => byD[Math.max(0, Math.min(MAXD, n.d))].push(n));
+    return { big: [...byD[0], ...byD[1]], mid: [...byD[2], ...byD[3]], small: [...byD[4], ...byD[5]], dust: byD.slice(6).flat() };
   }
   function leadingDegrees(shapes) {
     const count = new Map();
@@ -835,13 +892,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (h.empty) {
       if (mode !== "split" || st.placed.has(h.empty)) return;
       st.placed.add(h.empty);
-      const op = place(h.empty, h.cx, h.cy, now);
+      const op = place(h.empty, h.cx, h.cy, h.cs, now);
       st.ops.push(op); hidePrompt(); kick(); playNodes([op.n]);
       return;
     }
     const n = h.leaf;
     if (mode === "split") {
       if (now - n.born < DUR * 0.7 + 60) return;      // a fresh circle finishes growing before a drag splits it again
+      if (n.s * VS < 3) return;                       // too small to see at this zoom: pinch in to split further
       const op = split(n, now); if (op) { st.ops.push(op); kick(); playNodes(op.n.kids); }
     } else if (!st.seen.has(n)) {
       st.seen.add(n);
@@ -849,19 +907,64 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
   }
   const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  // Two fingers move the camera; one finger draws. A second finger that lands within 0.35 s takes back what the first one just did.
+  const pins = new Map(); let pinch = null, holdDraw = false;
+  function startPinch() {
+    const [a, b] = [...pins.values()];
+    const now = performance.now();
+    let undone = 0;
+    for (const st of strokes.values()) if (now - st.t0 < 350) for (let i = st.ops.length - 1; i >= 0; i--, undone++) revert(st.ops[i]);
+    strokes.clear();
+    if (undone) { hidePrompt(); syncUi(); rebuildBase(); }
+    camAnim++;
+    pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z0: camZ, x0: camX, y0: camY };
+  }
+  function movePinch() {
+    const [a, b] = [...pins.values()], p = pinch;
+    const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const S0 = L * p.z0, sx = (p.m0[0] - OX - p.x0) / S0, sy = (p.m0[1] - OY - p.y0) / S0;   // the picture point under the fingers stays under them
+    const z = p.z0 * d / p.d0, S = L * z;
+    setCam(z, m[0] - sx * S - OX, m[1] - sy * S - OY); draw();
+  }
+  function settleCam() {
+    const fit = fitCam();
+    if (camZ < fit.z * 0.8 && roots.size && grown < 8) {   // pinched out past the whole picture: it becomes a quarter of a bigger one
+      if (!grown) WR = lrows;
+      grown++;
+      const f2 = fitCam(); animateCam(f2, 520); return;
+    }
+    if (camZ < fit.z * 1.02) { animateCam(fit); return; }
+    rebuildBase(); draw();
+  }
+  let wheelT = 0;
+  cv.addEventListener("wheel", e => {
+    e.preventDefault(); camAnim++;
+    const [mx, my] = at(e), k = Math.exp(-e.deltaY * (e.ctrlKey ? 0.01 : 0.0015));
+    const S0 = VS, sx = (mx - VX) / S0, sy = (my - VY) / S0, z = camZ * k, S = L * z;
+    setCam(z, mx - sx * S - OX, my - sy * S - OY); draw();
+    clearTimeout(wheelT); wheelT = setTimeout(settleCam, 220);
+  }, { passive: false });
   cv.addEventListener("pointerdown", e => {
+    pins.set(e.pointerId, at(e));
+    if (pins.size === 2) { startPinch(); return; }
+    if (pins.size > 2 || pinch || holdDraw) return;
     try { armBackGuard(); } catch (err) { report(err); }
     try { cv.setPointerCapture(e.pointerId); } catch {}
     if (soundOn) { try { ensureAudio(); } catch (err) { report(err); } }   // phones only allow sound to start from a touch; a sound fault must never block drawing
-    const st = { ops: [], seen: new Set(), placed: new Set() };
+    const st = { ops: [], seen: new Set(), placed: new Set(), t0: performance.now() };
     strokes.set(e.pointerId, st);
     act(st, ...at(e));
   });
   cv.addEventListener("pointermove", e => {
+    if (pins.has(e.pointerId)) pins.set(e.pointerId, at(e));
+    if (pinch) { if (pins.size >= 2) movePinch(); return; }
     const st = strokes.get(e.pointerId); if (!st) return;
     for (const ce of (e.getCoalescedEvents ? e.getCoalescedEvents() : [e])) act(st, ...at(ce));
   });
   const end = e => {
+    pins.delete(e.pointerId);
+    if (pinch) { if (pins.size < 2) { pinch = null; holdDraw = pins.size > 0; settleCam(); } return; }
+    if (holdDraw) { if (!pins.size) holdDraw = false; return; }   // the finger left over from a pinch never draws
     const st = strokes.get(e.pointerId); if (!st) return;
     strokes.delete(e.pointerId);
     if (st.ops.length) undoStack = [{ t: "group", items: st.ops }];   // only the last tap or stroke can be undone
@@ -1052,26 +1155,29 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   };
   $("clear").onclick = () => {
     if (!roots.size) return;
-    undoStack = [{ t: "clear", prev: roots }];               // one step back only, by design
-    roots = new Map(); syncUi(); rebuildBase(); draw(); closeSheets();
+    undoStack = [{ t: "clear", prev: roots, grown, WR }];    // one step back only, by design
+    roots = new Map(); grown = 0; WR = 0; const f = fitCam(); setCam(f.z, f.x, f.y); syncUi(); rebuildBase(); draw(); closeSheets();
   };
   $("keepBtn").onclick = () => {
     const k = 1600 / W, off = document.createElement("canvas");
     off.width = Math.round(W * k); off.height = Math.round(H * k);
     const g = off.getContext("2d");
     g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(0, 0, off.width, off.height);
-    paintAll(g, Infinity, L * k, OX * k, OY * k);
-    drawBinding(g, L * k, OX * k, OY * k);
+    const fc = fitCam(), S = L * fc.z;
+    paintAll(g, Infinity, S * k, (OX + fc.x) * k, (OY + fc.y) * k);
+    drawBinding(g, S * k, (OX + fc.x) * k, (OY + fc.y) * k);
     $("keepImg").src = off.toDataURL("image/png");
     closeSheets(); $("keep").hidden = false;
   };
+  $("fitBtn").onclick = () => animateCam(fitCam());
+  window.__halvesCam = () => ({ z: camZ, fit: fitCam().z, grown, WR, keys: [...roots.keys()] });
   $("keepClose").onclick = () => { $("keep").hidden = true; };
 
   // ---------- click-through guide, shown at start until the tickbox is cleared ----------
   const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;
   const GUIDE = [
     { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.", a: () => dot(colours()[0], 64) + dot(colours()[3], 64) },
-    { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down eight sizes to tiny dots. Drag a finger across to split everything it touches.",
+    { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.",
       a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
     { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
     { t: "Settings live under the gear", b: "Bottom left, in three tabs. Draw: tap and swipe behaviour, colours and colour hold. Look: palette, shading, shape and background. Sound: beat, scale and voice.", a: () => "⚙︎" },
@@ -1248,7 +1354,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     loadPhotoPalette();
     if (data && Array.isArray(data.photo) && data.photo.length >= 2) setPhotoPalette(data.photo, false);
     if (data && Array.isArray(data.roots)) {
-      roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }));
+      roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }).concat(data.roots.filter(([k]) => k.includes(":")).map(([k, o]) => [k, de(o)])));
+      grown = Math.min(8, (data.world && data.world.grown) | 0); WR = grown ? ((data.world && data.world.WR) | 0) || 4 : 0;
       pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
       soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1 } = data.quilt);
@@ -1257,7 +1364,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, edgeGuard, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, edgeGuard, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";
