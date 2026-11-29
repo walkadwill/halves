@@ -60,6 +60,7 @@ button.t {
   border: 1px solid var(--rule); border-radius: 999px; padding: 10px 14px; cursor: pointer;
 }
 button.t[aria-pressed="true"] { background: var(--ink); color: var(--night); border-color: var(--ink); }
+button.t.reset[data-armed] { border-color: #e0674f; color: #e0674f; }
 button.t:disabled { opacity: 0.35; cursor: default; }
 .sheet p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); max-width: 46ch; }
 .sheet p.small { font-size: 12.5px; color: var(--muted); }
@@ -67,7 +68,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--night); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; position: sticky; top: 0; z-index: 1; }
 .tab { font: 600 13px/1 var(--ui); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 10px 0; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--ink); color: var(--night); }
-.pane { display: grid; gap: 12px; }
+.pane, .sub { display: grid; gap: 12px; }
 #preview { width: 100%; height: 92px; display: block; border-radius: 12px; border: 1px solid var(--rule); }
 .pal { display: inline-flex; align-items: center; gap: 7px; }
 .pdots { display: inline-flex; gap: 2px; }
@@ -142,6 +143,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       <button class="t" id="keepBtn" type="button">Keep picture</button>
       <button class="t" id="clear" type="button">Clear</button>
     </div>
+    <h2>Settings</h2>
+    <div class="row"><button class="t reset" id="resetAll" type="button">Reset all settings</button><span class="small">Look, sound and drawing back to how Halves starts. Your picture stays.</span></div>
   </div>
   <div class="pane" data-pane="look" role="tabpanel" hidden>
     <canvas id="preview" aria-label="Sample of the current look"></canvas>
@@ -153,7 +156,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <p class="small">How far each shape's hue and lightness drift from its palette colour.</p>
     <h2>Shape</h2>
     <div class="row" id="shapes"></div>
-    <div id="quiltOpts" class="pane" hidden>
+    <div id="quiltOpts" class="sub" hidden>
       <h2>Quilt block</h2>
       <div class="row" id="qBlock"></div>
       <h2>Fabric mix</h2>
@@ -170,6 +173,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     </div>
     <h2>Background</h2>
     <div class="row" id="bgs"></div>
+    <div class="row"><button class="t reset" id="resetLook" type="button">Reset look</button><span class="small">Palette, shading, shape, quilt and background. Your picture stays.</span></div>
   </div>
   <div class="pane" data-pane="sound" role="tabpanel" hidden>
     <div class="row">
@@ -186,6 +190,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <h2>Voice</h2>
     <div class="row" id="voices"></div>
     <div class="row"><button class="t" id="bgBtn" type="button" aria-pressed="false">Play in background</button><span class="small">Off: music pauses when you leave</span></div>
+    <div class="row"><button class="t reset" id="resetSound" type="button">Reset sound</button><span class="small">Bells, Japanese scale, no groove or beat.</span></div>
   </div>
 </section>
 <section class="sheet" id="about" hidden aria-label="About">
@@ -938,6 +943,34 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       g.fillStyle = shade(cols[ci % cols.length], v); g.fill();
     });
   }
+  // ---------- reset: a first tap arms the button, a second within 3 s resets; the picture is never touched ----------
+  function resetLook() {
+    pal = 0; sw = -1; bg = 0; shading = 1; shape = 0;
+    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qPrints = 0; qBind = -1;
+    eachLeaf(n => { n.c = colourOf(n); });
+    undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
+  }
+  function resetSound() {
+    soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false;
+    setBeat(0); setChord(chordRoot);
+  }
+  function resetDraw() { mode = "split"; hold = false; edgeGuard = true; }
+  const armReset = (id, label, run) => {
+    const b = $(id);
+    b.onclick = () => {
+      if (b.dataset.armed) {
+        delete b.dataset.armed; clearTimeout(b._t); b.textContent = label;
+        run(); buildPickers(); syncUi(); layout(); saveNow();
+        b.textContent = "Done ✓"; b._t = setTimeout(() => { b.textContent = label; }, 1500);
+      } else {
+        b.dataset.armed = "1"; b.textContent = "Tap again to reset";
+        clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = label; }, 3000);
+      }
+    };
+  };
+  armReset("resetLook", "Reset look", resetLook);
+  armReset("resetSound", "Reset sound", resetSound);
+  armReset("resetAll", "Reset all settings", () => { resetLook(); resetSound(); resetDraw(); });
   function syncUi() {
     drawPreview();
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));

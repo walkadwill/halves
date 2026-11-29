@@ -63,6 +63,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | F3 | Fabric mix and value | 1. Try Scrappy, Controlled and Two-colour.<br>2. Try Light on dark, Dark on light and Mixed. | Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. Each option responds straight away, even on a detailed quilt; on a very detailed one the blocks repaint over a moment rather than freezing the screen. |
 | F4 | Lines, prints and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Turn Prints to Some.<br>3. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. Some pieces get dots or stripes. A coloured border appears around the quilt. |
 | F5 | Splitting in Quilt | 1. Tap and swipe on quilt blocks. | Blocks split into four smaller blocks, just like shapes, and each keeps its own fabrics when options change. |
+| F6 | Quilt options stay after switching tabs | 1. Open ⚙︎ → Look and pick Shape: Quilt.<br>2. Switch to the Sound tab, then back to Look. | The quilt options (block, fabric mix, value, lines, prints, binding) are still shown under Shape. |
 
 ## Sound (⚙ → Sound)
 
@@ -83,3 +84,11 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | Six cards. After unticking, it no longer opens at start, but Show the guide brings it back. |
 | H2 | Autosave | 1. Draw something and change a few settings.<br>2. Close Halves completely (swipe it away), then reopen. | The picture and your settings are exactly as you left them. |
 | H3 | Update banner (next release) | 1. When Adam publishes a newer version, open Halves with internet. | A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number. |
+
+## Reset
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| R1 | Reset look | 1. Change the palette, shape (try Quilt) and background.<br>2. Look tab → tap Reset look, then tap again. | The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays. |
+| R2 | Reset sound | 1. Change scale, voice and switch the groove on.<br>2. Sound tab → tap Reset sound twice. | Sound returns to Bells, Japanese scale, groove and beat off, normal pitch. |
+| R3 | Reset all settings | 1. Change a few settings in every tab.<br>2. Draw tab → tap Reset all settings twice. | Every setting returns to how Halves starts; the picture you drew is still there. |

@@ -311,6 +311,15 @@
             "Tap and swipe on quilt blocks."
           ],
           "expect": "Blocks split into four smaller blocks, just like shapes, and each keeps its own fabrics when options change."
+        },
+        {
+          "id": "F6",
+          "title": "Quilt options stay after switching tabs",
+          "steps": [
+            "Open ⚙︎ → Look and pick Shape: Quilt.",
+            "Switch to the Sound tab, then back to Look."
+          ],
+          "expect": "The quilt options (block, fabric mix, value, lines, prints, binding) are still shown under Shape."
         }
       ]
     },
@@ -410,6 +419,38 @@
             "When Adam publishes a newer version, open Halves with internet."
           ],
           "expect": "A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number."
+        }
+      ]
+    },
+    {
+      "name": "Reset",
+      "cases": [
+        {
+          "id": "R1",
+          "title": "Reset look",
+          "steps": [
+            "Change the palette, shape (try Quilt) and background.",
+            "Look tab → tap Reset look, then tap again."
+          ],
+          "expect": "The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays."
+        },
+        {
+          "id": "R2",
+          "title": "Reset sound",
+          "steps": [
+            "Change scale, voice and switch the groove on.",
+            "Sound tab → tap Reset sound twice."
+          ],
+          "expect": "Sound returns to Bells, Japanese scale, groove and beat off, normal pitch."
+        },
+        {
+          "id": "R3",
+          "title": "Reset all settings",
+          "steps": [
+            "Change a few settings in every tab.",
+            "Draw tab → tap Reset all settings twice."
+          ],
+          "expect": "Every setting returns to how Halves starts; the picture you drew is still there."
         }
       ]
     }
