@@ -211,7 +211,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB or Prog Breaks beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small" id="verLabel"></p>
-  <p class="small">An homage to a little circle-splitting toy from the early iPad years.</p>
+  <p class="small">An homage to <b>Saturation</b> by Shawn Roske (2013), the circle-splitting iPad app that started it all.</p>
 </section>
 <section class="sheet" id="photoSrc" hidden aria-label="Palette from a photo">
   <h2>Palette from a photo</h2>
@@ -266,7 +266,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "18.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "18.1.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
