@@ -155,6 +155,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <h2>Colour of new shapes</h2>
     <div class="row" id="swatches"></div>
     <div class="row"><button class="t" id="hold" type="button" aria-pressed="false">Colour hold</button><span class="small">Splits keep their shape's colour</span></div>
+    <div class="row"><button class="t" id="edgeBtn" type="button" aria-pressed="true">Edge guard</button><span class="small">Stops a back-swipe from leaving Halves and keeps a margin at the screen edges</span></div>
     <h2>Picture</h2>
     <div class="row">
       <button class="t" id="keepBtn" type="button">Keep picture</button>
@@ -268,7 +269,18 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "14";                             // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "15";                             // bump with every published release; build.ts writes version.json from this
+  // Edge guard: a back swipe from the screen edge lands on a spare history step instead of leaving Halves.
+  let edgeGuard = true, guardArmed = false;
+  function armBackGuard() {                            // called from a touch, so the browser counts it as a real step
+    if (!edgeGuard || guardArmed) return;
+    try { history.pushState({ halves: true }, ""); guardArmed = true; } catch {}
+  }
+  addEventListener("popstate", () => {
+    if (!edgeGuard) return;
+    guardArmed = false;
+    try { history.pushState({ halves: true }, ""); guardArmed = true; } catch {}
+  });
   const PALETTES = [
     { name: "Mosaic",  c: ["#e9b730", "#ee6a3c", "#e83c2b", "#2b63c1", "#748a3b"] },
     { name: "Celadon", c: ["#7fa99b", "#c3d4bf", "#3f6e68", "#e1b57c", "#b5654a"] },
@@ -349,7 +361,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     // always six starting circles, 2 x 3: two across when upright, three across when turned sideways
     land = W > H;
     cols = land ? 3 : 2; rows = land ? 2 : 3;
-    L = Math.min(W / cols, H / rows);
+    const m = edgeGuard ? 26 : 0;                        // keep strokes a finger-width away from the screen edges
+    L = Math.min((W - 2 * m) / cols, H / rows);
     OX = (W - cols * L) / 2; OY = (H - rows * L) / 2;
     rebuildBase(); draw();
   }
@@ -793,6 +806,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener("pointerdown", e => {
+    armBackGuard();
     try { cv.setPointerCapture(e.pointerId); } catch {}
     if (soundOn) ensureAudio();                          // phones only allow sound to start from a touch
     const st = { ops: [], seen: new Set(), placed: new Set() };
@@ -932,6 +946,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("modeHint").textContent = mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : "Split: a tap or swipe divides shapes into four.";
     $("undo").disabled = undoStack.length === 0;
     $("hold").setAttribute("aria-pressed", String(hold));
+    $("edgeBtn").setAttribute("aria-pressed", String(edgeGuard));
     $("soundBtn").setAttribute("aria-pressed", String(soundOn));
     $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off";
     $("grooveBtn").setAttribute("aria-pressed", String(groove));
@@ -941,6 +956,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     hidePrompt();
   }
   $("hold").onclick = () => { hold = !hold; syncUi(); };
+  $("edgeBtn").onclick = () => { edgeGuard = !edgeGuard; syncUi(); layout(); };
   function previewScale() {
     if (!ac) return;
     const sc = SCALES[scale].s, kind = VOICES[voice] === "Arpeggio" ? "Pluck" : VOICES[voice], t = ac.currentTime + 0.03;
@@ -1162,14 +1178,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 3; }));
       pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1 } = data.quilt);
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, edgeGuard, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";

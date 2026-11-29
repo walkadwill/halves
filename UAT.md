@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 14)
+# Halves · user acceptance test (version 15)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 14. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 15. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing
@@ -21,6 +21,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | B4 | Undo the last move | 1. Make a tap or swipe.<br>2. Tap the ↩ arrow at the bottom centre.<br>3. Look for the arrow again. | Only the last tap or swipe is undone. The arrow then disappears until your next move. |
 | B5 | Turn the device | 1. Draw something.<br>2. Turn the phone or iPad sideways, then back. | Sideways shows three across and two down. The picture is kept, not lost. |
 | B6 | Several fingers | 1. Tap two shapes at the same time with two fingers. | Both shapes split. |
+| B7 | Back swipe from the edge (Edge guard) | 1. Draw something.<br>2. Swipe from the very left or right edge of the screen toward the middle, like the back gesture.<br>3. ⚙ → Draw → turn Edge guard off and try again, then turn it back on. | With Edge guard on, Halves stays open with the picture intact, and the drawing area keeps a small margin at the side edges. With it off, the margin goes and a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all. |
 
 ## Draw tab (⚙ → Draw)
 
