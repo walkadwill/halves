@@ -69,6 +69,12 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .tab[aria-selected="true"] { background: var(--ink); color: var(--night); }
 .pane { display: grid; gap: 12px; }
 span.small, p.small { font-size: 12.5px; color: var(--muted); }
+#picker { position: fixed; inset: 0; z-index: 8; background: var(--night); display: flex; flex-direction: column; }
+#pc { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; cursor: crosshair; }
+.pbar { display: grid; gap: 10px; background: var(--sheet); border-top: 1px solid var(--rule); padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.pbar p { margin: 0; }
+.pnav { justify-content: space-between; }
+#pSw { min-height: 34px; }
 #guide { position: fixed; inset: 0; z-index: 7; background: rgba(5, 6, 8, 0.72); display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 .gcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: 22px 20px 18px; width: min(380px, 100%); display: grid; gap: 12px; }
 .gcard h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
@@ -127,6 +133,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <div class="pane" data-pane="look" role="tabpanel" hidden>
     <h2>Palette</h2>
     <div class="row" id="palettes"></div>
+    <div class="row"><button class="t" id="photoBtn" type="button">Palette from a photo</button><input type="file" id="photoIn" accept="image/*" hidden><span class="small">Take or pick a photo, then tap its colours</span></div>
     <h2>Shading</h2>
     <div class="row" id="shades"></div>
     <p class="small">How far each shape's hue and lightness drift from its palette colour.</p>
@@ -158,6 +165,18 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small">An homage to a little circle-splitting toy from the early iPad years.</p>
 </section>
+<div id="picker" hidden role="dialog" aria-modal="true" aria-label="Palette from a photo">
+  <canvas id="pc" aria-label="Your photo. Tap a spot to pick its colour."></canvas>
+  <div class="pbar">
+    <p class="small" id="pHint">Tap the photo to pick up to five colours.</p>
+    <div class="row" id="pSw"></div>
+    <div class="row pnav">
+      <button class="t" id="pCancel" type="button">Cancel</button>
+      <button class="t" id="pAuto" type="button">Auto</button>
+      <button class="t" id="pUse" type="button" aria-pressed="true" disabled>Use palette</button>
+    </div>
+  </div>
+</div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="gcard">
     <div class="gart" id="gArt" aria-hidden="true"></div>
@@ -796,17 +815,118 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // ---------- keep the picture across page updates ----------
   const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, k: n.kids ? n.kids.map(ser) : null });
   const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2); if (o.k) n.kids = o.k.map(de); return n; };
+  // ---------- palette from a photo: tap colours in a picture (taken or imported); the photo never leaves the device ----------
+  const PHOTO_KEY = "halves.photoPalette";
+  const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+  function setPhotoPalette(c, save) {
+    const entry = { name: "Photo", c: c.slice(0, 5), photo: true };
+    let i = PALETTES.findIndex(p => p.photo);
+    if (i < 0) { PALETTES.push(entry); i = PALETTES.length - 1; } else PALETTES[i] = entry;
+    if (save) { try { localStorage.setItem(PHOTO_KEY, JSON.stringify(entry.c)); } catch {} }
+    return i;
+  }
+  function loadPhotoPalette() {
+    try { const c = JSON.parse(localStorage.getItem(PHOTO_KEY) || "null"); if (Array.isArray(c) && c.length >= 2) setPhotoPalette(c, false); } catch {}
+  }
+  const pc = $("pc"), pctx = pc.getContext("2d");
+  let src = null, fit = null, picks = [];
+  $("photoBtn").onclick = () => $("photoIn").click();
+  $("photoIn").onchange = () => {
+    const f = $("photoIn").files && $("photoIn").files[0]; if (!f) return;
+    const url = URL.createObjectURL(f), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
+      src = document.createElement("canvas"); src.width = Math.round(im.naturalWidth * k); src.height = Math.round(im.naturalHeight * k);
+      src.getContext("2d").drawImage(im, 0, 0, src.width, src.height);
+      URL.revokeObjectURL(url); openPicker();
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); };
+    im.src = url; $("photoIn").value = "";
+  };
+  function drawPicker() {
+    const r = pc.getBoundingClientRect(), d = Math.min(window.devicePixelRatio || 1, 3);
+    pc.width = Math.round(r.width * d); pc.height = Math.round(r.height * d);
+    const k = Math.min(pc.width / src.width, pc.height / src.height), w = src.width * k, h = src.height * k;
+    fit = { x: (pc.width - w) / 2, y: (pc.height - h) / 2, k, d };
+    pctx.clearRect(0, 0, pc.width, pc.height);
+    pctx.drawImage(src, fit.x, fit.y, w, h);
+    for (const p of picks) if (p.x != null) {
+      const cx = fit.x + p.x * k, cy = fit.y + p.y * k, rr = 15 * d;
+      pctx.lineWidth = 3 * d; pctx.strokeStyle = "#fff"; pctx.fillStyle = p.c;
+      pctx.beginPath(); pctx.arc(cx, cy, rr, 0, Math.PI * 2); pctx.fill(); pctx.stroke();
+    }
+  }
+  function renderPicks() {
+    const box = $("pSw"); box.textContent = "";
+    picks.forEach((p, i) => {
+      const b = document.createElement("button"); b.className = "sw"; b.type = "button"; b.style.background = p.c;
+      b.setAttribute("aria-label", `Remove colour ${i + 1}`);
+      b.onclick = () => { picks.splice(i, 1); renderPicks(); drawPicker(); };
+      box.append(b);
+    });
+    $("pUse").disabled = picks.length < 2;
+    $("pHint").textContent = picks.length >= 5 ? "Five colours picked. Tap a swatch to remove one." : `Tap the photo to pick up to five colours (${picks.length} of 5).`;
+  }
+  function openPicker() { closeSheets(); picks = []; $("picker").hidden = false; drawPicker(); renderPicks(); }
+  function closePicker() { $("picker").hidden = true; src = null; }
+  pc.addEventListener("pointerdown", e => {
+    if (!src || picks.length >= 5) return;
+    const r = pc.getBoundingClientRect(), px = (e.clientX - r.left) * fit.d, py = (e.clientY - r.top) * fit.d;
+    const x = (px - fit.x) / fit.k, y = (py - fit.y) / fit.k;
+    if (x < 0 || y < 0 || x >= src.width || y >= src.height) return;
+    const rad = Math.max(2, Math.round(Math.min(src.width, src.height) * 0.012));
+    const x0 = Math.max(0, Math.round(x) - rad), y0 = Math.max(0, Math.round(y) - rad);
+    const dta = src.getContext("2d").getImageData(x0, y0, Math.min(rad * 2 + 1, src.width - x0), Math.min(rad * 2 + 1, src.height - y0)).data;
+    let R = 0, G = 0, B = 0, n = 0;
+    for (let i = 0; i < dta.length; i += 4) { R += dta[i]; G += dta[i + 1]; B += dta[i + 2]; n++; }
+    picks.push({ c: toHex(R / n, G / n, B / n), x, y });
+    renderPicks(); drawPicker();
+  });
+  $("pAuto").onclick = () => {                           // five main colours by a small k-means on a shrunken copy
+    const s = 64, t = document.createElement("canvas"); t.width = s; t.height = s;
+    const tc = t.getContext("2d"); tc.drawImage(src, 0, 0, s, s);
+    const px = tc.getImageData(0, 0, s, s).data, pts = [];
+    for (let i = 0; i < px.length; i += 4) pts.push([px[i], px[i + 1], px[i + 2]]);
+    const dist = (p, c) => (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2;
+    let cent = [pts[Math.floor(pts.length / 2)].slice()];          // farthest-point start, so each main colour gets its own centre
+    while (cent.length < 5) {
+      let best = null, bd = -1;
+      for (const p of pts) { const d = Math.min(...cent.map(c => dist(p, c))); if (d > bd) { bd = d; best = p; } }
+      if (bd <= 0) break;
+      cent.push(best.slice());
+    }
+    let lab = new Array(pts.length).fill(0);
+    for (let it = 0; it < 12; it++) {
+      lab = pts.map(p => { let bi = 0, bd = Infinity; cent.forEach((c, j) => { const d = (p[0] - c[0]) ** 2 + (p[1] - c[1]) ** 2 + (p[2] - c[2]) ** 2; if (d < bd) { bd = d; bi = j; } }); return bi; });
+      cent = cent.map((c, j) => { const m = pts.filter((_, q) => lab[q] === j); return m.length ? [0, 1, 2].map(ch => m.reduce((a, p) => a + p[ch], 0) / m.length) : c; });
+    }
+    const size = cent.map((_, j) => lab.filter(l => l === j).length);
+    picks = cent.map((c, j) => ({ c: toHex(...c), n: size[j] })).filter(p => p.n > 0).sort((a, b) => b.n - a.n)
+      .filter((p, i, a) => a.findIndex(q => q.c === p.c) === i);
+    renderPicks(); drawPicker();
+  };
+  $("pUse").onclick = () => {
+    const i = setPhotoPalette(picks.map(p => p.c), true);
+    closePicker();
+    if (i === pal) { sw = -1; eachLeaf(n => { n.c = colourOf(n); }); buildPickers(); syncUi(); rebuildBase(); draw(); }
+    else setPalette(i);
+  };
+  $("pCancel").onclick = closePicker;
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("picker").hidden) closePicker(); });
+
   function start(data) {
+    loadPhotoPalette();
+    if (data && Array.isArray(data.photo) && data.photo.length >= 2) setPhotoPalette(data.photo, false);
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 3; }));
-      pal = data.pal | 0; sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
+      pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
       soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1;
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading }));
+  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, photo: (PALETTES.find(p => p.photo) || {}).c }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
