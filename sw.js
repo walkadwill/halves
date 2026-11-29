@@ -1,6 +1,6 @@
 // Halves service worker: keeps the app's own files on the device so it plays offline.
 // Bump VERSION whenever any cached file changes, so devices pick up the new copy.
-const VERSION = "halves-v17";
+const VERSION = "halves-v18";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png"];
 
 self.addEventListener("install", e => {
