@@ -15,10 +15,11 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
 - A short **guide** opens at the start; untick its box to skip it, and reopen it from ⓘ.
 - **↩︎ (bottom centre)** undoes your last tap or stroke.
 - **⚙︎ (bottom left)** holds the settings:
-  - Three tabs. **Draw**: tap and swipe behaviour (Split or Recolour), colour of new shapes, colour hold, Keep picture and Clear. **Look**: palette (Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale, or your own from a photo: take or pick one, tap up to five colours or press Auto; the photo stays on the device), shading (Flat, Subtle, Rich: each shape drifts in hue and lightness around its palette colour), shape and background. **Sound**: everything below.
+  - Three tabs. **Draw**: tap and swipe behaviour (Split or Recolour), colour of new shapes, colour hold, Keep picture and Clear. **Look**: palette (Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale, or your own from a photo: use the live camera, choose a photo or reopen one of the last five used, then tap up to five colours or press Auto; photos stay on the device), shading (Flat, Subtle, Rich: each shape drifts in hue and lightness around its palette colour), shape and background. **Sound**: everything below.
   - **Colour**: a mixed palette or one colour; **Colour hold** makes every split keep its parent's colour.
   - **Background** and **Shape** (circle, square, rounded).
   - **Sound**: Harmonic (every note fits one shared chord) or Free, eight scales (Pentatonic, Minor, Tonic, Dorian, Japanese, Hirajoshi, Egyptian, Hijaz) and four voices (Pad, Pluck, Bells, Arpeggio).
+  - **Pitch**: Lower, Normal or Higher shifts every note an octave.
   - **Beat**: Off, Liquid DnB (174 bpm two-step, pads at half time) or Prog Breaks (130 bpm), synthesised in the browser.
   - **Play in background**: off by default, so the music fades out and pauses when Halves is hidden.
   - **Keep picture** gives you an image to press and save.

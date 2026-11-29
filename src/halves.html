@@ -74,6 +74,13 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .pdots i { width: 7px; height: 7px; border-radius: 50%; display: block; box-shadow: 0 0 0 1px rgba(255,255,255,0.12); }
 span.small, p.small { font-size: 12.5px; color: var(--muted); }
 #picker { position: fixed; inset: 0; z-index: 8; background: var(--night); display: flex; flex-direction: column; }
+#cam { position: fixed; inset: 0; z-index: 9; background: #000; display: flex; flex-direction: column; }
+#camV { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: #000; }
+.cbar { display: flex; align-items: center; justify-content: space-between; padding-block: 16px calc(16px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: #000; }
+.shutter { width: 68px; height: 68px; border-radius: 50%; border: 4px solid #fff; background: rgba(255,255,255,0.85); box-shadow: inset 0 0 0 4px #000; cursor: pointer; }
+.cspace { width: 72px; }
+#recent button { padding: 0; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; width: 58px; height: 58px; background: var(--night); cursor: pointer; }
+#recent img { width: 100%; height: 100%; object-fit: cover; display: block; }
 #pc { flex: 1; min-height: 0; width: 100%; display: block; touch-action: none; cursor: crosshair; }
 .pbar { display: grid; gap: 10px; background: var(--sheet); border-top: 1px solid var(--rule); padding-block: 14px calc(14px + env(safe-area-inset-bottom, 0px)); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .pbar p { margin: 0; }
@@ -153,6 +160,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       <button class="t" id="grooveBtn" type="button" aria-pressed="true">Groove</button>
       <button class="t" id="harmBtn" type="button" aria-pressed="true">Harmonic</button>
     </div>
+    <h2>Pitch</h2>
+    <div class="row" id="octs"></div>
     <h2>Beat</h2>
     <div class="row" id="beats"></div>
     <h2>Scale</h2>
@@ -170,6 +179,25 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small">An homage to a little circle-splitting toy from the early iPad years.</p>
 </section>
+<section class="sheet" id="photoSrc" hidden aria-label="Palette from a photo">
+  <h2>Palette from a photo</h2>
+  <div class="row">
+    <button class="t" id="camBtn" type="button">Camera</button>
+    <button class="t" id="libBtn" type="button">Choose a photo</button>
+  </div>
+  <p class="small" id="camMsg"></p>
+  <h2 id="recentH" hidden>Recent in Halves</h2>
+  <div class="row" id="recent"></div>
+  <p class="small">Photos stay on this device. Only the colours you pick are kept.</p>
+</section>
+<div id="cam" hidden role="dialog" aria-modal="true" aria-label="Camera">
+  <video id="camV" playsinline muted autoplay></video>
+  <div class="cbar">
+    <button class="t" id="camCancel" type="button">Cancel</button>
+    <button class="shutter" id="camShoot" type="button" aria-label="Take photo"></button>
+    <span class="cspace"></span>
+  </div>
+</div>
 <div id="picker" hidden role="dialog" aria-modal="true" aria-label="Palette from a photo">
   <canvas id="pc" aria-label="Your photo. Tap a spot to pick its colour."></canvas>
   <div class="pbar">
@@ -412,7 +440,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BEATS = ["Off", "Liquid DnB", "Prog Breaks"], TEMPO = [84, 174, 130];
   let beat = 0, STEP = 60 / TEMPO[0] / 4, delayNode = null, drumBus = null;
   const hstep = () => beat === 1 ? STEP * 2 : STEP;       // over drum and bass the pads move at half time
-  let soundOn = true, groove = true, harmonic = true, scale = 0, voice = 1;
+  let soundOn = true, groove = true, harmonic = true, scale = 0, voice = 1, octShift = 0;
   let ac = null, master = null, wet = null, winStart = 0, winCount = 0;
 
   function ensureAudio() {
@@ -493,7 +521,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     return m;
   }
   function sound(midi, t, kind, vel, dur) {
-    const m = harmonic ? snap(midi) : midi;            // Free lets every note keep its own pitch
+    const m = (harmonic ? snap(midi) : midi) + 12 * octShift;           // Free lets every note keep its own pitch
     noteLog.push({ t, m, chord: [...chordPCs] }); if (noteLog.length > 400) noteLog.shift();
     tone(m, t, kind, vel, dur);
   }
@@ -667,7 +695,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
   // ---------- settings and info sheets ----------
   function openSheet(id) { $("scrim").hidden = false; $(id).hidden = false; }
-  function closeSheets() { $("scrim").hidden = true; $("settings").hidden = true; $("about").hidden = true; }
+  function closeSheets() { $("scrim").hidden = true; $("settings").hidden = true; $("about").hidden = true; $("photoSrc").hidden = true; }
   $("gear").onclick = () => openSheet("settings");
   $("info").onclick = () => openSheet("about");
   let tab = "draw";
@@ -721,6 +749,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("shapes", SHAPES, () => shape, i => { shape = i; rebuildBase(); draw(); drawPreview(); });
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
     chips("beats", BEATS, () => beat, i => { setBeat(i); if (soundOn) ensureAudio(); });
+    chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
     const bb = $("bgs"); bb.textContent = "";
     BGS.forEach((x, i) => {
       const b = document.createElement("button");
@@ -784,7 +813,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function previewScale() {
     if (!ac) return;
     const sc = SCALES[scale].s, kind = VOICES[voice] === "Arpeggio" ? "Pluck" : VOICES[voice], t = ac.currentTime + 0.03;
-    sc.slice(0, 5).forEach((st, i) => tone(ROOT + 12 + st, t + i * 0.12, kind, 0.6, kind === "Pad" ? 0.8 : undefined));
+    sc.slice(0, 5).forEach((st, i) => tone(ROOT + 12 + st + 12 * octShift, t + i * 0.12, kind, 0.6, kind === "Pad" ? 0.8 : undefined));
   }
   $("soundBtn").onclick = () => {
     soundOn = !soundOn;
@@ -866,7 +895,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   const pc = $("pc"), pctx = pc.getContext("2d");
   let src = null, fit = null, picks = [];
-  $("photoBtn").onclick = () => $("photoIn").click();
+  $("photoBtn").onclick = () => { closeSheets(); renderRecent(); $("camMsg").textContent = ""; openSheet("photoSrc"); };
+  $("libBtn").onclick = () => $("photoIn").click();
   $("photoIn").onchange = () => {
     const f = $("photoIn").files && $("photoIn").files[0]; if (!f) return;
     const url = URL.createObjectURL(f), im = new Image();
@@ -874,7 +904,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       const k = Math.min(1, 1600 / Math.max(im.naturalWidth, im.naturalHeight));
       src = document.createElement("canvas"); src.width = Math.round(im.naturalWidth * k); src.height = Math.round(im.naturalHeight * k);
       src.getContext("2d").drawImage(im, 0, 0, src.width, src.height);
-      URL.revokeObjectURL(url); openPicker();
+      URL.revokeObjectURL(url); usePhoto();
     };
     im.onerror = () => { URL.revokeObjectURL(url); };
     im.src = url; $("photoIn").value = "";
@@ -904,6 +934,50 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("pHint").textContent = picks.length >= 5 ? "Five colours picked. Tap a swatch to remove one." : `Tap the photo to pick up to five colours (${picks.length} of 5).`;
   }
   function openPicker() { closeSheets(); picks = []; $("picker").hidden = false; drawPicker(); renderPicks(); }
+  // camera viewfinder, and a strip of the last five photos used in Halves (kept as small thumbnails on this device)
+  const RECENT_KEY = "halves.recent";
+  function recentList() { try { const r = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); return Array.isArray(r) ? r : []; } catch { return []; } }
+  function remember(canvas) {
+    const k = Math.min(1, 480 / Math.max(canvas.width, canvas.height)), t = document.createElement("canvas");
+    t.width = Math.round(canvas.width * k); t.height = Math.round(canvas.height * k);
+    t.getContext("2d").drawImage(canvas, 0, 0, t.width, t.height);
+    let list = [t.toDataURL("image/jpeg", 0.8), ...recentList()].filter((u, i, a) => a.indexOf(u) === i).slice(0, 5);
+    while (list.length) { try { localStorage.setItem(RECENT_KEY, JSON.stringify(list)); break; } catch { list = list.slice(0, -1); } }
+  }
+  function renderRecent() {
+    const list = recentList(), box = $("recent"); box.textContent = "";
+    $("recentH").hidden = !list.length;
+    list.forEach((u, i) => {
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Recent photo ${i + 1}`);
+      const im = document.createElement("img"); im.src = u; im.alt = ""; b.append(im);
+      b.onclick = () => { const x = new Image(); x.onload = () => { src = document.createElement("canvas"); src.width = x.naturalWidth; src.height = x.naturalHeight; src.getContext("2d").drawImage(x, 0, 0); usePhoto(); }; x.src = u; };
+      box.append(b);
+    });
+  }
+  function usePhoto() { remember(src); openPicker(); }
+  let stream = null;
+  $("camBtn").onclick = async () => {
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no camera");
+      stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
+    } catch {
+      $("camMsg").textContent = "The camera isn't available here. Choose a photo instead, or allow camera access for this app in your settings.";
+      return;
+    }
+    closeSheets();
+    const v = $("camV"); v.srcObject = stream; $("cam").hidden = false;
+    try { await v.play(); } catch {}
+  };
+  function stopCam() { if (stream) stream.getTracks().forEach(t => t.stop()); stream = null; $("camV").srcObject = null; $("cam").hidden = true; }
+  $("camCancel").onclick = stopCam;
+  $("camShoot").onclick = () => {
+    const v = $("camV"); if (!v.videoWidth) return;
+    const k = Math.min(1, 1600 / Math.max(v.videoWidth, v.videoHeight));
+    src = document.createElement("canvas"); src.width = Math.round(v.videoWidth * k); src.height = Math.round(v.videoHeight * k);
+    src.getContext("2d").drawImage(v, 0, 0, src.width, src.height);
+    stopCam(); usePhoto();
+  };
+  document.addEventListener("visibilitychange", () => { if (document.hidden && stream) stopCam(); });   // never leave the camera running in the background
   function closePicker() { $("picker").hidden = true; src = null; }
   pc.addEventListener("pointerdown", e => {
     if (!src || picks.length >= 5) return;
@@ -956,13 +1030,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 3; }));
       pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0;
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, photo: (PALETTES.find(p => p.photo) || {}).c }));
+  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, photo: (PALETTES.find(p => p.photo) || {}).c }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
