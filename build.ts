@@ -15,3 +15,17 @@ const version = src.match(/const APP_VERSION = "([^"]+)"/)?.[1];
 if (!version) throw new Error("build: APP_VERSION not found");
 await Bun.write("version.json", JSON.stringify({ version }) + "\n");
 console.log(`index.html written (${html.length} bytes), version.json = ${version}`);
+
+// User acceptance test: one list of cases (test/uat.json) becomes the tester page (uat.html) and UAT.md.
+const uat = JSON.parse(await Bun.file("test/uat.json").text());
+if (uat.version !== version) throw new Error(`build: test/uat.json is for version ${uat.version}, app is ${version}; review the cases and bump it`);
+const tpl = await Bun.file("src/uat-template.html").text();
+await Bun.write("uat.html", tpl.replace("__UAT__", JSON.stringify(uat)).replaceAll("__VERSION__", version));
+const md = [`# Halves · user acceptance test (version ${version})`, "", "Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.", ""];
+for (const area of uat.areas) {
+  md.push(`## ${area.name}`, "", "| ID | Case | Steps | Expected |", "|---|---|---|---|");
+  for (const c of area.cases) md.push(`| ${c.id} | ${c.title} | ${c.steps.map((s, i) => `${i + 1}. ${s}`).join("<br>")} | ${c.expect} |`);
+  md.push("");
+}
+await Bun.write("UAT.md", md.join("\n"));
+console.log(`uat.html and UAT.md written (${uat.areas.flatMap(a => a.cases).length} cases)`);

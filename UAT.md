@@ -1,0 +1,83 @@
+# Halves · user acceptance test (version 14)
+
+Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
+
+## Install and update
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
+| A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 14. |
+| A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
+
+## Drawing
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| B1 | Place shapes | 1. Close the guide.<br>2. Tap empty space in several places. | Each tap places a big shape. At most six fit the screen, two across and three down when upright. |
+| B2 | Split a shape | 1. Tap a big shape.<br>2. Tap one of the new shapes, and keep going. | Each tap splits a shape into four smaller ones, each half as wide. After about eight sizes the dots stop splitting. |
+| B3 | Swipe to split many | 1. Drag a finger slowly across several shapes. | Every shape the finger crosses splits. |
+| B4 | Undo the last move | 1. Make a tap or swipe.<br>2. Tap the ↩ arrow at the bottom centre.<br>3. Look for the arrow again. | Only the last tap or swipe is undone. The arrow then disappears until your next move. |
+| B5 | Turn the device | 1. Draw something.<br>2. Turn the phone or iPad sideways, then back. | Sideways shows three across and two down. The picture is kept, not lost. |
+| B6 | Several fingers | 1. Tap two shapes at the same time with two fingers. | Both shapes split. |
+
+## Draw tab (⚙ → Draw)
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| C1 | Recolour mode | 1. ⚙ → Draw → Tap and swipe behaviour → Recolour.<br>2. Close settings and tap a few shapes.<br>3. Switch back to Split. | In Recolour, a tap changes a shape's colour without splitting it. The hint under the buttons explains each mode. |
+| C2 | Colour of new shapes | 1. Pick one colour swatch, then split some shapes.<br>2. Pick the mixed swatch (first one) and split again. | With one colour, new shapes all take that colour. With the mix, colours vary. |
+| C3 | Colour hold | 1. Turn on Colour hold.<br>2. Split several shapes. | Each split keeps the colour of the shape it came from, with gentle shade changes if Shading is on. |
+| C4 | Keep picture | 1. Draw something, then ⚙ → Draw → Keep picture.<br>2. Press and hold the image and choose Save or Add to Photos. | The picture is saved to your photos. Back to drawing returns to the canvas. |
+| C5 | Clear and undo clear | 1. ⚙ → Draw → Clear.<br>2. Tap the ↩ arrow. | Clear empties the screen. Undo brings the whole picture back. |
+
+## Look tab (⚙ → Look)
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| D1 | Preview strip | 1. Open ⚙ → Look.<br>2. Change palette, shading, shape and background one at a time. | The sample strip at the top changes straight away each time. Each palette button shows its five colours. |
+| D2 | Palettes | 1. Try each palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale. | The whole picture changes to the new palette and keeps its pattern. Greyscale is only greys. |
+| D3 | Shading | 1. Pick Rich, then split some shapes.<br>2. Pick Flat and split some more. | Rich gives many shades of each colour. Flat uses exactly the palette colours. |
+| D4 | Shapes | 1. Switch between Circle, Square and Rounded. | Every shape in the picture redraws in the new form. |
+| D5 | Background | 1. Try each background, including Stone and White. | The background changes. On light backgrounds the corner icons turn dark so they stay visible. |
+
+## Palette from a photo
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| E1 | Camera | 1. ⚙ → Look → Palette from a photo → Camera.<br>2. Allow the camera if asked.<br>3. Point at something colourful and tap the round shutter. | A live view from the back camera appears. After the shutter, the photo opens for colour picking and the camera turns off. |
+| E2 | Pick colours by tapping | 1. Tap up to five spots on the photo.<br>2. Tap one of the swatches below to remove it, then tap another spot. | Each tap adds a swatch of that spot's colour, with a ring on the photo. Tapping a swatch removes it. |
+| E3 | Auto colours | 1. Tap Auto. | Up to five main colours of the photo appear as swatches. |
+| E4 | Use the palette | 1. Tap Use palette.<br>2. Close and reopen Halves, then open ⚙ → Look. | The picture switches to the photo's colours. A Photo palette appears in the list and is still there after reopening. |
+| E5 | Choose a photo and Recent | 1. Palette from a photo → Choose a photo, and pick one from your library.<br>2. Open Palette from a photo again. | Your library opens and the chosen photo comes up for colour picking. Photos you used appear under Recent in Halves (up to five). |
+
+## Quilt
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| F1 | Turn on Quilt | 1. ⚙ → Look → Shape → Quilt. | Every shape becomes a pieced quilt block. A Quilt section with more options appears below Shape. |
+| F2 | Block types | 1. Try Quartered circle, Drunkard's Path and Half-square triangles. | Quartered circle shows four-part circles on four-part squares. Drunkard's Path shows quarter-circle arcs in corners. Half-square triangles show pinwheels. |
+| F3 | Fabric mix and value | 1. Try Scrappy, Controlled and Two-colour.<br>2. Try Light on dark, Dark on light and Mixed. | Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. |
+| F4 | Lines, prints and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Turn Prints to Some.<br>3. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. Some pieces get dots or stripes. A coloured border appears around the quilt. |
+| F5 | Splitting in Quilt | 1. Tap and swipe on quilt blocks. | Blocks split into four smaller blocks, just like shapes, and each keeps its own fabrics when options change. |
+
+## Sound (⚙ → Sound)
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| G1 | Notes on tap | 1. Make sure the phone is not on silent and the volume is up.<br>2. Tap and split shapes. | Each new shape plays a note. Big shapes are low, small ones high. |
+| G2 | Scale and voice | 1. ⚙ → Sound. Tap each Scale, then each Voice. | Each tap plays a short preview of that scale or voice. |
+| G3 | Harmonic and Free | 1. With Groove on, listen for 20 seconds in Harmonic.<br>2. Switch to Free and listen again. | Harmonic sounds consonant, as one chord at a time. Free lets notes clash. |
+| G4 | Beats | 1. Pick Liquid DnB and listen.<br>2. Pick Prog Breaks.<br>3. Pick Off. | DnB is fast with a two-step feel and slow pads. Breaks is mid-tempo and broken. Off has no drums. |
+| G5 | Pitch | 1. Pick Lower, tap shapes. Pick Higher, tap shapes. | Everything plays an octave lower, then an octave higher. |
+| G6 | Leaving the app | 1. With sound playing, switch to another app, then come back.<br>2. Turn on Play in background and repeat. | Off: the music fades and pauses, then resumes when you return. On: it keeps playing (iPhone and iPad may still pause it). |
+| G7 | Sound off | 1. Tap Sound on to switch it off, then tap shapes. | Silence. |
+
+## Guide, autosave and updates
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | Six cards. After unticking, it no longer opens at start, but Show the guide brings it back. |
+| H2 | Autosave | 1. Draw something and change a few settings.<br>2. Close Halves completely (swipe it away), then reopen. | The picture and your settings are exactly as you left them. |
+| H3 | Update banner (next release) | 1. When Adam publishes a newer version, open Halves with internet. | A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number. |
