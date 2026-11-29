@@ -275,7 +275,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "15.1.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "15.2.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -612,7 +612,23 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   let soundOn = true, groove = false, harmonic = true, scale = 4, voice = 2, octShift = 0;
   let ac = null, master = null, wet = null, winStart = 0, winCount = 0;
 
+  // iPhone: web sound is muted by the ring/silent switch unless the page asks for "playback" audio.
+  // Newer iOS has navigator.audioSession; older iOS switches when a media element plays, so a silent
+  // looping clip starts on the first touch. iPads have no silent switch, which is why they always played.
+  let silentEl = null;
+  function iosPlayback() {
+    try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch {}
+    if (silentEl || !/iP(hone|od|ad)|Macintosh/.test(navigator.userAgent) || !("ontouchend" in document)) return;
+    const n = 4410, b = new ArrayBuffer(44 + n * 2), v = new DataView(b), w = (o, t) => [...t].forEach((c, i) => v.setUint8(o + i, c.charCodeAt(0)));
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 2, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 44100, true); v.setUint32(28, 88200, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 2, true);
+    silentEl = new Audio(URL.createObjectURL(new Blob([b], { type: "audio/wav" })));
+    silentEl.loop = true; silentEl.setAttribute("playsinline", ""); silentEl.volume = 0.01;
+    silentEl.play().catch(() => { silentEl = null; });
+  }
+  document.addEventListener("visibilitychange", () => { if (silentEl) { if (document.hidden && !bgPlay) silentEl.pause(); else if (!document.hidden && soundOn) silentEl.play().catch(() => {}); } });
   function ensureAudio() {
+    iosPlayback();
     if (ac) { if (ac.state === "suspended") ac.resume(); return; }
     const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
     ac = new AC();
@@ -1027,7 +1043,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   $("soundBtn").onclick = () => {
     soundOn = !soundOn;
-    if (soundOn) { ensureAudio(); } else if (ac) { ac.suspend(); }
+    if (soundOn) { ensureAudio(); } else { if (ac) ac.suspend(); if (silentEl) silentEl.pause(); }
     syncUi();
   };
   $("grooveBtn").onclick = () => { groove = !groove; syncUi(); };
