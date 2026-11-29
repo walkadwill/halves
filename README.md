@@ -15,7 +15,7 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
 - A short **guide** opens at the start; untick its box to skip it, and reopen it from ⓘ.
 - **↩︎ (bottom centre)** undoes your last tap or stroke.
 - **⚙︎ (bottom left)** holds the settings:
-  - **Palette**: Mosaic, Celadon, Dusk, Paper, Reef, Ink.
+  - Three tabs. **Draw**: tap and swipe behaviour (Split or Recolour), colour of new shapes, colour hold, Keep picture and Clear. **Look**: palette (Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale), shading (Flat, Subtle, Rich: each shape drifts in hue and lightness around its palette colour), shape and background. **Sound**: everything below.
   - **Colour**: a mixed palette or one colour; **Colour hold** makes every split keep its parent's colour.
   - **Background** and **Shape** (circle, square, rounded).
   - **Sound**: Harmonic (every note fits one shared chord) or Free, eight scales (Pentatonic, Minor, Tonic, Dorian, Japanese, Hirajoshi, Egyptian, Hijaz) and four voices (Pad, Pluck, Bells, Arpeggio).

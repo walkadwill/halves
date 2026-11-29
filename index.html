@@ -82,6 +82,11 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .sheet p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); max-width: 46ch; }
 .sheet p.small { font-size: 12.5px; color: var(--muted); }
 
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--night); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; position: sticky; top: 0; z-index: 1; }
+.tab { font: 600 13px/1 var(--ui); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 10px 0; cursor: pointer; }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--night); }
+.pane { display: grid; gap: 12px; }
+span.small, p.small { font-size: 12.5px; color: var(--muted); }
 #guide { position: fixed; inset: 0; z-index: 7; background: rgba(5, 6, 8, 0.72); display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 .gcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: 22px 20px 18px; width: min(380px, 100%); display: grid; gap: 12px; }
 .gcard h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
@@ -117,38 +122,51 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="settings" hidden aria-label="Settings">
-  <h2>Palette</h2>
-  <div class="row" id="palettes"></div>
-  <h2>Colour</h2>
-  <div class="row" id="swatches"></div>
-  <div class="row"><button class="t" id="hold" type="button" aria-pressed="false">Colour hold</button><span style="font-size:12.5px;color:var(--muted)">Splits keep their circle's colour</span></div>
-  <h2>Background</h2>
-  <div class="row" id="bgs"></div>
-  <h2>Shape</h2>
-  <div class="row" id="shapes"></div>
-  <h2>Sound</h2>
-  <div class="row">
-    <button class="t" id="soundBtn" type="button" aria-pressed="true">Sound</button>
-    <button class="t" id="grooveBtn" type="button" aria-pressed="true">Groove</button>
-    <button class="t" id="harmBtn" type="button" aria-pressed="true">Harmonic</button>
-    <button class="t" id="bgBtn" type="button" aria-pressed="false">Play in background</button>
+  <div class="tabs" role="tablist" aria-label="Settings sections">
+    <button class="tab" type="button" role="tab" data-tab="draw" aria-selected="true">Draw</button>
+    <button class="tab" type="button" role="tab" data-tab="look" aria-selected="false">Look</button>
+    <button class="tab" type="button" role="tab" data-tab="sound" aria-selected="false">Sound</button>
   </div>
-  <h2>Scale</h2>
-  <div class="row" id="scales"></div>
-  <h2>Beat</h2>
-  <div class="row" id="beats"></div>
-  <h2>Voice</h2>
-  <div class="row" id="voices"></div>
-  <h2>What a tap does</h2>
-  <div class="row">
-    <button class="t" id="mSplit" type="button" aria-pressed="true">Split</button>
-    <button class="t" id="mPaint" type="button" aria-pressed="false">Recolour</button>
+  <div class="pane" data-pane="draw" role="tabpanel">
+    <h2>Tap and swipe behaviour</h2>
+    <div class="row">
+      <button class="t" id="mSplit" type="button" aria-pressed="true">Split</button>
+      <button class="t" id="mPaint" type="button" aria-pressed="false">Recolour</button>
+    </div>
+    <p class="small" id="modeHint">Split: a tap or swipe divides shapes into four.</p>
+    <h2>Colour of new shapes</h2>
+    <div class="row" id="swatches"></div>
+    <div class="row"><button class="t" id="hold" type="button" aria-pressed="false">Colour hold</button><span class="small">Splits keep their shape's colour</span></div>
+    <h2>Picture</h2>
+    <div class="row">
+      <button class="t" id="keepBtn" type="button">Keep picture</button>
+      <button class="t" id="clear" type="button">Clear</button>
+    </div>
   </div>
-  <p class="small" id="modeHint">Split: a tap divides a shape into four.</p>
-  <h2>Picture</h2>
-  <div class="row">
-    <button class="t" id="clear" type="button">Clear</button>
-    <button class="t" id="keepBtn" type="button">Keep picture</button>
+  <div class="pane" data-pane="look" role="tabpanel" hidden>
+    <h2>Palette</h2>
+    <div class="row" id="palettes"></div>
+    <h2>Shading</h2>
+    <div class="row" id="shades"></div>
+    <p class="small">How far each shape's hue and lightness drift from its palette colour.</p>
+    <h2>Shape</h2>
+    <div class="row" id="shapes"></div>
+    <h2>Background</h2>
+    <div class="row" id="bgs"></div>
+  </div>
+  <div class="pane" data-pane="sound" role="tabpanel" hidden>
+    <div class="row">
+      <button class="t" id="soundBtn" type="button" aria-pressed="true">Sound</button>
+      <button class="t" id="grooveBtn" type="button" aria-pressed="true">Groove</button>
+      <button class="t" id="harmBtn" type="button" aria-pressed="true">Harmonic</button>
+    </div>
+    <h2>Beat</h2>
+    <div class="row" id="beats"></div>
+    <h2>Scale</h2>
+    <div class="row" id="scales"></div>
+    <h2>Voice</h2>
+    <div class="row" id="voices"></div>
+    <div class="row"><button class="t" id="bgBtn" type="button" aria-pressed="false">Play in background</button><span class="small">Off: music pauses when you leave</span></div>
   </div>
 </section>
 <section class="sheet" id="about" hidden aria-label="About">
@@ -187,6 +205,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     { name: "Paper",   c: ["#d9c3a5", "#9c6b4a", "#efe3cf", "#6e6a5a", "#a9b78f"] },
     { name: "Reef",    c: ["#0f7c8c", "#5cc1c4", "#f28f6b", "#f6d6a8", "#1d4e6b"] },
     { name: "Ink",     c: ["#f1f1ef", "#a9abae", "#5d6066", "#2f3237", "#d64933"] },
+    { name: "Greyscale", c: ["#f0f0f0", "#bdbdbd", "#8c8c8c", "#5e5e5e", "#343434"] },
   ];
   const BGS = [
     { name: "Night", c: "#0b0c0e", light: false },
@@ -215,13 +234,39 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   // the picture lives on a fixed 2 x 3 grid; sideways it is drawn mirrored across the diagonal, so turning the phone keeps every circle
 
   const colours = () => PALETTES[pal].c;
-  const pick = avoid => {
-    if (sw >= 0) return colours()[sw];
-    const o = colours().filter(c => c !== avoid);
+  // Shading: each shape keeps its palette colour index (ci) plus a small hue/lightness offset (v);
+  // its drawn colour is derived, so switching palettes keeps the same pattern of shades.
+  const SHADES = [{ name: "Flat", h: 0, l: 0 }, { name: "Subtle", h: 7, l: 0.07 }, { name: "Rich", h: 16, l: 0.16 }];
+  let shading = 1;
+  function hexToHsl(hex) {
+    const r = parseInt(hex.slice(1, 3), 16) / 255, g = parseInt(hex.slice(3, 5), 16) / 255, b = parseInt(hex.slice(5, 7), 16) / 255;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b), l = (mx + mn) / 2, dd = mx - mn;
+    if (!dd) return [0, 0, l];
+    const s = l > 0.5 ? dd / (2 - mx - mn) : dd / (mx + mn);
+    const h = mx === r ? ((g - b) / dd + (g < b ? 6 : 0)) : mx === g ? (b - r) / dd + 2 : (r - g) / dd + 4;
+    return [h * 60, s, l];
+  }
+  function hslToHex(h, s, l) {
+    const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); };
+    return "#" + f(0) + f(8) + f(4);
+  }
+  function shade(hex, v) {
+    if (!v || (!v.h && !v.l)) return hex;
+    const [h, s, l] = hexToHsl(hex);
+    return hslToHex((h + v.h + 360) % 360, s, Math.min(0.95, Math.max(0.07, l + v.l)));
+  }
+  const jitter = around => {                             // a new shade offset; with a parent, drift gently from its shade
+    const a = SHADES[shading], r = () => Math.random() * 2 - 1;
+    return { h: (around ? around.h * 0.6 : 0) + r() * a.h, l: (around ? around.l * 0.6 : 0) + r() * a.l };
+  };
+  const pickIdx = avoid => {
+    if (sw >= 0) return sw;
+    const o = colours().map((_, i) => i).filter(i => i !== avoid);
     return o[Math.floor(Math.random() * o.length)];
   };
-  // node: x,y = top-left in cell units, s = side in cell units, d = depth, c = colour, kids = null | [4]
-  const node = (x, y, s, d, c, born, fx, fy) => ({ x, y, s, d, c, kids: null, born, fx, fy });
+  const colourOf = n => shade(colours()[n.ci] ?? colours()[0], n.v);
+  // node: x,y = top-left in cell units, s = side in cell units, d = depth, ci = palette colour index, v = shade offset, kids = null | [4]
+  const node = (x, y, s, d, ci, v, born, fx, fy) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy }; n.c = colourOf(n); return n; };
 
   // ---------- layout: a grid of square root cells, two across the short side ----------
   function layout() {
@@ -315,33 +360,34 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 
   // ---------- actions ----------
   function place(key, cx, cy, now) {
-    const n = node(cx, cy, 1, 0, pick(null), now, cx + 0.5, cy + 0.5);
+    const n = node(cx, cy, 1, 0, pickIdx(-1), jitter(null), now, cx + 0.5, cy + 0.5);
     roots.set(key, n); live.add(n);
     return { t: "place", key, n };
   }
   function split(n, now) {
     if (n.d >= MAXD || n.kids) return null;
     const h = n.s / 2, mx = n.x + h, my = n.y + h;
-    const a = hold ? n.c : pick(n.c), b = hold ? n.c : pick(a), c = hold ? n.c : pick(b), d = hold ? n.c : pick(c);
+    let prev = n.ci;
+    const spec = [0, 1, 2, 3].map(() => { const ci = hold ? n.ci : pickIdx(prev); prev = ci; return [ci, jitter(hold ? n.v : null)]; });
     n.kids = [
-      node(n.x, n.y, h, n.d + 1, a, now, mx, my), node(mx, n.y, h, n.d + 1, b, now, mx, my),
-      node(n.x, my, h, n.d + 1, c, now, mx, my), node(mx, my, h, n.d + 1, d, now, mx, my),
+      node(n.x, n.y, h, n.d + 1, ...spec[0], now, mx, my), node(mx, n.y, h, n.d + 1, ...spec[1], now, mx, my),
+      node(n.x, my, h, n.d + 1, ...spec[2], now, mx, my), node(mx, my, h, n.d + 1, ...spec[3], now, mx, my),
     ];
     if (!live.delete(n)) eraseOnBase(n);                     // a settled shape leaves the background layer
     for (const k of n.kids) live.add(k);
     return { t: "split", n };
   }
   function recolour(n) {
-    const prev = n.c, next = sw >= 0 ? colours()[sw] : pick(n.c);
-    if (prev === next) return null;
-    n.c = next; n.born = 0;
+    const prev = { ci: n.ci, v: n.v, c: n.c }, ci = sw >= 0 ? sw : pickIdx(n.ci);
+    if (ci === n.ci && !SHADES[shading].l) return null;
+    n.ci = ci; n.v = jitter(null); n.c = colourOf(n); n.born = 0;
     if (!live.has(n)) { eraseOnBase(n); drawLeaf(bctx, n, Infinity, L, OX, OY); }
     return { t: "paint", n, prev };
   }
   function revert(op) {
     if (op.t === "place") roots.delete(op.key);
     else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + op.n.s / 2; op.n.fy = op.n.y + op.n.s / 2; }
-    else if (op.t === "paint") op.n.c = op.prev;
+    else if (op.t === "paint") { op.n.ci = op.prev.ci; op.n.v = op.prev.v; op.n.c = op.prev.c; }
     else if (op.t === "clear") roots = op.prev;
   }
 
@@ -382,7 +428,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     wet.connect(delay); delay.connect(dlp); dlp.connect(fb); fb.connect(delay); dlp.connect(master);
   }
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
-  const degreeOf = n => Math.max(0, colours().indexOf(n.c));
+  const degreeOf = n => n.ci ?? 0;
   function noteFor(n) {
     const sc = SCALES[scale].s, idx = degreeOf(n) + (n.d % 2) * 2;
     return ROOT + 12 * OCT[n.d] + sc[idx % sc.length] + 12 * Math.floor(idx / sc.length);
@@ -618,6 +664,14 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   function closeSheets() { $("scrim").hidden = true; $("settings").hidden = true; $("about").hidden = true; }
   $("gear").onclick = () => openSheet("settings");
   $("info").onclick = () => openSheet("about");
+  let tab = "draw";
+  function showTab(name) {
+    tab = name;
+    document.querySelectorAll("#settings .tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    document.querySelectorAll("#settings .pane").forEach(p => { p.hidden = p.dataset.pane !== name; });
+    $("settings").scrollTop = 0;
+  }
+  document.querySelectorAll("#settings .tab").forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
   $("scrim").onclick = closeSheets;
   addEventListener("keydown", e => { if (e.key === "Escape") { closeSheets(); $("keep").hidden = true; } });
 
@@ -655,6 +709,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
     chips("shapes", SHAPES, () => shape, i => { shape = i; rebuildBase(); draw(); });
+    chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; });
     chips("beats", BEATS, () => beat, i => { setBeat(i); if (soundOn) ensureAudio(); });
     const bb = $("bgs"); bb.textContent = "";
     BGS.forEach((x, i) => {
@@ -669,9 +724,8 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   function eachLeaf(fn) { const walk = n => n.kids ? n.kids.forEach(walk) : fn(n); roots.forEach(walk); }
   function setPalette(i) {
     if (i === pal) return;
-    const map = new Map(colours().map((c, j) => [c, PALETTES[i].c[j]]));
     pal = i; sw = -1;               // a new palette starts on its full mix
-    eachLeaf(n => { n.c = map.get(n.c) || colours()[0]; });
+    eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
     buildPickers(); syncUi(); rebuildBase(); draw();
   }
@@ -679,7 +733,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
     $("mPaint").setAttribute("aria-pressed", String(mode === "paint"));
-    $("modeHint").textContent = mode === "paint" ? "Recolour: a tap changes a shape's colour and leaves it whole." : "Split: a tap divides a shape into four.";
+    $("modeHint").textContent = mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : "Split: a tap or swipe divides shapes into four.";
     $("undo").disabled = undoStack.length === 0;
     $("hold").setAttribute("aria-pressed", String(hold));
     $("soundBtn").setAttribute("aria-pressed", String(soundOn));
@@ -735,8 +789,8 @@ button.t:disabled { opacity: 0.35; cursor: default; }
     { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down eight sizes to tiny dots. Drag a finger across to split everything it touches.",
       a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
     { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
-    { t: "Settings live under the gear", b: "Bottom left. Pick a palette, one colour or a mix, a background and a shape. Colour hold makes splits keep their shape's colour.", a: () => "⚙︎" },
-    { t: "Recolour instead of split", b: "Switch “What a tap does” to Recolour and a tap changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
+    { t: "Settings live under the gear", b: "Bottom left, in three tabs. Draw: tap and swipe behaviour, colours and colour hold. Look: palette, shading, shape and background. Sound: beat, scale and voice.", a: () => "⚙︎" },
+    { t: "Recolour instead of split", b: "Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
       a: () => dot(colours()[1], 56) + "→" + dot(colours()[4], 56) },
     { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB or Prog Breaks beat, or turn sound off.", a: () => "♪" },
   ];
@@ -759,18 +813,19 @@ button.t:disabled { opacity: 0.35; cursor: default; }
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
 
   // ---------- keep the picture across page updates ----------
-  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, c: n.c, k: n.kids ? n.kids.map(ser) : null });
-  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.c, 0, o.x + o.s / 2, o.y + o.s / 2); if (o.k) n.kids = o.k.map(de); return n; };
+  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, k: n.kids ? n.kids.map(ser) : null });
+  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2); if (o.k) n.kids = o.k.map(de); return n; };
   function start(data) {
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 3; }));
       pal = data.pal | 0; sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1;
+      eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay }));
+  window.claude?.hot?.snapshot?.(() => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading }));
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
 })();
 </script>
