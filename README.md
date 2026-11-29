@@ -10,11 +10,11 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
 
 ## How it works
 
-- **Tap empty space** to place a circle. Six fit the screen, two by three.
+- **Tap empty space** to place a shape. Two fit across and the rows fill the screen (four on most phones, three on iPad, two on near-square folding screens).
 - **Tap a circle** to split it into four. **Drag** to split everything your finger crosses. Switch a tap to **Recolour** to change colours without splitting.
 - A short **guide** opens at the start; untick its box to skip it, and reopen it from ⓘ.
 - **↩︎ (bottom centre)** undoes your last tap or stroke.
-- **Edge guard** (Draw tab, on by default) keeps a margin at the side edges and catches an accidental back-swipe so it does not leave Halves. Web pages cannot switch the system back gesture off; on iPhone and iPad the home-screen app has none.
+- **Edge guard** (Draw tab, on by default) catches an accidental back-swipe so it does not leave Halves. Web pages cannot switch the system back gesture off; on iPhone and iPad the home-screen app has none.
 - **⚙︎ (bottom left)** holds the settings:
   - Three tabs. **Draw**: tap and swipe behaviour (Split or Recolour), colour of new shapes, colour hold, Keep picture and Clear. **Look**: palette (Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale, or your own from a photo: use the live camera, choose a photo or reopen one of the last five used, then tap up to five colours or press Auto; photos stay on the device), shading (Flat, Subtle, Rich: each shape drifts in hue and lightness around its palette colour), shape (Circle, Square, Rounded, Quilt) and background. **Quilt** turns every shape into a pieced block, with options for block (Quartered circle, Drunkard's Path, Half-square triangles), fabric mix (Scrappy, Controlled, Two-colour), value (Light on dark, Dark on light, Mixed), quilting lines (None, Grid, Echo), prints and binding. **Sound**: everything below.
   - **Colour**: a mixed palette or one colour; **Colour hold** makes every split keep its parent's colour.

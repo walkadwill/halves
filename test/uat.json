@@ -51,7 +51,7 @@
             "Close the guide.",
             "Tap empty space in several places."
           ],
-          "expect": "Each tap places a big shape. At most six fit the screen, two across and three down when upright."
+          "expect": "Each tap places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad, two on a near-square folding screen."
         },
         {
           "id": "B2",
@@ -87,7 +87,7 @@
             "Draw something.",
             "Turn the phone or iPad sideways, then back."
           ],
-          "expect": "Sideways shows three across and two down. The picture is kept, not lost."
+          "expect": "Sideways, the rows become columns (for example four across and two down on a phone). The picture is kept, not lost."
         },
         {
           "id": "B6",
@@ -105,7 +105,16 @@
             "Swipe from the very left or right edge of the screen toward the middle, like the back gesture.",
             "⚙ → Draw → turn Edge guard off and try again, then turn it back on."
           ],
-          "expect": "With Edge guard on, Halves stays open with the picture intact, and the drawing area keeps a small margin at the side edges. With it off, the margin goes and a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all."
+          "expect": "With Edge guard on, Halves stays open with the picture intact. With it off, a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all."
+        },
+        {
+          "id": "B8",
+          "title": "Folding phone",
+          "steps": [
+            "On a Galaxy Z Fold or Flip, draw on one screen.",
+            "Fold or unfold to the other screen, then back."
+          ],
+          "expect": "The grid adapts to each screen shape. Shapes that do not fit the other screen reappear when you go back, nothing is lost."
         }
       ]
     },

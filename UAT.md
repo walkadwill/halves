@@ -15,13 +15,14 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| B1 | Place shapes | 1. Close the guide.<br>2. Tap empty space in several places. | Each tap places a big shape. At most six fit the screen, two across and three down when upright. |
+| B1 | Place shapes | 1. Close the guide.<br>2. Tap empty space in several places. | Each tap places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad, two on a near-square folding screen. |
 | B2 | Split a shape | 1. Tap a big shape.<br>2. Tap one of the new shapes, and keep going. | Each tap splits a shape into four smaller ones, each half as wide. After about eight sizes the dots stop splitting. |
 | B3 | Swipe to split many | 1. Drag a finger slowly across several shapes. | Every shape the finger crosses splits. |
 | B4 | Undo the last move | 1. Make a tap or swipe.<br>2. Tap the ↩ arrow at the bottom centre.<br>3. Look for the arrow again. | Only the last tap or swipe is undone. The arrow then disappears until your next move. |
-| B5 | Turn the device | 1. Draw something.<br>2. Turn the phone or iPad sideways, then back. | Sideways shows three across and two down. The picture is kept, not lost. |
+| B5 | Turn the device | 1. Draw something.<br>2. Turn the phone or iPad sideways, then back. | Sideways, the rows become columns (for example four across and two down on a phone). The picture is kept, not lost. |
 | B6 | Several fingers | 1. Tap two shapes at the same time with two fingers. | Both shapes split. |
-| B7 | Back swipe from the edge (Edge guard) | 1. Draw something.<br>2. Swipe from the very left or right edge of the screen toward the middle, like the back gesture.<br>3. ⚙ → Draw → turn Edge guard off and try again, then turn it back on. | With Edge guard on, Halves stays open with the picture intact, and the drawing area keeps a small margin at the side edges. With it off, the margin goes and a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all. |
+| B7 | Back swipe from the edge (Edge guard) | 1. Draw something.<br>2. Swipe from the very left or right edge of the screen toward the middle, like the back gesture.<br>3. ⚙ → Draw → turn Edge guard off and try again, then turn it back on. | With Edge guard on, Halves stays open with the picture intact. With it off, a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all. |
+| B8 | Folding phone | 1. On a Galaxy Z Fold or Flip, draw on one screen.<br>2. Fold or unfold to the other screen, then back. | The grid adapts to each screen shape. Shapes that do not fit the other screen reappear when you go back, nothing is lost. |
 
 ## Draw tab (⚙ → Draw)
 
