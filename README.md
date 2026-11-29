@@ -2,15 +2,24 @@
 
 ![A Halves picture: circles of every size in red, blue, yellow and green, split down from big discs to dust](docs/hero.png)
 
-Tap a circle and it splits into four, each half as wide. Twelve sizes, from big discs down to dust, and a pinch takes you deeper or grows the picture outward. Every shape is a note, and the picture plays its own groove.
+Tap a circle and it splits into four, each half as wide. Keep going, down twelve sizes from big discs to dust. Pinch to dive deeper or to grow the picture outward, carve shapes away, or let it weather slowly back to calm. Every shape is a note, and the picture plays its own groove.
 
 An homage to a little circle-splitting toy from the early iPad years.
 
-**▶ [Play Halves](https://walkadwill.github.io/halves/)** on your phone or tablet. No install, no account, works offline.
+**▶ [Play Halves](https://walkadwill.github.io/halves/)** on your phone or tablet. No install, no account, works offline. Not sure where to start? Open ⚙︎ and tap **🎲 Surprise me**.
+
+## Made in Halves
+
+Pictures players made on their phones.
+
+| | | |
+|:-:|:-:|:-:|
+| <img src="docs/made-reef.jpg" width="240" alt="Reef palette quilt of quartered circles with printed fabrics, dense in the middle and calm at the edges"> | <img src="docs/made-paper.jpg" width="240" alt="Paper palette squares with trails of tiny tiles winding through large calm blocks"> | <img src="docs/made-grey.jpg" width="240" alt="Greyscale quilt of half-square triangles"> |
+| **Reef quilt** · made with 🎲 Surprise me | **Paper** · squares | **Greyscale** · half-square triangles |
 
 ## Gallery
 
-Every picture below was drawn by the app itself, one tap at a time.
+Each of these was drawn by the app itself, one tap at a time.
 
 | | | |
 |:-:|:-:|:-:|
@@ -19,44 +28,86 @@ Every picture below was drawn by the app itself, one tap at a time.
 | <img src="docs/sample-dusk.png" width="240" alt="Dusk palette squares"> | <img src="docs/sample-quilt.png" width="240" alt="Quilt mode, quartered circles with prints"> | <img src="docs/sample-quilt2.png" width="240" alt="Quilt mode, two-colour Drunkard's Path with binding"> |
 | **Dusk** · squares | **Quilt** · quartered circles, prints | **Quilt** · two-colour Drunkard's Path, binding |
 
-## Play
+## Ways to play
 
-Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to Home Screen** in Safari and Halves gets its own icon, runs full screen, and works offline.
+### Split
 
-## How it works
+- **Tap empty space** to place a big shape. Two fit across and the rows fill the screen: four on most phones, three on an iPad, two on near-square folding screens.
+- **Tap a shape** to split it into four. **Drag** to split everything your finger crosses.
+- **↩︎** (bottom centre) undoes your last tap or stroke.
 
-- **Tap empty space** to place a shape. Two fit across and the rows fill the screen (four on most phones, three on iPad, two on near-square folding screens).
-- **Subtract** as well as add: switch a tap to **Carve** to remove shapes and leave holes the background shows through (tap a hole in Split to fill it), and **press and hold** to gather a group back into the shape it came from. **Impermanence** (Draw tab) lets untended detail slowly fold back into calm shapes, smallest first, at Breath, Tide or Seasons pace; whatever you keep touching stays.
-- **Pinch with two fingers** to zoom in and keep splitting, down twelve sizes; slide two fingers to look around, and tap **⤢** beside undo to see the whole picture again. **Pinch out past the edge** and your picture becomes the top-left quarter of a bigger one, with three empty quarters to fill. On a computer, the mouse wheel zooms.
-- **Tap a circle** to split it into four. **Drag** to split everything your finger crosses. Switch a tap to **Recolour** to change colours without splitting.
-- A short **guide** opens at the start; untick its box to skip it, and reopen it from ⓘ.
-- **↩︎ (bottom centre)** undoes your last tap or stroke.
-- **Edge guard** (Draw tab, on by default) catches an accidental back-swipe so it does not leave Halves. Web pages cannot switch the system back gesture off; on iPhone and iPad the home-screen app has none.
-- **⚙︎ (bottom left)** holds the settings:
-  - **🎲 Surprise me** at the top picks a whole random look and sound in one tap, for diving straight in.
-  - Three tabs. **Draw**: tap and swipe behaviour (Split or Recolour), colour of new shapes, colour hold, Keep picture and Clear. **Look**: palette (Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale, or your own from a photo: use the live camera, choose a photo or reopen one of the last five used, then tap up to five colours or press Auto; photos stay on the device), shading (Flat, Subtle, Rich: each shape drifts in hue and lightness around its palette colour), shape (Circle, Square, Rounded, Quilt) and background. **Quilt** turns every shape into a pieced block, with options for block (Quartered circle, Drunkard's Path, Half-square triangles), fabric mix (Scrappy, Controlled, Two-colour), value (Light on dark, Dark on light, Mixed), quilting lines (None, Grid, Echo), prints and binding. **Sound**: everything below.
-  - **Colour**: a mixed palette or one colour; **Colour hold** makes every split keep its parent's colour.
-  - **Background** and **Shape** (circle, square, rounded).
-  - **Sound**: Harmonic (every note fits one shared chord) or Free, eight scales (Pentatonic, Minor, Tonic, Dorian, Japanese, Hirajoshi, Egyptian, Hijaz) and four voices (Pad, Pluck, Bells, Arpeggio).
-  - **Pitch**: Lower, Normal or Higher shifts every note an octave.
-  - **Beat**: Off, Liquid DnB (174 bpm two-step, pads at half time) or Prog Breaks (130 bpm), synthesised in the browser.
-  - **Play in background**: off by default, so the music fades out and pauses when Halves is hidden.
-  - **Keep picture** gives you an image to press and save.
+### Zoom and grow
+
+![Left: zoomed into a corner and split past the old limit. Right: the picture pinched out into the top-left quarter of a bigger one.](docs/feature-zoom.jpg)
+
+- **Pinch with two fingers** to zoom in and keep splitting, down twelve sizes. Shapes too small to see wait until you zoom in.
+- **Slide two fingers** to look around. One finger always draws.
+- **⤢** beside undo glides back to the whole picture.
+- **Pinch out past the edge** and your picture becomes the top-left quarter of a bigger one, with three empty quarters to fill. Each new quarter is a fresh screen of bigger shapes.
+- On a computer, the mouse wheel zooms.
+
+### Subtract
+
+![Left: a crescent moon and stars carved out of a Dusk picture. Right: the same picture after a little Impermanence, its top corner folded back into bigger circles.](docs/feature-subtract.jpg)
+
+- **Carve** (Draw tab) turns a tap into a cut: shapes you touch disappear and the background shows through. Back in Split, tap a hole to fill it.
+- **Press and hold** in any mode to gather a group back into the shape it came from. Keep holding and drag to gather more.
+- **Impermanence** (Draw tab) lets untended detail slowly fold back into calm shapes, smallest first. Whatever you keep touching stays. Three paces: **Breath** (about a minute), **Tide** (a few minutes) and **Seasons** (hours, so the picture has changed when you come back).
+
+### Recolour and quilt
+
+- **Recolour** (Draw tab) changes colours without splitting. **Colour hold** makes every split keep its parent's colour.
+- **Quilt** (Look tab, Shape) turns every shape into a pieced block, with its own options: block (Quartered circle, Drunkard's Path, Half-square triangles), fabric mix (Scrappy, Controlled, Two-colour), value (Light on dark, Dark on light, Mixed), quilting lines (None, Grid, Echo), prints and binding.
+
+## Settings
+
+**⚙︎** (bottom left) opens the settings. **🎲 Surprise me** sits at the top: one tap picks a whole new look and sound, names it, and keeps your picture.
+
+| Tab | What's in it |
+|---|---|
+| **Draw** | Split, Recolour or Carve · Impermanence and its pace · colour of new shapes · Colour hold · Edge guard · Keep picture · Clear · Reset all settings |
+| **Look** | Palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale, or your own from a photo (live camera, a photo, or one of your last five; tap up to five colours or press Auto) · Shading: Flat, Subtle, Rich · Shape: Circle, Square, Rounded, Quilt · Background · Reset look |
+| **Sound** | Sound on or off · Harmonic or Free · eight scales · four voices · pitch · groove · beat · Play in background · Reset sound |
+
+- **Keep picture** gives you an image of the whole picture to press and save.
+- **Edge guard** (on by default) catches an accidental back-swipe so it doesn't leave Halves. Web pages can't switch the system back gesture off; on iPhone and iPad the home-screen app has none.
+- A short **guide** opens at the start. Untick its box to skip it, and reopen it from ⓘ.
 - Your picture and settings **autosave** on the device, so they survive closing the app, restarts and updates.
-- When a new version is published, a **New version ready · Tap to update** banner appears; the version number is in ⓘ.
 
 ## Sound
 
-Size sets the octave and colour picks the note from the chosen scale. In Harmonic mode the groove plays one chord at a time, built inside the scale and rooted on the picture's leading colours, and every note (taps included) snaps to it, so nothing clashes. Big shapes carry the bass, middle sizes the chord pad, small ones the plucks, and the dust a shimmer. Free mode lets every note keep its own pitch. Everything is synthesised in the browser with the Web Audio API; there are no sound files.
+Size sets the octave and colour picks the note from the chosen scale: Pentatonic, Minor, Tonic, Dorian, Japanese, Hirajoshi, Egyptian or Hijaz, played on Pad, Pluck, Bells or Arpeggio. Halves starts on Bells in the Japanese scale.
+
+In **Harmonic** mode the groove plays one chord at a time, built inside the scale and rooted on the picture's leading colours, and every note (taps included) snaps to it, so nothing clashes. Big shapes carry the bass, middle sizes the chord pad, small ones the plucks, and the dust a shimmer. **Free** mode lets every note keep its own pitch. Carving, gathering and weathering answer with soft low notes.
+
+**Beat** adds synthesised drums: Liquid DnB (174 bpm two-step, pads at half time) or Prog Breaks (130 bpm). **Pitch** shifts everything an octave lower or higher. With **Play in background** off, the music fades and pauses when Halves is hidden.
+
+Everything is synthesised in the browser with the Web Audio API; there are no sound files. On iPhone the sound plays even with the silent switch on, and on phones the engine caps how many notes ring at once so busy drawing stays clean.
+
+## Play it anywhere
+
+Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to Home Screen** in Safari; on Android, use the browser's **Install app** or **Add to Home screen**. Halves then gets its own icon, runs full screen and works offline. When a new version is published, a **New version ready · Tap to update** banner appears, and the version number is in ⓘ.
 
 ## Under the hood
 
-One HTML file, no build step, no dependencies. Settled shapes are painted once onto a background layer and only the shapes still growing redraw each frame, so a picture of twenty thousand dots plays as smoothly as one of six. `sw.js` caches the app for offline play.
+The whole app is one HTML file, `src/halves.html`, with no dependencies. `build.ts` (run with Bun) wraps it into the published `index.html`, writes `version.json`, and builds the tester page `uat.html` and `UAT.md` from `test/uat.json`.
+
+Settled shapes are painted once onto a background layer and only shapes still growing redraw each frame. A camera draws only what's on screen, and branches smaller than a pixel are drawn as one dot, so a picture of twenty thousand shapes zooms as smoothly as one of six. Detailed repaints are spread across frames so the screen never freezes. `sw.js` caches the app for offline play.
+
+## Testing
+
+[`uat.html`](https://walkadwill.github.io/halves/uat.html) is a user acceptance test anyone can run on their own phone: tick Pass, Fail or Skip for each case, add notes, and copy the results.
+
+## Versions
+
+New features raise the main number (16, 17, 18, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
+
+- **18** · 🎲 Surprise me
+- **17** · Subtract: Carve, Gather and Impermanence
+- **16** · Pinch to zoom, twelve sizes, grow the picture outward
+- **15** · Full-screen phone layout, Edge guard, the tester page; then quilt speed-ups, resets, the iPhone silent switch and cleaner sound on busy phones (15.1 to 15.4)
+- **14** · Live camera palettes, Quilt mode, autosave, update banner
 
 ## Licence
 
 MIT. See `LICENSE`.
-
-## Versions
-
-New features raise the main number (15, 16, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …). The number shows in ⓘ and in the update banner check.
