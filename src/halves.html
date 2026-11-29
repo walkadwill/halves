@@ -250,7 +250,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "15";                             // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "16";                             // bump with every published release; build.ts writes version.json from this
   // Edge guard: a back swipe from the screen edge lands on a spare history step instead of leaving Halves.
   let edgeGuard = true, guardArmed = false;
   function armBackGuard() {                            // called from a touch, so the browser counts it as a real step
@@ -315,9 +315,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const f = n => { const k = (n + h / 30) % 12, a = s * Math.min(l, 1 - l); return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, "0"); };
     return "#" + f(0) + f(8) + f(4);
   }
+  const hslCache = new Map();
   function shade(hex, v) {
     if (!v || (!v.h && !v.l)) return hex;
-    const [h, s, l] = hexToHsl(hex);
+    let hsl = hslCache.get(hex); if (!hsl) { hsl = hexToHsl(hex); hslCache.set(hex, hsl); }
+    const [h, s, l] = hsl;
     return hslToHex((h + v.h + 360) % 360, s, Math.min(0.95, Math.max(0.07, l + v.l)));
   }
   const jitter = around => {                             // a new shade offset; with a parent, drift gently from its shade
@@ -369,13 +371,15 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const Q_PRINTS = ["Off", "Some"];
   let qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1;
   const seeded = q => () => { q |= 0; q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  let poolKey = "", poolVal = null;
+  const poolsCached = () => { const k = colours().join(); if (k !== poolKey) { poolKey = k; poolVal = pools(); } return poolVal; };
   function pools() {                                     // palette indices split into lighter and darker halves
     const cols = colours(), idx = cols.map((_, i) => i).sort((a, b) => hexToHsl(cols[b])[2] - hexToHsl(cols[a])[2]);
     const half = Math.ceil(idx.length / 2), light = idx.slice(0, half), dark = idx.slice(idx.length - half);
     return { light, dark, all: idx, lightest: idx[0], darkest: idx[idx.length - 1] };
   }
   function blockFabrics(n) {                             // { bg: [4 colours], fg: [4 colours] } for one block
-    const r = seeded(n.q || 1), cols = colours(), p = pools(), amp = SHADES[shading];
+    const r = seeded(n.q || 1), cols = colours(), p = poolsCached(), amp = SHADES[shading];
     const fgPool = qValue === 0 ? p.light : qValue === 1 ? p.dark : p.all;
     const bgPool = qValue === 0 ? p.dark : qValue === 1 ? p.light : p.all;
     const tone = ci => shade(cols[ci % cols.length], { h: (n.v?.h || 0) + (r() * 2 - 1) * amp.h, l: (n.v?.l || 0) + (r() * 2 - 1) * amp.l });
@@ -402,9 +406,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const f = blockFabrics(n), r = seeded((n.q || 1) ^ 0x5bd1e995), x0 = cx - half, y0 = cy - half, q = half;   // q = side of one quarter
     const quads = [[x0, y0], [cx, y0], [x0, cy], [cx, cy]];
     const piece = (path, colour) => {
-      g.save(); path(); g.fillStyle = colour; g.fill();
-      if (qPrints === 1 && half > 6 && r() < 0.07) { g.clip(); printOn(g, cx - half, cy - half, half * 2, half * 2, colour, r); }
-      g.restore();
+      path(); g.fillStyle = colour; g.fill();
+      if (qPrints === 1 && half > 6 && r() < 0.07) { g.save(); path(); g.clip(); printOn(g, cx - half, cy - half, half * 2, half * 2, colour, r); g.restore(); }
     };
     if (qBlock === 0) {                                  // quartered circle on a four-patch
       quads.forEach(([x, y], i) => piece(() => { g.beginPath(); g.rect(x, y, q, q); }, f.bg[i]));
@@ -462,12 +465,27 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // A tap therefore costs the same whether the picture holds six shapes or twenty thousand.
   const base = document.createElement("canvas"), bctx = base.getContext("2d");
   const live = new Set();
+  // A full repaint of a detailed picture is spread over frames (about 12 ms each), so the screen never
+  // freezes; a newer repaint (another option tapped) cancels the one still running.
+  let rebuildGen = 0;
   function rebuildBase() {
     base.width = cv.width; base.height = cv.height;
     bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     bctx.clearRect(0, 0, W, H);
     live.clear();
-    paintAll(bctx, Infinity, L, OX, OY);
+    const list = [], walk = m => { if (m.kids) m.kids.forEach(walk); else list.push(m); };
+    for (const [k, n] of roots) if (shown(k)) walk(n);
+    const gen = ++rebuildGen;
+    if (list.length <= 600) { for (const n of list) drawLeaf(bctx, n, Infinity, L, OX, OY); return; }
+    let i = 0;
+    const chunk = () => {
+      if (gen !== rebuildGen) return;
+      const t0 = performance.now();
+      while (i < list.length && performance.now() - t0 < 12) { const n = list[i++]; if (!n.kids) drawLeaf(bctx, n, Infinity, L, OX, OY); }
+      draw();
+      if (i < list.length) requestAnimationFrame(chunk);
+    };
+    chunk();
   }
   function eraseOnBase(n) {
     let x = n.x, y = n.y; if (land) [x, y] = [y, x];
@@ -556,7 +574,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BEATS = ["Off", "Liquid DnB", "Prog Breaks"], TEMPO = [84, 174, 130];
   let beat = 0, STEP = 60 / TEMPO[0] / 4, delayNode = null, drumBus = null;
   const hstep = () => beat === 1 ? STEP * 2 : STEP;       // over drum and bass the pads move at half time
-  let soundOn = true, groove = true, harmonic = true, scale = 0, voice = 1, octShift = 0;
+  let soundOn = true, groove = false, harmonic = true, scale = 4, voice = 2, octShift = 0;
   let ac = null, master = null, wet = null, winStart = 0, winCount = 0;
 
   function ensureAudio() {
@@ -870,7 +888,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("qValue", Q_VALUE, () => qValue, qset(i => { qValue = i; }));
     chips("qLines", Q_LINES, () => qLines, qset(i => { qLines = i; }));
     chips("qPrints", Q_PRINTS, () => qPrints, qset(i => { qPrints = i; }));
-    chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, qset(i => { qBind = i - 1; }));
+    chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, i => { qBind = i - 1; draw(); drawPreview(); });
     [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
     $("quiltOpts").hidden = shape !== 3;
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
@@ -1160,7 +1178,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }));
       pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = data.mode === "paint" ? "paint" : "split"; bg = data.bg | 0; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? true; harmonic = data.harmonic ?? true; scale = data.scale | 0; voice = data.voice ?? 1; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1 } = data.quilt);
       eachLeaf(n => { n.c = colourOf(n); });
     }

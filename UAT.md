@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 15)
+# Halves · user acceptance test (version 16)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 15. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 16. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing
@@ -60,7 +60,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | F1 | Turn on Quilt | 1. ⚙ → Look → Shape → Quilt. | Every shape becomes a pieced quilt block. A Quilt section with more options appears below Shape. |
 | F2 | Block types | 1. Try Quartered circle, Drunkard's Path and Half-square triangles. | Quartered circle shows four-part circles on four-part squares. Drunkard's Path shows quarter-circle arcs in corners. Half-square triangles show pinwheels. |
-| F3 | Fabric mix and value | 1. Try Scrappy, Controlled and Two-colour.<br>2. Try Light on dark, Dark on light and Mixed. | Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. |
+| F3 | Fabric mix and value | 1. Try Scrappy, Controlled and Two-colour.<br>2. Try Light on dark, Dark on light and Mixed. | Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. Each option responds straight away, even on a detailed quilt; on a very detailed one the blocks repaint over a moment rather than freezing the screen. |
 | F4 | Lines, prints and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Turn Prints to Some.<br>3. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. Some pieces get dots or stripes. A coloured border appears around the quilt. |
 | F5 | Splitting in Quilt | 1. Tap and swipe on quilt blocks. | Blocks split into four smaller blocks, just like shapes, and each keeps its own fabrics when options change. |
 
@@ -68,7 +68,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| G1 | Notes on tap | 1. Make sure the phone is not on silent and the volume is up.<br>2. Tap and split shapes. | Each new shape plays a note. Big shapes are low, small ones high. |
+| G1 | Notes on tap | 1. Make sure the phone is not on silent and the volume is up.<br>2. On a fresh install, tap and split shapes. | Each new shape plays a soft bell note on the Japanese scale, with no groove until you switch it on. Big shapes are low, small ones high. |
 | G2 | Scale and voice | 1. ⚙ → Sound. Tap each Scale, then each Voice. | Each tap plays a short preview of that scale or voice. |
 | G3 | Harmonic and Free | 1. With Groove on, listen for 20 seconds in Harmonic.<br>2. Switch to Free and listen again. | Harmonic sounds consonant, as one chord at a time. Free lets notes clash. |
 | G4 | Beats | 1. Pick Liquid DnB and listen.<br>2. Pick Prog Breaks.<br>3. Pick Off. | DnB is fast with a two-step feel and slow pads. Breaks is mid-tempo and broken. Off has no drums. |

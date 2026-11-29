@@ -1,5 +1,5 @@
 {
-  "version": "15",
+  "version": "16",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 15."
+          "expect": "The info sheet shows Version 16."
         },
         {
           "id": "A4",
@@ -292,7 +292,7 @@
             "Try Scrappy, Controlled and Two-colour.",
             "Try Light on dark, Dark on light and Mixed."
           ],
-          "expect": "Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark."
+          "expect": "Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. Each option responds straight away, even on a detailed quilt; on a very detailed one the blocks repaint over a moment rather than freezing the screen."
         },
         {
           "id": "F4",
@@ -322,9 +322,9 @@
           "title": "Notes on tap",
           "steps": [
             "Make sure the phone is not on silent and the volume is up.",
-            "Tap and split shapes."
+            "On a fresh install, tap and split shapes."
           ],
-          "expect": "Each new shape plays a note. Big shapes are low, small ones high."
+          "expect": "Each new shape plays a soft bell note on the Japanese scale, with no groove until you switch it on. Big shapes are low, small ones high."
         },
         {
           "id": "G2",
