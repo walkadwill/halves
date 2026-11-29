@@ -256,7 +256,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "15.3.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "15.4.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -617,8 +617,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
     master = ac.createGain(); master.gain.value = 0.42;
     master.connect(comp); comp.connect(lim); lim.connect(ac.destination);
-    const len = Math.floor(ac.sampleRate * (MAXV < 20 ? 1.6 : 2.6)), ir = ac.createBuffer(2, len, ac.sampleRate);
-    for (let ch = 0; ch < 2; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    const chans = PHONE ? 1 : 2, len = Math.floor(ac.sampleRate * (PHONE ? 1.1 : 2.6)), ir = ac.createBuffer(chans, len, ac.sampleRate);   // reverb is the heaviest part of the engine; phones get a light one
+    for (let ch = 0; ch < chans; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
     const rev = ac.createConvolver(); rev.buffer = ir;
     const delay = ac.createDelay(1); delay.delayTime.value = STEP * 3; delayNode = delay;
     drumBus = ac.createGain(); drumBus.gain.value = 0.75; drumBus.connect(master);
@@ -637,10 +637,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // Phones choke when a fast drag stacks up dozens of ringing notes: the audio thread falls behind (lag)
   // and the sum overloads (crackle). So at most MAXV notes ring at once, louder crowds are scaled down,
   // and a hard limiter guards the output.
-  const MAXV = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent) ? 14 : 24;
+  const PHONE = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent), MAXV = PHONE ? 14 : 24;
   let voiceEnds = [];
   function tone(midi, t, kind, vel = 1, dur) {
     if (!ac) return;
+    t = Math.max(t, ac.currentTime + 0.01);               // a note booked in the past would start mid-envelope and click
     const now = ac.currentTime; voiceEnds = voiceEnds.filter(e => e > now);
     if (voiceEnds.length >= MAXV) return;
     vel *= 1 / Math.sqrt(Math.max(1, voiceEnds.length / 4));
@@ -704,7 +705,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function playNodes(ns) {
     if (!soundOn) return;
     ensureAudio(); if (!ac) return;
-    const kind = VOICES[voice], t = ac.currentTime + 0.02;
+    const kind = VOICES[voice], t = ac.currentTime + Math.max(0.03, ac.baseLatency || 0);
     const sorted = [...ns].sort((a, b) => noteFor(a) - noteFor(b));
     const gap = kind === "Arpeggio" ? 0.11 : kind === "Pad" ? 0 : kind === "Bells" ? 0.06 : 0.03;
     const timbre = kind === "Arpeggio" ? "Pluck" : kind;
@@ -807,7 +808,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.06);
       setTimeout(() => { if (document.hidden) ac.suspend(); }, 300);
     } else if (!document.hidden) {
-      ac.resume().then(() => master.gain.setTargetAtTime(0.5, ac.currentTime, 0.12));
+      ac.resume().then(() => master.gain.setTargetAtTime(0.42, ac.currentTime, 0.12));
       nextT = 0;
     }
   });
@@ -815,7 +816,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   setInterval(() => {
     if (!ac || !soundOn || !groove || !roots.size || ac.state !== "running") { nextT = 0; return; }
     if (!nextT || nextT < ac.currentTime) { nextT = ac.currentTime + 0.05; tick = 0; }
-    const ahead = document.hidden ? 1.6 : 0.12;               // hidden pages get a slow timer, so book further ahead
+    const ahead = document.hidden ? 1.6 : PHONE ? 0.3 : 0.12;   // a busy phone can stall the timer, so it books further ahead
+                // hidden pages get a slow timer, so book further ahead
     while (nextT < ac.currentTime + ahead) {
       if (beat !== 1) scheduleStep(tick % 16, nextT);
       else if (tick % 2 === 0) scheduleStep((tick / 2) % 16, nextT);      // half-time harmony over drum and bass
