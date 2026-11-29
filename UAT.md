@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 17.0.0)
+# Halves · user acceptance test (version 18.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 17.0.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 18.0.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing
@@ -94,6 +94,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | R1 | Reset look | 1. Change the palette, shape (try Quilt) and background.<br>2. Look tab → tap Reset look, then tap again. | The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays. |
 | R2 | Reset sound | 1. Change scale, voice and switch the groove on.<br>2. Sound tab → tap Reset sound twice. | Sound returns to Bells, Japanese scale, groove and beat off, normal pitch. |
 | R3 | Reset all settings | 1. Change a few settings in every tab.<br>2. Draw tab → tap Reset all settings twice. | Every setting returns to how Halves starts; the picture you drew is still there. |
+| R4 | Surprise me | 1. Open ⚙︎ and tap 🎲 Surprise me a few times. | Each tap gives a new palette, background, shading, shape (sometimes a quilt) and sound, named under the button; a short scale plays; your picture stays and takes on the new look. |
 
 ## Zoom and grow
 

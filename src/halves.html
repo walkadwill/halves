@@ -67,6 +67,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .sheet p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); max-width: 46ch; }
 .sheet p.small { font-size: 12.5px; color: var(--muted); }
 
+.surprise button { font-weight: 700; }
 .tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--night); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; position: sticky; top: 0; z-index: 1; }
 .tab { font: 600 13px/1 var(--ui); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 10px 0; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--ink); color: var(--night); }
@@ -127,6 +128,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <div class="scrim" id="scrim" hidden></div>
 <section class="sheet" id="settings" hidden aria-label="Settings">
+  <div class="row surprise"><button class="t" id="surprise" type="button">🎲 Surprise me</button><span class="small" id="surpriseNote">A random look and sound. Your picture stays.</span></div>
   <div class="tabs" role="tablist" aria-label="Settings sections">
     <button class="tab" type="button" role="tab" data-tab="draw" aria-selected="true">Draw</button>
     <button class="tab" type="button" role="tab" data-tab="look" aria-selected="false">Look</button>
@@ -264,7 +266,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "17.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "18.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -1169,6 +1171,25 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   armReset("resetLook", "Reset look", resetLook);
   armReset("resetSound", "Reset sound", resetSound);
   armReset("resetAll", "Reset all settings", () => { resetLook(); resetSound(); resetDraw(); });
+  // ---------- surprise me: one tap picks a whole look and sound, for diving straight in ----------
+  const pick = n => Math.floor(Math.random() * n);
+  function surprise() {
+    const pals = PALETTES.filter(p => !p.photo).length;
+    pal = pick(pals); sw = -1;
+    bg = Math.random() < 0.7 ? pick(3) : 3 + pick(2);               // mostly dark grounds, sometimes paper-light
+    shading = pick(SHADES.length);
+    shape = Math.random() < 0.3 ? 3 : pick(3);
+    if (shape === 3) { qBlock = pick(Q_BLOCKS.length); qMix = pick(Q_MIX.length); qValue = pick(Q_VALUE.length); qLines = pick(Q_LINES.length); qPrints = pick(2); qBind = Math.random() < 0.5 ? -1 : pick(colours().length); }
+    scale = pick(SCALES.length); voice = pick(VOICES.length); harmonic = Math.random() < 0.85;
+    groove = Math.random() < 0.5; setBeat(groove ? pick(BEATS.length) : 0);
+    eachLeaf(n => { n.c = colourOf(n); });
+    undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
+    buildPickers(); syncUi(); setChord(chordRoot); rebuildBase(); draw();
+    $("surpriseNote").textContent = [PALETTES[pal].name, SHAPES[shape] === "Quilt" ? "Quilt · " + Q_BLOCKS[qBlock] : SHAPES[shape], SCALES[scale].name + " " + VOICES[voice].toLowerCase(), groove ? (beat ? BEATS[beat] : "groove") : "no groove"].join(" · ");
+    if (soundOn) { try { ensureAudio(); previewScale(); } catch (err) { report(err); } }
+    saveSoon();
+  }
+  $("surprise").onclick = surprise;
   function syncUi() {
     drawPreview();
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));

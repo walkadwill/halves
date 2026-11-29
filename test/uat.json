@@ -1,5 +1,5 @@
 {
-  "version": "17.0.0",
+  "version": "18.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 17.0.0."
+          "expect": "The info sheet shows Version 18.0.0."
         },
         {
           "id": "A4",
@@ -470,6 +470,14 @@
             "Draw tab → tap Reset all settings twice."
           ],
           "expect": "Every setting returns to how Halves starts; the picture you drew is still there."
+        },
+        {
+          "id": "R4",
+          "title": "Surprise me",
+          "steps": [
+            "Open ⚙︎ and tap 🎲 Surprise me a few times."
+          ],
+          "expect": "Each tap gives a new palette, background, shading, shape (sometimes a quilt) and sound, named under the button; a short scale plays; your picture stays and takes on the new look."
         }
       ]
     },
