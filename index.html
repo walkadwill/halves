@@ -79,6 +79,7 @@ button.t {
 }
 button.t[aria-pressed="true"] { background: var(--ink); color: var(--night); border-color: var(--ink); }
 button.t.reset[data-armed] { border-color: #e0674f; color: #e0674f; }
+#fault { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(76px + env(safe-area-inset-bottom, 0px)); max-width: min(92vw, 520px); background: #2a1612; color: #f3d2c9; border: 1px solid #e0674f; border-radius: 12px; padding: 10px 14px; font: 13px/1.4 var(--ui); z-index: 50; pointer-events: none; }
 button.t:disabled { opacity: 0.35; cursor: default; }
 .sheet p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink); max-width: 46ch; }
 .sheet p.small { font-size: 12.5px; color: var(--muted); }
@@ -275,6 +276,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 <script>
 (() => {
   const APP_VERSION = "15.1.0";                           // bump with every published release; build.ts writes version.json from this
+  // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
+  function report(err) {
+    const m = (err && (err.message || err.reason || err)) + "";
+    let el = document.getElementById("fault");
+    if (!el) { el = document.createElement("div"); el.id = "fault"; el.setAttribute("role", "status"); document.body.append(el); }
+    el.textContent = "Halves " + APP_VERSION + " hit a snag: " + m.slice(0, 140);
+    el.hidden = false; clearTimeout(report.t); report.t = setTimeout(() => { el.hidden = true; }, 8000);
+  }
+  addEventListener("error", e => report(e.error || (e.message + " @" + e.lineno)));
+  addEventListener("unhandledrejection", e => report(e.reason));
   // Edge guard: a back swipe from the screen edge lands on a spare history step instead of leaving Halves.
   let edgeGuard = true, guardArmed = false;
   function armBackGuard() {                            // called from a touch, so the browser counts it as a real step
@@ -830,9 +841,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   cv.addEventListener("pointerdown", e => {
-    armBackGuard();
+    try { armBackGuard(); } catch (err) { report(err); }
     try { cv.setPointerCapture(e.pointerId); } catch {}
-    if (soundOn) ensureAudio();                          // phones only allow sound to start from a touch
+    if (soundOn) { try { ensureAudio(); } catch (err) { report(err); } }   // phones only allow sound to start from a touch; a sound fault must never block drawing
     const st = { ops: [], seen: new Set(), placed: new Set() };
     strokes.set(e.pointerId, st);
     act(st, ...at(e));
