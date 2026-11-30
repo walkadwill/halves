@@ -1,5 +1,5 @@
 {
-  "version": "24.2.0",
+  "version": "24.3.0",
   "areas": [
     {
       "name": "Install and update",
@@ -243,9 +243,9 @@
           "title": "Shape tiles",
           "steps": [
             "Shape tab: tap Circle, Square, Rounded and Quilt.",
-            "Under Spacing, switch between Even and In proportion."
+            "Under Spacing, try Even, In proportion, Hairline and None."
           ],
-          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. Spacing Even (the default) gives the same thin gap between every shape; In proportion gives big shapes wide gaps and small ones narrow gaps. The picture and the tiles change straight away, and the choice stays after reopening."
+          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. Spacing Even (the default) gives the same thin gap between every shape; In proportion gives big shapes wide gaps and small ones narrow gaps; Hairline leaves a one-pixel line; None lets shapes touch edge to edge. The picture and the tiles change straight away, and the choice stays after reopening."
         },
         {
           "id": "D5",
