@@ -1,5 +1,5 @@
 {
-  "version": "24.0.0",
+  "version": "24.1.0",
   "areas": [
     {
       "name": "Install and update",
@@ -188,7 +188,7 @@
             "On the Share screen, tap 🎬 Video with sound and wait about 12 seconds.",
             "Play it, then share or save it."
           ],
-          "expect": "The time-lapse plays on screen while it records, with your groove playing. The finished video plays the time-lapse with the sound. On iPhone it is an mp4; on Android it may be webm. Your sound settings are back as they were afterwards."
+          "expect": "The time-lapse plays on screen while it records, with your groove playing. The finished video plays the time-lapse with the sound. On iPhone it is an mp4; on Android it may be webm. Your sound settings are back as they were afterwards. While the finished video plays, the live groove fades out, and it comes back when you pause it or close the Share screen."
         },
         {
           "id": "C8",
@@ -197,7 +197,7 @@
             "On the Share screen, tap 🎵 Sound clip and wait 20 seconds.",
             "Play it, then share or save it."
           ],
-          "expect": "A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone, a WAV on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk)."
+          "expect": "A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone, a WAV on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk). Playing it on the Share screen fades the live groove out, so only the clip is heard; pausing it brings the groove back."
         },
         {
           "id": "C5",

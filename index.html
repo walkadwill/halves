@@ -371,7 +371,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "24.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "24.1.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -1108,7 +1108,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
 
   // In the background the music fades out and pauses, unless "Play in background" is on.
-  let bgPlay = false, parkT = 0;
+  let bgPlay = false, parkT = 0, hushed = false;
+  // While a recorded clip plays on the share screen, the live groove fades out so the two never clash.
+  function hush(on) {
+    hushed = on; if (!ac || !master) return;
+    master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(on ? 0.0001 : 0.42, ac.currentTime, on ? 0.12 : 0.4);
+  }
   document.addEventListener("visibilitychange", () => {
     if (!ac || !soundOn) return;
     clearTimeout(parkT);
@@ -1116,12 +1121,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0.0001, ac.currentTime, 0.3);   // about a second to silence
       parkT = setTimeout(() => { if (document.hidden) ac.suspend(); }, 1500);
     } else if (!document.hidden) {
-      const up = () => { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(0.42, ac.currentTime, 0.25); };
+      const up = () => { master.gain.cancelScheduledValues(ac.currentTime); master.gain.setTargetAtTime(hushed ? 0.0001 : 0.42, ac.currentTime, 0.25); };
       if (ac.state === "running") up(); else ac.resume().then(up);
     }
   });
   let tick = 0;
   setInterval(() => {
+    if (hushed) { nextT = 0; return; }                    // a clip is playing on the share screen
     if (document.hidden && !bgPlay) return;                // leaving: book nothing more, so nothing doubles up on return
     if (!ac || !soundOn || !groove || !roots.size || ac.state !== "running") { nextT = 0; return; }
     if (!nextT || nextT < ac.currentTime) { nextT = ac.currentTime + 0.05; tick = 0; }
@@ -1134,7 +1140,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       nextT += STEP; tick++;
     }
   }, 25);
-  window.__halvesAudio = () => ({ drums: typeof drumLog === "undefined" ? [] : drumLog.slice(), beat, step: STEP, notes: noteLog.slice(), state: ac ? ac.state : "none", soundOn, groove, scale: SCALES[scale].name, voice: VOICES[voice] });
+  window.__halvesAudio = () => ({ drums: typeof drumLog === "undefined" ? [] : drumLog.slice(), beat, step: STEP, notes: noteLog.slice(), state: ac ? ac.state : "none", soundOn, groove, scale: SCALES[scale].name, voice: VOICES[voice], gain: master ? master.gain.value : null, hushed });
 
   // ---------- strokes, any number of fingers ----------
   const strokes = new Map();
@@ -1280,7 +1286,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   document.querySelectorAll("#settings .tab").forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
   $("scrim").onclick = closeSheets;
-  addEventListener("keydown", e => { if (e.key === "Escape") { closeSheets(); $("keep").hidden = true; } });
+  addEventListener("keydown", e => { if (e.key === "Escape") { closeSheets(); if (!$("keep").hidden) kQuiet(); $("keep").hidden = true; } });
 
   function buildPickers() {
     const pb = $("palettes"); pb.textContent = "";
@@ -1669,6 +1675,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (file.type.startsWith("image/")) { el = document.createElement("img"); el.alt = "Your Halves picture"; }
     else if (file.type.startsWith("video/")) { el = document.createElement("video"); el.controls = true; el.playsInline = true; el.loop = true; el.setAttribute("playsinline", ""); }
     else { el = document.createElement("audio"); el.controls = true; }
+    if (el.tagName !== "IMG") { el.onplay = () => hush(true); el.onpause = el.onended = () => hush(false); }
     el.src = kUrl; out.append(el);
     const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
     $("kShare").hidden = !canShare;
@@ -1676,8 +1683,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const mb = file.size / 1048576;
     $("kMsg").textContent = (file.type.startsWith("image/png") ? "Press and hold the picture to save it, or " + (canShare ? "share it straight to an app." : "tap Save.") : canShare ? "Share it straight to an app, or save it." : "Tap Save to keep it on your device.") + ` ${file.name} \u00B7 ${mb < 1 ? Math.round(file.size / 1024) + " KB" : mb.toFixed(1) + " MB"}`;
   }
+  function kQuiet() { $("kOut").querySelectorAll("video, audio").forEach(m => m.pause()); hush(false); }
   async function kMake(kind) {
-    if (kBusy) return; kBusy = true;
+    if (kBusy) return; kBusy = true; kQuiet();
     document.querySelectorAll("#kOpts button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.k === kind)); b.disabled = true; });
     $("kShare").hidden = $("kSave").hidden = true; $("kOut").textContent = "";
     const msg = t => { $("kMsg").textContent = t; };
@@ -1696,7 +1704,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (!roots.size) return;
     closeSheets(); $("keep").hidden = false; kMake("png");
   };
-  window.__halvesShare = { makeGif, makePng, makeSound, makeVideo, kMake, file: () => kFile };
+  window.__halvesShare = { makeGif, makePng, makeSound, makeVideo, kMake, kShow, file: () => kFile };
   // ---------- impermanence: untended detail slowly folds back into the shapes it came from, smallest first ----------
   // Each pace has a wait (how long a group must be left alone), a rhythm (how often a fold happens) and a share (how much folds at once).
   const IMP = [
@@ -1733,7 +1741,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   window.__halvesWeather = () => weather(true);
   $("fitBtn").onclick = () => animateCam(fitCam());
   window.__halvesCam = () => ({ z: camZ, fit: fitCam().z, grown, WR, keys: [...roots.keys()] });
-  $("keepClose").onclick = () => { $("keep").hidden = true; };
+  $("keepClose").onclick = () => { kQuiet(); $("keep").hidden = true; };
 
   // ---------- click-through guide, shown at start until the tickbox is cleared ----------
   const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;

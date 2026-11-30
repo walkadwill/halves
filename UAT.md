@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 24.0.0)
+# Halves · user acceptance test (version 24.1.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 24.0.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 24.1.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -34,8 +34,8 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | C3 | Colour hold | 1. Turn on Colour hold.<br>2. Split several shapes. | Each split keeps the colour of the shape it came from, with gentle shade changes if Shading is on. |
 | C4 | Share a picture | 1. Draw something, then ⚙ → Draw → Share or keep.<br>2. Tap Share… and pick an app (or Save). | The Share screen opens on Picture with your whole picture shown. Share… opens the phone's share sheet with the image; Save downloads it; pressing and holding the picture also saves it. |
 | C6 | Time-lapse GIF | 1. On the Share screen, tap 🎞 Time-lapse GIF and wait for it to finish.<br>2. Share or save it, and open it in another app. | A progress line counts up to 100%. The GIF plays your picture building itself, big shapes first, in the order you made it, holds on the finished picture, then loops. It is a few MB at most. |
-| C7 | Video with sound | 1. On the Share screen, tap 🎬 Video with sound and wait about 12 seconds.<br>2. Play it, then share or save it. | The time-lapse plays on screen while it records, with your groove playing. The finished video plays the time-lapse with the sound. On iPhone it is an mp4; on Android it may be webm. Your sound settings are back as they were afterwards. |
-| C8 | Sound clip | 1. On the Share screen, tap 🎵 Sound clip and wait 20 seconds.<br>2. Play it, then share or save it. | A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone, a WAV on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk). |
+| C7 | Video with sound | 1. On the Share screen, tap 🎬 Video with sound and wait about 12 seconds.<br>2. Play it, then share or save it. | The time-lapse plays on screen while it records, with your groove playing. The finished video plays the time-lapse with the sound. On iPhone it is an mp4; on Android it may be webm. Your sound settings are back as they were afterwards. While the finished video plays, the live groove fades out, and it comes back when you pause it or close the Share screen. |
+| C8 | Sound clip | 1. On the Share screen, tap 🎵 Sound clip and wait 20 seconds.<br>2. Play it, then share or save it. | A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone, a WAV on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk). Playing it on the Share screen fades the live groove out, so only the clip is heard; pausing it brings the groove back. |
 | C5 | Clear and undo clear | 1. ⚙ → Draw → Clear.<br>2. Tap the ↩ arrow. | Clear empties the screen. Undo brings the whole picture back. |
 
 ## Colour and Shape tabs (⚙ → Colour, ⚙ → Shape)
