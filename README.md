@@ -76,7 +76,7 @@ Each of these was drawn by the app itself, one tap at a time.
 
 The guide that opens at the start begins with **Pick your colours**, because everything in Halves starts with colour.
 
-- **▶ Play by itself** (Draw tab) lets Halves draw on its own: it lays big shapes, splits clusters of detail, drags rivers of tiny shapes and gathers some back, with a new look and groove every cycle. The screen stays awake. Touch anywhere and your own picture comes straight back.
+- **▶ Play by itself** (Draw tab) lets Halves draw on its own: it lays big shapes across the whole canvas, splits clusters of detail in different areas, drags rivers of tiny shapes, recolours, carves a little away and gathers some back, with a new look and groove every cycle. The screen stays awake. Touch anywhere and your own picture comes straight back.
 - **Share or keep** (Draw tab) shares your picture four ways through your phone's share sheet: a still **Picture**, a **Time-lapse GIF** of the picture building itself in the order you made it, a **Video with sound** (the time-lapse with your groove), or a 20-second **Sound clip** (m4a on iPhone, WAV elsewhere). Every one can be saved too.
 - **Edge guard** (on by default) catches an accidental back-swipe so it doesn't leave Halves. Web pages can't switch the system back gesture off; on iPhone and iPad the home-screen app has none.
 - A short **guide** opens at the start. Untick its box to skip it, and reopen it from ⓘ.
@@ -112,7 +112,7 @@ Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/ha
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
-- **25** · Play by itself: a demo mode that draws on its own, a fresh picture every cycle, and hands back your picture at a touch
+- **25** · Play by itself: a demo mode that draws on its own, a fresh picture every cycle, and hands back your picture at a touch; 25.1 uses the whole canvas and recolours and carves too
 - **24** · Blocks: unequal rectangles, cut across the longer side, with gaps or black lines; 24.1 quiets the live groove while a recorded clip plays; 24.2 fixes a snag when switching apps; 24.3 adds Hairline and None spacing, 24.4 gives each shape its best spacing, and in 24.5 blocks fold back to whole squares in other shapes and return when you pick Blocks again
 - **23** · Tiles and Nested shapes, Shōwa and Op palettes
 - **22** · Share or keep: picture, time-lapse GIF, video with sound, or sound clip

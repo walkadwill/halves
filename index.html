@@ -374,7 +374,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "25.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "25.1.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -1509,7 +1509,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       await demoWait(900, run);
       const cells = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push([cx(i), cy(j)]);
       for (const c of cells) { await demoTap(...c, run); await demoWait(260, run); }          // lay the big shapes
-      const foci = Array.from({ length: 2 + Math.floor(rnd() * 2) }, () => [r.left + r.width * (0.15 + rnd() * 0.7), r.top + r.height * (0.12 + rnd() * 0.76)]);
+      for (const [x, y] of cells.sort(() => rnd() - 0.5)) { await demoTap(x + gauss() * L * 0.4, y + gauss() * L * 0.4, run); await demoWait(200, run); }   // one split in every cell, so the whole canvas takes part
+      const quads = [[0.25, 0.2], [0.75, 0.2], [0.25, 0.5], [0.75, 0.5], [0.25, 0.8], [0.75, 0.8]].sort(() => rnd() - 0.5);
+      const foci = quads.slice(0, 3 + Math.floor(rnd() * 2)).map(([qx, qy]) => [r.left + r.width * (qx + gauss() * 0.12), r.top + r.height * (qy + gauss() * 0.1)]);   // clusters in different parts of the canvas
+      const stroke = (x0, y0, x1, y1, wob) => { const pts = []; for (let t = 0; t <= 1; t += 0.03) pts.push([x0 + (x1 - x0) * t + Math.sin(t * 9) * wob, y0 + (y1 - y0) * t + Math.cos(t * 7) * wob]); return pts; };
       for (let step = 0; step < 70; step++) {                // clusters of detail beside calm areas
         const [fx, fy] = foci[step % foci.length], spread = Math.max(18, L * (1 - step / 80));
         await demoTap(fx + gauss() * spread, fy + gauss() * spread, run);
@@ -1520,6 +1523,20 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
           await demoDrag(pts, run); await demoWait(700, run);
         }
         if (step === 45) { await demoTap(fx + gauss() * spread, fy + gauss() * spread, run, 900); await demoWait(500, run); }   // gather a group back
+        if (step === 20 || step === 62) {                    // recolour: a sweep of new colour without splitting
+          mode = "paint";
+          const [ax, ay] = foci[(step + 1) % foci.length];
+          await demoDrag(stroke(ax - L * 0.6, ay - L * 0.4, ax + L * 0.6, ay + L * 0.4, L * 0.15), run);
+          for (let i = 0; i < 5; i++) { await demoWait(260, run); await demoTap(ax + gauss() * L * 0.8, ay + gauss() * L * 0.8, run); }
+          mode = "split"; await demoWait(600, run);
+        }
+        if (step === 38) {                                   // carve: cut a little shape away so the background shows through
+          mode = "carve";
+          const [kx, ky] = foci[(step + 2) % foci.length];
+          await demoDrag(stroke(kx - L * 0.35, ky, kx + L * 0.35, ky + L * 0.2, L * 0.1), run);
+          for (let i = 0; i < 3; i++) { await demoWait(300, run); await demoTap(kx + gauss() * L * 0.4, ky + gauss() * L * 0.4, run); }
+          mode = "split"; await demoWait(800, run);
+        }
       }
       await demoWait(9000, run);                              // let it play and be looked at
     }

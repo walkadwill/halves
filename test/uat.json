@@ -1,5 +1,5 @@
 {
-  "version": "25.0.0",
+  "version": "25.1.0",
   "areas": [
     {
       "name": "Install and update",
@@ -216,7 +216,7 @@
             "Open ⚙︎, Draw tab, and tap ▶ Play by itself. Watch for a minute or two.",
             "Touch the screen."
           ],
-          "expect": "Halves clears to a new look and draws on its own with the groove playing: big shapes, clusters of detail, a river of tiny shapes, some folding back. About every 90 seconds it starts a fresh picture in a new palette and shape. The screen does not dim. Your touch stops it at once and your own picture and settings come back exactly as they were, and that touch does not split anything."
+          "expect": "Halves clears to a new look and draws on its own with the groove playing: big shapes, then a split in every cell so the whole canvas takes part, clusters of detail in different areas, a river of tiny shapes, sweeps of recolouring, a little carving, and some folding back. About every 90 seconds it starts a fresh picture in a new palette and shape. The screen does not dim. Your touch stops it at once and your own picture and settings come back exactly as they were, and that touch does not split anything."
         }
       ]
     },
