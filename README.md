@@ -111,7 +111,7 @@ Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/ha
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
-- **24** · Blocks: unequal rectangles, cut across the longer side, with gaps or black lines; 24.1 quiets the live groove while a recorded clip plays; 24.2 fixes a snag when switching apps; 24.3 adds Hairline and None spacing, and 24.4 gives each shape its best spacing
+- **24** · Blocks: unequal rectangles, cut across the longer side, with gaps or black lines; 24.1 quiets the live groove while a recorded clip plays; 24.2 fixes a snag when switching apps; 24.3 adds Hairline and None spacing, 24.4 gives each shape its best spacing, and in 24.5 blocks fold back to whole squares in other shapes and return when you pick Blocks again
 - **23** · Tiles and Nested shapes, Shōwa and Op palettes
 - **22** · Share or keep: picture, time-lapse GIF, video with sound, or sound clip
 - **21** · From the first full test run: a proper chord progression for every scale, a clean fade when you leave, clearer beat buttons, Impermanence paces you can tell apart, a fixed gap between shapes, your own background colour, black quilt seams, two-finger taps, steadier rotation, and the tester card on iPhone; 21.1 adds Spacing, Even or In proportion

@@ -352,7 +352,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "24.4.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "24.5.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -663,8 +663,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
     shapePath(g, x, y, r); g.fillStyle = colour; g.fill();
   }
+  // Outside Blocks, a square that was cut into blocks shows as the whole square it came from, in the current shape;
+  // the cuts are kept and come back when Blocks is chosen again.
+  const cutHidden = n => shape !== 6 && n.w == null && !!n.kids && n.kids.length === 2;
   function drawNode(g, n, now, scale, ox, oy) {
-    if (n.kids) { for (const k of n.kids) drawNode(g, k, now, scale, ox, oy); return; }
+    if (n.kids && !cutHidden(n)) { for (const k of n.kids) drawNode(g, k, now, scale, ox, oy); return; }
     drawLeaf(g, n, now, scale, ox, oy);
   }
   const shown = key => key.includes(":") || +key.split(",")[1] < worldRows();   // rows beyond the screen (after a fold or rotation) are kept, just not drawn
@@ -689,8 +692,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       let mw = nw(m), mh = nh(m); if (land) [mw, mh] = [mh, mw];
       const px = BX + x * BS, py = BY + y * BS, sw2 = mw * BS, sh2 = mh * BS;
       if (px > W || py > H || px + sw2 < 0 || py + sh2 < 0) return;
-      if (m.kids && Math.max(sw2, sh2) < 1.5) { tiny.push(m); return; }
-      if (m.kids) m.kids.forEach(walk); else list.push(m);
+      if (m.kids && !cutHidden(m) && Math.max(sw2, sh2) < 1.5) { tiny.push(m); return; }
+      if (m.kids && !cutHidden(m)) m.kids.forEach(walk); else list.push(m);
     };
     for (const [k, n] of roots) if (shown(k)) walk(n);
     for (const m of tiny) { let x = m.x, y = m.y; if (land) [x, y] = [y, x]; bctx.fillStyle = colourOf(m); let mw = nw(m), mh = nh(m); if (land) [mw, mh] = [mh, mw]; bctx.fillRect(BX + x * BS, BY + y * BS, Math.max(0.6, mw * BS), Math.max(0.6, mh * BS)); }
@@ -746,7 +749,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (!n) return { empty: key, cx, cy, cs };
     let parent = null;
     lastPt = [ux, uy];
-    while (n.kids) {
+    while (n.kids && !cutHidden(n)) {
       parent = n;
       if (n.kids.length === 2) { n = n.kids.find(k => ux >= k.x && ux < k.x + nw(k) && uy >= k.y && uy < k.y + nh(k)) || n.kids[0]; continue; }
       const h = n.s / 2;
@@ -780,6 +783,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function split(n, now) {
     if (n.w != null || (shape === 6 && !n.kids)) return splitBlock(n, now);
+    if (cutHidden(n)) { n.blockKids = n.kids; n.kids = null; }   // splitting a hidden block square keeps its cuts for undo
     if (n.d >= MAXD || n.kids) return null;
     const h = n.s / 2, mx = n.x + h, my = n.y + h;
     let prev = n.ci;
@@ -819,7 +823,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function revert(op) {
     if (op.t === "place") roots.delete(op.key);
-    else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + nw(op.n) / 2; op.n.fy = op.n.y + nh(op.n) / 2; }
+    else if (op.t === "split") { op.n.kids = op.n.blockKids || null; delete op.n.blockKids; op.n.born = 0; op.n.fx = op.n.x + nw(op.n) / 2; op.n.fy = op.n.y + nh(op.n) / 2; }
     else if (op.t === "carve") op.n.hole = false;
     else if (op.t === "fill") op.n.hole = true;
     else if (op.t === "gather") op.p.kids = op.kids;
