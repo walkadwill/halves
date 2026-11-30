@@ -103,10 +103,13 @@ Settled shapes are painted once onto a background layer and only shapes still gr
 
 [`uat.html`](https://walkadwill.github.io/halves/uat.html) is a user acceptance test anyone can run on their own phone: tick Pass, Fail or Skip for each case, add notes, and copy the results.
 
+Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/halves/?test) and the same checklist sits as a small card at the top of the app: read the case, try it, tap Pass, Fail or Skip, and swipe to the next. Shrink the card with –, copy results from ⋯, and end testing there when you're done. The card stays on, home-screen app included, until you end it, and its marks show up on the tester page too.
+
 ## Versions
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
+- **20** · Tester card: the checklist inside the app, so testing needs no app switching
 - **19** · Colour first: palette cards, make your own palette on a colour wheel or from pasted colour codes, tabs reordered to Colour · Shape · Sound · Draw; a Trap beat and a beat generator
 - **18** · 🎲 Surprise me; 18.1 and 18.2 credit Saturation by name; 18.3 drops quilt prints for solid fabrics
 - **17** · Subtract: Carve, Gather and Impermanence

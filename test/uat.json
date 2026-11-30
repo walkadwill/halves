@@ -1,5 +1,5 @@
 {
-  "version": "19.0.0",
+  "version": "20.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 18.3.0."
+          "expect": "The info sheet shows Version __VERSION__."
         },
         {
           "id": "A4",
@@ -38,6 +38,18 @@
             "Open Halves from the home screen icon."
           ],
           "expect": "Halves opens and you can draw. Turn aeroplane mode off afterwards."
+        },
+        {
+          "id": "A5",
+          "title": "Tester card",
+          "steps": [
+            "Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).",
+            "Read the case at the top, do it in the app, then tap Pass, Fail or Skip.",
+            "Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.",
+            "Tap ⋯, add your name and phone, then Copy results.",
+            "Close Halves and open it again (the home-screen icon too)."
+          ],
+          "expect": "The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice."
         }
       ]
     },
