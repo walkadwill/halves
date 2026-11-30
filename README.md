@@ -29,6 +29,8 @@ Each of these was drawn by the app itself, one tap at a time.
 | **Mosaic** · circles | **Ink** · rich shading | **Celadon** · rounded |
 | <img src="docs/sample-dusk.png" width="240" alt="Dusk palette squares"> | <img src="docs/sample-quilt.png" width="240" alt="Quilt mode, quartered circles"> | <img src="docs/sample-quilt2.png" width="240" alt="Quilt mode, two-colour Drunkard's Path with binding"> |
 | **Dusk** · squares | **Quilt** · quartered circles | **Quilt** · two-colour Drunkard's Path, binding |
+| <img src="docs/sample-tiles.png" width="240" alt="Op palette tiles, a diamond inside each square, after Vasarely"> | <img src="docs/sample-nested.png" width="240" alt="Shōwa palette nested squares, shapes inside shapes"> | <img src="docs/sample-blocks.png" width="240" alt="Mosaic palette blocks, unequal rectangles with black lines in the spirit of Mondrian"> |
+| **Op** · tiles | **Shōwa** · nested | **Mosaic** · blocks, black lines |
 
 ## Ways to play
 
