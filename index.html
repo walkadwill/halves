@@ -371,7 +371,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "24.3.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "24.4.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -528,6 +528,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const SPACING = [{ name: "Even", hint: "The same thin gap between every shape, big or small." }, { name: "In proportion", hint: "Big shapes get wide gaps and small ones narrow gaps, like the original." }, { name: "Hairline", hint: "A one-pixel line between shapes, like grout in a fine mosaic." }, { name: "None", hint: "Shapes touch edge to edge, like one painting. Best with squares, tiles and blocks." }];
   let spacing = 0;
   const gapPx = () => spacing === 2 ? 1 : spacing === 3 ? 0 : GAP;   // Even 4 px, Hairline 1 px, None 0
+  // Each shape starts on the spacing that suits it best (tested side by side 2026-11-30); the player can still change it.
+  const SHAPE_SPACING = [0, 0, 0, 0, 3, 2, 2];   // circle, square, rounded, quilt: Even · tiles: None · nested, blocks: Hairline
+  function fitSpacing() {
+    spacing = SHAPE_SPACING[shape] ?? 0;
+    const box = document.getElementById("spacing"); if (box) [...box.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === spacing)));
+    const h = document.getElementById("spacingHint"); if (h) h.textContent = SPACING[spacing].hint;
+  }
   const radiusFor = half => spacing === 1 ? half * 0.94 : Math.max(half * 0.55, half - gapPx() / 2);
   const GAP = 4;                         // screen pixels between neighbouring shapes, the same for big discs and dust (tiny ones keep at least half their size)
   const SHAPES = ["Circle", "Square", "Rounded", "Quilt", "Tiles", "Nested", "Blocks"];
@@ -1337,7 +1344,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       b.className = "card"; b.type = "button"; b.setAttribute("aria-pressed", String(i === shape));
       const cv2 = document.createElement("canvas"); cv2.dataset.shape = i; cv2.setAttribute("aria-hidden", "true");
       b.append(cv2, nm);
-      b.onclick = () => { shape = i; [...sb.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); shapeOpts(); rebuildBase(); draw(); drawPreview(); };
+      b.onclick = () => { shape = i; fitSpacing(); [...sb.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); shapeOpts(); rebuildBase(); draw(); drawPreview(); };
       sb.append(b);
     });
     const qset = fn => i => { fn(i); rebuildBase(); draw(); drawPreview(); };
@@ -1454,6 +1461,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     bg = Math.random() < 0.7 ? pick(3) : 3 + pick(2);               // mostly dark grounds, sometimes paper-light
     shading = pick(SHADES.length);
     shape = Math.random() < 0.35 ? 3 + pick(4) : pick(3); bLines = pick(2); tInner = pick(T_INNER.length); nForm = pick(2); nDepth = pick(2);
+    fitSpacing();
     if (shape === 3) { qBlock = pick(Q_BLOCKS.length); qMix = pick(Q_MIX.length); qValue = pick(Q_VALUE.length); qLines = pick(Q_LINES.length); qBind = Math.random() < 0.5 ? -1 : pick(colours().length); }
     scale = pick(SCALES.length); voice = pick(VOICES.length); harmonic = Math.random() < 0.85;
     groove = Math.random() < 0.5; beatSeed = Math.random() < 0.5 ? 0 : 1 + pick(9998); setBeat(groove ? pick(BEATS.length) : 0);
