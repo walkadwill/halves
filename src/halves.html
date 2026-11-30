@@ -352,7 +352,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "24.1.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "24.2.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -486,6 +486,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function layout() {
     const r = cv.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return false;           // Android can report a zero-sized screen while switching apps; keep the last good layout
     W = r.width; H = r.height;
     dpr = Math.min(window.devicePixelRatio || 1, 3);
     cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
@@ -709,7 +710,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     ctx.clearRect(0, 0, cv.width, cv.height);
     const f = VS / BS;                                       // mid-gesture the last painted layer is stretched; it is repainted when the fingers lift
     ctx.setTransform(f, 0, 0, f, dpr * (VX - BX * f), dpr * (VY - BY * f));
-    ctx.drawImage(base, 0, 0);
+    if (base.width && base.height) ctx.drawImage(base, 0, 0);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     let growing = false;
     for (const n of live) {
