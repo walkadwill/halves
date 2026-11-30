@@ -1,5 +1,5 @@
 {
-  "version": "23.0.0",
+  "version": "24.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -302,6 +302,17 @@
             "Switch Squares and Circles, then Two deep and Three deep."
           ],
           "expect": "Every shape is drawn as two or three squares (or circles) one inside the other, in different palette colours. The line under the options explains the idea."
+        },
+        {
+          "id": "D11",
+          "title": "Blocks",
+          "steps": [
+            "⚙ → Shape → Blocks, then tap and drag across shapes.",
+            "Switch Edges to Black lines, then back to Gaps.",
+            "Switch Cut to Where you tap and cut a block near its edge.",
+            "Undo, zoom in on small blocks, carve one, and reopen Halves."
+          ],
+          "expect": "Each tap cuts a block into two rectangles across its longer side, at a third, a half or two thirds, so cuts alternate across and down. Black lines give a Mondrian look with blocks meeting at thin black lines. Where you tap puts the cut under your finger. Undo, zoom, carve, sound and Impermanence all work, and the blocks are still there after reopening. Switching to another shape keeps blocks as rectangles."
         }
       ]
     },

@@ -74,7 +74,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .card[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .card.add { place-items: center; align-content: center; min-height: 96px; color: var(--muted); border-style: dashed; text-align: center; }
 .card.add b { font-size: 26px; font-weight: 400; color: var(--ink); }
-.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .tiles .card { text-align: center; }
 .tiles .card canvas { aspect-ratio: 1; }
 .sw.own { position: relative; overflow: hidden; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); }
@@ -197,6 +197,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div id="tileOpts" class="sub" hidden>
       <h2>Inside each tile</h2>
       <div class="row" id="tInner"></div>
+    </div>
+    <div id="blockOpts" class="sub" hidden>
+      <h2>Blocks</h2>
+      <div class="row" id="bLines"></div>
+      <div class="row" id="bCut"></div>
+      <p class="small">A tap cuts a block in two across its longer side. Black lines give it a Mondrian look.</p>
     </div>
     <div id="nestOpts" class="sub" hidden>
       <h2>Nested</h2>
@@ -346,7 +352,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "23.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "24.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -503,7 +509,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   let spacing = 0;
   const radiusFor = half => spacing ? half * 0.94 : Math.max(half * 0.55, half - GAP / 2);
   const GAP = 4;                         // screen pixels between neighbouring shapes, the same for big discs and dust (tiny ones keep at least half their size)
-  const SHAPES = ["Circle", "Square", "Rounded", "Quilt", "Tiles", "Nested"];
+  const SHAPES = ["Circle", "Square", "Rounded", "Quilt", "Tiles", "Nested", "Blocks"];
+  // Blocks (after a Taishō colour-notebook cover and Mondrian): a tap cuts a block in two, across its longer side, at a third, a half or two thirds
+  const B_EDGE = ["Gaps", "Black lines"], B_CUT = ["Thirds and halves", "Where you tap"];
+  let bLines = 0, bCut = 0, lastPt = null;
+  const nw = n => n.w ?? n.s, nh = n => n.h ?? n.s;
   const T_INNER = ["Circle", "Square", "Diamond", "Mixed"], N_FORM = ["Squares", "Circles"], N_DEPTH = ["Two", "Three"];
   let tInner = 3, nForm = 0, nDepth = 1;
   let shape = 0;
@@ -593,11 +603,26 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function drawLeaf(g, n, now, scale, ox, oy) {
     if (n.hole) return;                                       // carved away: the background shows through
     const k = DUR && now !== Infinity ? Math.min(1, Math.max(0, (now - n.born) / DUR)) : 1;
-    const tx = n.x + n.s / 2, ty = n.y + n.s / 2;
+    const tx = n.x + nw(n) / 2, ty = n.y + nh(n) / 2;
     let cx = n.fx + (tx - n.fx) * easeOut(k), cy = n.fy + (ty - n.fy) * easeOut(k);
-    if (land) [cx, cy] = [cy, cx];
+    let hw = nw(n) / 2, hh = nh(n) / 2;
+    if (land) { [cx, cy] = [cy, cx]; [hw, hh] = [hh, hw]; }
     const grow = k >= 1 ? 1 : Math.max(0, easeBack(k));
-    paintShape(g, ox + cx * scale, oy + cy * scale, (n.s / 2) * scale * grow, n, n.c);
+    if (n.w != null || shape === 6) paintRect(g, ox + cx * scale, oy + cy * scale, hw * scale * grow, hh * scale * grow, n.c);
+    else paintShape(g, ox + cx * scale, oy + cy * scale, hw * scale * grow, n, n.c);
+  }
+  function paintRect(g, x, y, hw, hh, colour) {          // blocks, and any block-cut shape whatever the Shape setting
+    if (shape === 6 && bLines) {                         // Mondrian: blocks meet, with a black line between them
+      g.fillStyle = colour; g.fillRect(x - hw, y - hh, 2 * hw, 2 * hh);
+      if (Math.min(hw, hh) > 1) { g.lineWidth = Math.max(1, Math.min(3, Math.min(hw, hh) * 0.2)); g.strokeStyle = "#111"; g.strokeRect(x - hw, y - hh, 2 * hw, 2 * hh); }
+      return;
+    }
+    const m = Math.min(hw, hh), inset = spacing ? m * 0.06 : Math.min(GAP / 2, m * 0.45), a = Math.max(0.3, hw - inset), b = Math.max(0.3, hh - inset);
+    g.beginPath();
+    if (shape === 0) g.ellipse(x, y, a, b, 0, 0, Math.PI * 2);
+    else if (shape === 2 && g.roundRect) g.roundRect(x - a, y - b, 2 * a, 2 * b, Math.min(a, b) * 0.38);
+    else g.rect(x - a, y - b, 2 * a, 2 * b);
+    g.fillStyle = colour; g.fill();
   }
   // Tiles and Nested take their second and third colours from the palette, chosen per shape so they stay put
   function otherColours(n, k) {
@@ -652,13 +677,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     // only what is on screen is drawn; a branch smaller than a pixel or two is drawn as one dot of its colour
     const list = [], tiny = [], walk = m => {
       let x = m.x, y = m.y; if (land) [x, y] = [y, x];
-      const px = BX + x * BS, py = BY + y * BS, sz = m.s * BS;
-      if (px > W || py > H || px + sz < 0 || py + sz < 0) return;
-      if (m.kids && sz < 1.5) { tiny.push(m); return; }
+      let mw = nw(m), mh = nh(m); if (land) [mw, mh] = [mh, mw];
+      const px = BX + x * BS, py = BY + y * BS, sw2 = mw * BS, sh2 = mh * BS;
+      if (px > W || py > H || px + sw2 < 0 || py + sh2 < 0) return;
+      if (m.kids && Math.max(sw2, sh2) < 1.5) { tiny.push(m); return; }
       if (m.kids) m.kids.forEach(walk); else list.push(m);
     };
     for (const [k, n] of roots) if (shown(k)) walk(n);
-    for (const m of tiny) { let x = m.x, y = m.y; if (land) [x, y] = [y, x]; bctx.fillStyle = colourOf(m); bctx.fillRect(BX + x * BS, BY + y * BS, Math.max(0.6, m.s * BS), Math.max(0.6, m.s * BS)); }
+    for (const m of tiny) { let x = m.x, y = m.y; if (land) [x, y] = [y, x]; bctx.fillStyle = colourOf(m); let mw = nw(m), mh = nh(m); if (land) [mw, mh] = [mh, mw]; bctx.fillRect(BX + x * BS, BY + y * BS, Math.max(0.6, mw * BS), Math.max(0.6, mh * BS)); }
     const gen = ++rebuildGen;
     if (list.length <= 600) { for (const n of list) drawLeaf(bctx, n, Infinity, BS, BX, BY); return; }
     let i = 0;
@@ -673,7 +699,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function eraseOnBase(n) {
     let x = n.x, y = n.y; if (land) [x, y] = [y, x];
-    bctx.clearRect(BX + x * BS, BY + y * BS, n.s * BS, n.s * BS);
+    let w2 = nw(n), h2 = nh(n); if (land) [w2, h2] = [h2, w2];
+    const pad = shape === 6 && bLines ? 2 : 0;               // black lines spill a pixel or two past the block
+    bctx.clearRect(BX + x * BS - pad, BY + y * BS - pad, w2 * BS + 2 * pad, h2 * BS + 2 * pad);
   }
   function draw() {
     const now = performance.now();
@@ -708,8 +736,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     let n = roots.get(key);
     if (!n) return { empty: key, cx, cy, cs };
     let parent = null;
+    lastPt = [ux, uy];
     while (n.kids) {
       parent = n;
+      if (n.kids.length === 2) { n = n.kids.find(k => ux >= k.x && ux < k.x + nw(k) && uy >= k.y && uy < k.y + nh(k)) || n.kids[0]; continue; }
       const h = n.s / 2;
       const i = (ux >= n.x + h ? 1 : 0) + (uy >= n.y + h ? 2 : 0);
       n = n.kids[i];
@@ -723,7 +753,24 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     roots.set(key, n); live.add(n);
     return { t: "place", key, n };
   }
+  function splitBlock(n, now) {
+    if (n.kids || n.d >= 2 * MAXD) return null;
+    const w = nw(n), h = nh(n), across = w > h * 1.001 ? true : h > w * 1.001 ? false : Math.random() < 0.5;   // cut the longer side
+    let f = [1 / 3, 1 / 2, 2 / 3][Math.floor(Math.random() * 3)];
+    if (bCut && lastPt) f = Math.min(0.8, Math.max(0.2, across ? (lastPt[0] - n.x) / w : (lastPt[1] - n.y) / h));
+    const thin = across ? Math.min(f, 1 - f) * w : Math.min(f, 1 - f) * h;
+    if (thin < 1.5 / 2 ** MAXD) return null;
+    const mx = n.x + w / 2, my = n.y + h / 2;
+    let prev = n.ci;
+    const spec = [0, 1].map(() => { const ci = hold ? n.ci : pickIdx(prev); prev = ci; return [ci, jitter(hold ? n.v : null)]; });
+    const rects = across ? [[n.x, n.y, w * f, h], [n.x + w * f, n.y, w * (1 - f), h]] : [[n.x, n.y, w, h * f], [n.x, n.y + h * f, w, h * (1 - f)]];
+    n.kids = rects.map(([x, y, kw, kh], i) => { const k = node(x, y, Math.max(kw, kh), n.d + 1, ...spec[i], now, mx, my); k.w = kw; k.h = kh; return k; });
+    if (!live.delete(n)) eraseOnBase(n);
+    for (const k of n.kids) live.add(k);
+    return { t: "split", n };
+  }
   function split(n, now) {
+    if (n.w != null || (shape === 6 && !n.kids)) return splitBlock(n, now);
     if (n.d >= MAXD || n.kids) return null;
     const h = n.s / 2, mx = n.x + h, my = n.y + h;
     let prev = n.ci;
@@ -743,7 +790,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     return { t: "carve", n };
   }
   function refill(n, now) {
-    n.hole = false; n.born = now; n.fx = n.x + n.s / 2; n.fy = n.y + n.s / 2; live.add(n);
+    n.hole = false; n.born = now; n.fx = n.x + nw(n) / 2; n.fy = n.y + nh(n) / 2; live.add(n);
     return { t: "fill", n };
   }
   function gather(p, now) {
@@ -763,7 +810,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function revert(op) {
     if (op.t === "place") roots.delete(op.key);
-    else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + op.n.s / 2; op.n.fy = op.n.y + op.n.s / 2; }
+    else if (op.t === "split") { op.n.kids = null; op.n.born = 0; op.n.fx = op.n.x + nw(op.n) / 2; op.n.fy = op.n.y + nh(op.n) / 2; }
     else if (op.t === "carve") op.n.hole = false;
     else if (op.t === "fill") op.n.hole = true;
     else if (op.t === "gather") op.p.kids = op.kids;
@@ -1098,7 +1145,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
     if (mode === "split") {
       if (now - n.born < DUR * 0.7 + 60) return;      // a fresh circle finishes growing before a drag splits it again
-      if (n.s * VS < 3) return;                       // too small to see at this zoom: pinch in to split further
+      if (Math.min(nw(n), nh(n)) * VS < 3) return;    // too small to see at this zoom: pinch in to split further
       const op = split(n, now); if (op) { st.ops.push(op); kick(); playNodes(op.n.kids); }
     } else if (!st.seen.has(n)) {
       st.seen.add(n);
@@ -1256,7 +1303,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     };
     chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
-    function shapeOpts() { $("quiltOpts").hidden = shape !== 3; $("tileOpts").hidden = shape !== 4; $("nestOpts").hidden = shape !== 5; }
+    function shapeOpts() { $("quiltOpts").hidden = shape !== 3; $("tileOpts").hidden = shape !== 4; $("nestOpts").hidden = shape !== 5; $("blockOpts").hidden = shape !== 6; }
     const sb = $("shapes"); sb.textContent = "";
     SHAPES.forEach((nm, i) => {                          // shapes as picture tiles in the current palette
       const b = document.createElement("button");
@@ -1274,6 +1321,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, i => { qBind = i - 1; draw(); drawPreview(); });
     [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
     chips("tInner", T_INNER, () => tInner, qset(i => { tInner = i; }));
+    chips("bLines", B_EDGE, () => bLines, qset(i => { bLines = i; }));
+    chips("bCut", B_CUT, () => bCut, i => { bCut = i; });
     chips("nForm", N_FORM, () => nForm, qset(i => { nForm = i; }));
     chips("nDepth", N_DEPTH.map(d => d + " deep"), () => nDepth, qset(i => { nDepth = i; }));
     shapeOpts();
@@ -1316,6 +1365,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     [2, 1, .5, 3], [2.5, 1, .5, 4], [2, 1.5, .5, 0], [2.5, 1.5, .25, 1], [2.75, 1.5, .25, 2], [2.5, 1.75, .25, 3], [2.75, 1.75, .25, 0],
     [3, 1, 1, 2],
   ];
+  const BTILE = [[0, 0, 1.2, 0, 0.75], [1.2, 0, 0.8, 1, 0.75], [0, 0.75, 0.7, 2, 1.25], [0.7, 0.75, 1.3, 3, 0.5], [0.7, 1.25, 0.5, 4, 0.75], [1.2, 1.25, 0.8, 0, 0.75]];   // x, y, width, colour, height
   const TILE = [[0, 0, 1, 0], [1, 0, 1, 1], [0, 1, 1, 3], [1, 1, .5, 2], [1.5, 1, .5, 4], [1, 1.5, .5, 0], [1.5, 1.5, .5, 1]];
   // paint a little composition into a canvas, in a given palette and shape, without touching the picture
   function paintSample(cvs, comp, w, h, palI, shapeI) {
@@ -1329,20 +1379,22 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     try {
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const amp = SHADES[shading], cols = colours();
-      comp.forEach(([x, y, s, ci], i) => {
+      comp.forEach(([x, y, s, ci, bh], i) => {
         const v = { h: (rnd() * 2 - 1) * amp.h, l: (rnd() * 2 - 1) * amp.l };
-        paintShape(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }, shade(cols[ci % cols.length], v));
+        const col = shade(cols[ci % cols.length], v);
+        if (bh != null || shape === 6) { const hh2 = bh ?? s; paintRect(g, ox + (x + s / 2) * u, oy + (y + hh2 / 2) * u, s / 2 * u, hh2 / 2 * u, col); return; }
+        paintShape(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }, col);
       });
     } finally { pal = keepPal; shape = keepShape; }
   }
   function drawPreview() {
     document.querySelectorAll("#palettes canvas").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.pal, shape));
-    document.querySelectorAll("#shapes canvas").forEach(c => paintSample(c, TILE, 2, 2, pal, +c.dataset.shape));
+    document.querySelectorAll("#shapes canvas").forEach(c => paintSample(c, +c.dataset.shape === 6 ? BTILE : TILE, 2, 2, pal, +c.dataset.shape));
   }
   // ---------- reset: a first tap arms the button, a second within 3 s resets; the picture is never touched ----------
   function resetLook() {
     pal = 0; sw = -1; bg = 0; shading = 1; shape = 0; spacing = 0;
-    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qBind = -1; tInner = 3; nForm = 0; nDepth = 1;
+    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qBind = -1; tInner = 3; nForm = 0; nDepth = 1; bLines = 0; bCut = 0;
     eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
   }
@@ -1374,7 +1426,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     pal = pick(pals); sw = -1;
     bg = Math.random() < 0.7 ? pick(3) : 3 + pick(2);               // mostly dark grounds, sometimes paper-light
     shading = pick(SHADES.length);
-    shape = Math.random() < 0.3 ? 3 + pick(3) : pick(3); tInner = pick(T_INNER.length); nForm = pick(2); nDepth = pick(2);
+    shape = Math.random() < 0.35 ? 3 + pick(4) : pick(3); bLines = pick(2); tInner = pick(T_INNER.length); nForm = pick(2); nDepth = pick(2);
     if (shape === 3) { qBlock = pick(Q_BLOCKS.length); qMix = pick(Q_MIX.length); qValue = pick(Q_VALUE.length); qLines = pick(Q_LINES.length); qBind = Math.random() < 0.5 ? -1 : pick(colours().length); }
     scale = pick(SCALES.length); voice = pick(VOICES.length); harmonic = Math.random() < 0.85;
     groove = Math.random() < 0.5; beatSeed = Math.random() < 0.5 ? 0 : 1 + pick(9998); setBeat(groove ? pick(BEATS.length) : 0);
@@ -1699,8 +1751,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
 
   // ---------- keep the picture across page updates ----------
-  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, t: Math.round((n.tt || 0) / 1000), b: Math.round((n.bt || 0) / 100), ...(n.hole ? { h: 1 } : {}), k: n.kids ? n.kids.map(ser) : null });
-  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); n.tt = o.t ? o.t * 1000 : Date.now(); n.bt = o.b ? o.b * 100 : 0; if (o.h) n.hole = true; if (o.k) n.kids = o.k.map(de); return n; };
+  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, t: Math.round((n.tt || 0) / 1000), b: Math.round((n.bt || 0) / 100), ...(n.w != null ? { w: n.w, hh: n.h } : {}), ...(n.hole ? { h: 1 } : {}), k: n.kids ? n.kids.map(ser) : null });
+  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); n.tt = o.t ? o.t * 1000 : Date.now(); n.bt = o.b ? o.b * 100 : 0; if (o.w != null) { n.w = o.w; n.h = o.hh; n.fx = o.x + o.w / 2; n.fy = o.y + o.hh / 2; } if (o.h) n.hole = true; if (o.k) n.kids = o.k.map(de); return n; };
   // ---------- palette from a photo: tap colours in a picture (taken or imported); the photo never leaves the device ----------
   const PHOTO_KEY = "halves.photoPalette";
   const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
@@ -1938,14 +1990,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       pal = Math.min(data.pal | 0, PALETTES.length - 1); if (data.palKey) { const k = PALETTES.findIndex(p => palKey(p) === data.palKey); if (k >= 0) pal = k; } sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = Math.min(BGS.length, data.bg | 0); if (data.bgCustom) bgCustom = data.bgCustom; hold = !!data.hold;
       soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; spacing = data.spacing ? 1 : 0; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qBind = -1 } = data.quilt);
-      if (data.motif) ({ tInner = 3, nForm = 0, nDepth = 1 } = data.motif);
+      if (data.motif) ({ tInner = 3, nForm = 0, nDepth = 1, bLines = 0, bCut = 0 } = data.motif);
       shape = Math.min(SHAPES.length - 1, shape);
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth, bLines, bCut }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";
