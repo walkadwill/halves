@@ -151,7 +151,18 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gshow input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 #keep { position: fixed; inset: 0; z-index: 6; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
 #update { position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); font: 600 13px/1 var(--ui); color: var(--night); background: var(--ink); border: 0; border-radius: 999px; padding: 11px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.35); cursor: pointer; }
-#keep img { max-width: 100%; max-height: 74%; border-radius: 4px; -webkit-touch-callout: default; user-select: auto; }
+#keep { justify-content: flex-start; overflow-y: auto; padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
+#keep h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
+.kopts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; width: min(420px, 100%); }
+.kopts button { display: grid; gap: 2px; text-align: left; padding: 10px 12px; background: transparent; color: var(--ink); border: 1px solid var(--rule); border-radius: 12px; font: 600 13.5px/1.25 var(--ui); cursor: pointer; }
+.kopts button small { font-weight: 500; font-size: 11.5px; color: var(--muted); }
+.kopts button[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.kopts button:disabled { opacity: 0.45; cursor: default; }
+#kOut { display: grid; place-items: center; width: min(420px, 100%); min-height: 120px; }
+#kOut img, #kOut video, #kOut canvas { max-width: 100%; max-height: 46vh; border-radius: 8px; -webkit-touch-callout: default; user-select: auto; }
+#kOut audio { width: 100%; }
+.kacts { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+
 #keep p { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .prompt { transition: none; } }
 </style>
@@ -235,7 +246,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div class="row"><button class="t" id="edgeBtn" type="button" aria-pressed="true">Edge guard</button><span class="small">Catches an accidental back-swipe so it doesn't leave Halves</span></div>
     <h2>Picture</h2>
     <div class="row">
-      <button class="t" id="keepBtn" type="button">Keep picture</button>
+      <button class="t" id="keepBtn" type="button">Share or keep</button>
       <button class="t" id="clear" type="button">Clear</button>
     </div>
     <h2>Settings</h2>
@@ -329,15 +340,22 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   </div>
 </div>
 <button id="update" type="button" hidden>New version ready · Tap to update</button>
-<div id="keep" hidden>
-  <img id="keepImg" alt="Your Halves picture">
-  <p>Press and hold the picture to save it.</p>
-  <button class="t" id="keepClose" type="button">Back to drawing</button>
+<div id="keep" hidden role="dialog" aria-label="Share your picture">
+  <h2>Share your picture</h2>
+  <div class="kopts" id="kOpts">
+    <button type="button" data-k="png">🖼 Picture<small>A still image</small></button>
+    <button type="button" data-k="gif">🎞 Time-lapse GIF<small>Your picture building itself</small></button>
+    <button type="button" data-k="video">🎬 Video with sound<small>The time-lapse with your groove</small></button>
+    <button type="button" data-k="sound">🎵 Sound clip<small>20 seconds of your groove</small></button>
+  </div>
+  <div id="kOut"></div>
+  <p id="kMsg"></p>
+  <div class="kacts"><button class="t" id="kShare" type="button" hidden>Share…</button><button class="t" id="kSave" type="button" hidden>Save</button><button class="t" id="keepClose" type="button">Back to drawing</button></div>
 </div>
 
 <script>
 (() => {
-  const APP_VERSION = "21.1.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "22.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -427,7 +445,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   };
   const colourOf = n => shade(colours()[n.ci] ?? colours()[0], n.v);
   // node: x,y = top-left in cell units, s = side in cell units, d = depth, ci = palette colour index, v = shade offset, kids = null | [4]
-  const node = (x, y, s, d, ci, v, born, fx, fy, q) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy, q: q ?? ((Math.random() * 2147483647) | 0), tt: Date.now() }; n.c = colourOf(n); return n; };
+  const node = (x, y, s, d, ci, v, born, fx, fy, q) => { const n = { x, y, s, d, ci, v, kids: null, born, fx, fy, q: q ?? ((Math.random() * 2147483647) | 0), tt: Date.now(), bt: Date.now() }; n.c = colourOf(n); return n; };
 
   // ---------- layout: a grid of square root cells, two across the short side ----------
   // ---------- camera: pinch to zoom in on detail, or out past the edge so the picture becomes a quarter of a bigger one ----------
@@ -752,7 +770,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // iPhone: web sound is muted by the ring/silent switch unless the page asks for "playback" audio.
   // Newer iOS has navigator.audioSession; older iOS switches when a media element plays, so a silent
   // looping clip starts on the first touch. iPads have no silent switch, which is why they always played.
-  let silentEl = null;
+  let silentEl = null, outNode = null;
   function iosPlayback() {
     try { if (navigator.audioSession && navigator.audioSession.type !== "playback") navigator.audioSession.type = "playback"; } catch {}
     if (silentEl || !/iP(hone|od|ad)|Macintosh/.test(navigator.userAgent) || !("ontouchend" in document)) return;
@@ -772,7 +790,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const comp = ac.createDynamicsCompressor(); comp.threshold.value = -18; comp.ratio.value = 4;
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
     master = ac.createGain(); master.gain.value = 0.42;
-    master.connect(comp); comp.connect(lim); lim.connect(ac.destination);
+    master.connect(comp); comp.connect(lim); lim.connect(ac.destination); outNode = lim;
     const chans = PHONE ? 1 : 2, len = Math.floor(ac.sampleRate * (PHONE ? 1.1 : 2.6)), ir = ac.createBuffer(chans, len, ac.sampleRate);   // reverb is the heaviest part of the engine; phones get a light one
     for (let ch = 0; ch < chans; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
     const rev = ac.createConvolver(); rev.buffer = ir;
@@ -1401,17 +1419,189 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     undoStack = [{ t: "clear", prev: roots, grown, WR }];    // one step back only, by design
     roots = new Map(); grown = 0; WR = 0; const f = fitCam(); setCam(f.z, f.x, f.y); syncUi(); rebuildBase(); draw(); closeSheets();
   };
-  $("keepBtn").onclick = () => {
+  // ---------- share or keep: a picture, a time-lapse GIF, a video with sound, or a sound clip ----------
+  // The time-lapse replays the picture in the order it was made: every placed shape and every split is one step.
+  function lapseSteps() {
+    const steps = [], walk = (n, key) => { if (n.kids) { steps.push({ n, at: n.kids[0].bt || 0, d: n.d }); n.kids.forEach(k => walk(k)); } };
+    for (const [k, n] of roots) if (shown(k)) { steps.push({ n, root: true, at: n.bt || 0, d: n.d - 0.5 }); walk(n); }
+    steps.sort((a, b) => (a.at && b.at) ? a.at - b.at : a.d - b.d || a.n.y - b.n.y || a.n.x - b.n.x);   // older pictures without times grow big to small
+    steps.forEach((s, i) => { if (s.root) s.n.__root = i; else s.n.__lap = i; });
+    return steps.length;
+  }
+  function lapseFrame(g, w, h, upTo) {                     // paint the picture as it stood after the first upTo steps
+    g.fillStyle = bgNow().c; g.fillRect(0, 0, w, h);
+    const k = w / W, fc = fitCam(), S = L * fc.z * k, ox = (OX + fc.x) * k, oy = (OY + fc.y) * k;
+    const paint = n => { if (n.kids && n.__lap < upTo) n.kids.forEach(paint); else drawLeaf(g, n.kids ? { ...n, kids: null, hole: false } : n, Infinity, S, ox, oy); };
+    for (const [key, n] of roots) if (shown(key) && n.__root < upTo) paint(n);
+    drawBinding(g, S, ox, oy);
+  }
+  const ease = x => x * x * (3 - 2 * x);
+  // a small GIF89a writer: one shared palette of up to 256 colours, LZW-packed frames, looping
+  function gifPalette(px) {
+    const cnt = new Uint32Array(32768), sr = new Float64Array(32768), sg = new Float64Array(32768), sb = new Float64Array(32768);
+    for (let i = 0; i < px.length; i += 4) { const key = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | px[i + 2] >> 3; cnt[key]++; sr[key] += px[i]; sg[key] += px[i + 1]; sb[key] += px[i + 2]; }
+    const keys = []; for (let k = 0; k < 32768; k++) if (cnt[k]) keys.push(k);
+    keys.sort((a, b) => cnt[b] - cnt[a]);
+    return keys.slice(0, 256).map(k => [sr[k] / cnt[k], sg[k] / cnt[k], sb[k] / cnt[k]].map(Math.round));
+  }
+  function gifIndex(px, pal, memo) {
+    const out = new Uint8Array(px.length / 4);
+    for (let i = 0, j = 0; i < px.length; i += 4, j++) {
+      const key = (px[i] >> 3) << 10 | (px[i + 1] >> 3) << 5 | px[i + 2] >> 3;
+      let m = memo[key];
+      if (m < 0) { let best = 1e9; for (let p = 0; p < pal.length; p++) { const c = pal[p], d = (c[0] - px[i]) ** 2 + (c[1] - px[i + 1]) ** 2 + (c[2] - px[i + 2]) ** 2; if (d < best) { best = d; m = p; } } memo[key] = m; }
+      out[j] = m;
+    }
+    return out;
+  }
+  function gifWriter(w, h, pal) {
+    let buf = new Uint8Array(1 << 20), len = 0;
+    const put = v => { if (len >= buf.length) { const nb = new Uint8Array(buf.length * 2); nb.set(buf); buf = nb; } buf[len++] = v; };
+    const p16 = v => { put(v & 255); put((v >> 8) & 255); };
+    const str = s => { for (const c of s) put(c.charCodeAt(0)); };
+    str("GIF89a"); p16(w); p16(h); put(0xf7); put(0); put(0);
+    for (let i = 0; i < 256; i++) { const c = pal[i] || [0, 0, 0]; put(c[0]); put(c[1]); put(c[2]); }
+    put(0x21); put(0xff); put(11); str("NETSCAPE2.0"); put(3); put(1); p16(0); put(0);   // loop forever
+    const table = new Int32Array(1 << 20).fill(-1), used = [];
+    return {
+      frame(idx, delayCs) {
+        put(0x21); put(0xf9); put(4); put(0x04); p16(delayCs); put(0); put(0);
+        put(0x2c); p16(0); p16(0); p16(w); p16(h); put(0);
+        const min = 8, clear = 256, eoi = 257; put(min);
+        let size = 9, next = 258, acc = 0, nb = 0, block = [];
+        const flushBlock = () => { put(block.length); for (const b of block) put(b); block = []; };
+        const emit = code => { acc |= code << nb; nb += size; while (nb >= 8) { block.push(acc & 255); if (block.length === 255) flushBlock(); acc >>>= 8; nb -= 8; } };
+        const reset = () => { for (const k of used) table[k] = -1; used.length = 0; size = 9; next = 258; };
+        emit(clear);
+        let prefix = idx[0];
+        for (let i = 1; i < idx.length; i++) {
+          const k = idx[i], key = (prefix << 8) | k, hit = table[key];
+          if (hit >= 0) { prefix = hit; continue; }
+          emit(prefix);
+          if (next === 4096) { emit(clear); reset(); }
+          else { if (next >= (1 << size)) size++; table[key] = next++; used.push(key); }
+          prefix = k;
+        }
+        emit(prefix); emit(eoi);
+        if (nb > 0) block.push(acc & 255);
+        if (block.length) flushBlock();
+        put(0); reset();
+      },
+      done() { put(0x3b); return buf.slice(0, len); },
+    };
+  }
+  const tick0 = () => new Promise(r => setTimeout(r, 0));
+  async function makeGif(onProgress) {
+    const total = lapseSteps(), w = 320, h = Math.round(H * w / W), FR = 36;
+    const cvs = document.createElement("canvas"); cvs.width = w; cvs.height = h; const g = cvs.getContext("2d", { willReadFrequently: true });
+    lapseFrame(g, w, h, Infinity);
+    const pal = gifPalette(g.getImageData(0, 0, w, h).data), memo = new Int16Array(32768).fill(-1), gw = gifWriter(w, h, pal);
+    for (let f = 1; f <= FR; f++) {
+      lapseFrame(g, w, h, Math.ceil(total * ease(f / FR)));
+      gw.frame(gifIndex(g.getImageData(0, 0, w, h).data, pal, memo), f === FR ? 300 : f === 1 ? 50 : 12);
+      onProgress(f / FR); await tick0();
+    }
+    return new File([gw.done()], "halves-timelapse.gif", { type: "image/gif" });
+  }
+  function makePng() {
     const k = 1600 / W, off = document.createElement("canvas");
     off.width = Math.round(W * k); off.height = Math.round(H * k);
-    const g = off.getContext("2d");
-    g.fillStyle = getComputedStyle(document.body).backgroundColor; g.fillRect(0, 0, off.width, off.height);
-    const fc = fitCam(), S = L * fc.z;
-    paintAll(g, Infinity, S * k, (OX + fc.x) * k, (OY + fc.y) * k);
-    drawBinding(g, S * k, (OX + fc.x) * k, (OY + fc.y) * k);
-    $("keepImg").src = off.toDataURL("image/png");
-    closeSheets(); $("keep").hidden = false;
+    lapseSteps(); lapseFrame(off.getContext("2d"), off.width, off.height, Infinity);
+    return new Promise(r => off.toBlob(b => r(new File([b], "halves-picture.png", { type: "image/png" })), "image/png"));
+  }
+  const pickType = list => (window.MediaRecorder && list.find(m => MediaRecorder.isTypeSupported(m))) || "";
+  async function withGroove(fn) {                          // recording needs the music playing; it goes back to how it was afterwards
+    const was = { soundOn, groove };
+    soundOn = true; groove = true; syncUi(); ensureAudio();
+    if (!ac || !outNode) throw new Error("no sound engine");
+    if (ac.state !== "running") await ac.resume();
+    try { return await fn(); } finally { soundOn = was.soundOn; groove = was.groove; syncUi(); }
+  }
+  function wavFile(chans, rate) {
+    const n = chans[0].length, b = new ArrayBuffer(44 + n * 4), v = new DataView(b), w = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    w(0, "RIFF"); v.setUint32(4, 36 + n * 4, true); w(8, "WAVEfmt "); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 2, true);
+    v.setUint32(24, rate, true); v.setUint32(28, rate * 4, true); v.setUint16(32, 4, true); v.setUint16(34, 16, true); w(36, "data"); v.setUint32(40, n * 4, true);
+    for (let i = 0, o = 44; i < n; i++) for (let c = 0; c < 2; c++, o += 2) { const s = Math.max(-1, Math.min(1, chans[c][i])); v.setInt16(o, s < 0 ? s * 0x8000 : s * 0x7fff, true); }
+    return new File([b], "halves-sound.wav", { type: "audio/wav" });
+  }
+  async function makeSound(sec, onProgress) {
+    return withGroove(async () => {
+      const m4a = pickType(["audio/mp4;codecs=mp4a.40.2"]);       // only a real AAC m4a; Opus inside .m4a won't play everywhere
+      const ticker = setInterval(() => onProgress(), 250), t0 = performance.now(), until = () => new Promise(r => { const f = () => (performance.now() - t0 > sec * 1000 ? r() : setTimeout(f, 100)); f(); });
+      try {
+        if (m4a) {                                       // iPhone (and any browser that writes AAC): a real m4a
+          const dest = ac.createMediaStreamDestination(); outNode.connect(dest);
+          const rec = new MediaRecorder(dest.stream, { mimeType: m4a }), parts = [];
+          rec.ondataavailable = e => e.data.size && parts.push(e.data);
+          const stopped = new Promise(r => rec.onstop = r); rec.start(500); await until(); rec.stop(); await stopped; outNode.disconnect(dest);
+          return new File(parts, "halves-sound.m4a", { type: "audio/mp4" });
+        }
+        const sp = ac.createScriptProcessor(4096, 2, 2), mute = ac.createGain(); mute.gain.value = 0;   // elsewhere: plain WAV, which every app plays
+        const L0 = [], R0 = [];
+        sp.onaudioprocess = e => { L0.push(e.inputBuffer.getChannelData(0).slice()); R0.push(e.inputBuffer.getChannelData(e.inputBuffer.numberOfChannels > 1 ? 1 : 0).slice()); };
+        outNode.connect(sp); sp.connect(mute); mute.connect(ac.destination);
+        await until(); outNode.disconnect(sp); sp.disconnect(); mute.disconnect();
+        const join = a => { const out = new Float32Array(a.reduce((s, x) => s + x.length, 0)); let o = 0; for (const x of a) { out.set(x, o); o += x.length; } return out; };
+        return wavFile([join(L0), join(R0)], ac.sampleRate);
+      } finally { clearInterval(ticker); }
+    });
+  }
+  async function makeVideo(onProgress, stage) {
+    const type = pickType(["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]);
+    if (!type) throw new Error("This browser can't record video.");
+    const total = lapseSteps(), w = 540, h = Math.round(H * w / W) & ~1, cvs = document.createElement("canvas");
+    cvs.width = w; cvs.height = h; stage(cvs);
+    const g = cvs.getContext("2d"); lapseFrame(g, w, h, 0);
+    return withGroove(async () => {
+      const dest = ac.createMediaStreamDestination(); outNode.connect(dest);
+      const stream = new MediaStream([...cvs.captureStream(30).getVideoTracks(), ...dest.stream.getAudioTracks()]);
+      const rec = new MediaRecorder(stream, { mimeType: type, videoBitsPerSecond: 2.5e6 }), parts = [];
+      rec.ondataavailable = e => e.data.size && parts.push(e.data);
+      const stopped = new Promise(r => rec.onstop = r);
+      rec.start(500);
+      const BUILD = 8000, HOLD = 3500, t0 = performance.now();
+      await new Promise(done => { const f = () => { const e = performance.now() - t0; lapseFrame(g, w, h, Math.ceil(total * ease(Math.min(1, e / BUILD)))); onProgress(Math.min(1, e / (BUILD + HOLD))); if (e < BUILD + HOLD) requestAnimationFrame(f); else done(); }; requestAnimationFrame(f); });
+      rec.stop(); await stopped; outNode.disconnect(dest); stream.getTracks().forEach(t => t.stop());
+      const mp4 = type.startsWith("video/mp4");
+      return new File(parts, mp4 ? "halves-video.mp4" : "halves-video.webm", { type: mp4 ? "video/mp4" : "video/webm" });
+    });
+  }
+  let kFile = null, kUrl = "", kBusy = false;
+  function kShow(file) {
+    kFile = file; if (kUrl) URL.revokeObjectURL(kUrl); kUrl = URL.createObjectURL(file);
+    const out = $("kOut"); out.textContent = "";
+    let el;
+    if (file.type.startsWith("image/")) { el = document.createElement("img"); el.alt = "Your Halves picture"; }
+    else if (file.type.startsWith("video/")) { el = document.createElement("video"); el.controls = true; el.playsInline = true; el.loop = true; el.setAttribute("playsinline", ""); }
+    else { el = document.createElement("audio"); el.controls = true; }
+    el.src = kUrl; out.append(el);
+    const canShare = !!(navigator.canShare && navigator.canShare({ files: [file] }));
+    $("kShare").hidden = !canShare;
+    $("kSave").hidden = false;
+    const mb = file.size / 1048576;
+    $("kMsg").textContent = (file.type.startsWith("image/png") ? "Press and hold the picture to save it, or " + (canShare ? "share it straight to an app." : "tap Save.") : canShare ? "Share it straight to an app, or save it." : "Tap Save to keep it on your device.") + ` ${file.name} \u00B7 ${mb < 1 ? Math.round(file.size / 1024) + " KB" : mb.toFixed(1) + " MB"}`;
+  }
+  async function kMake(kind) {
+    if (kBusy) return; kBusy = true;
+    document.querySelectorAll("#kOpts button").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.k === kind)); b.disabled = true; });
+    $("kShare").hidden = $("kSave").hidden = true; $("kOut").textContent = "";
+    const msg = t => { $("kMsg").textContent = t; };
+    try {
+      if (kind === "png") kShow(await makePng());
+      else if (kind === "gif") { msg("Making your time-lapse\u2026"); kShow(await makeGif(p => msg(`Making your time-lapse\u2026 ${Math.round(p * 100)}%`))); }
+      else if (kind === "sound") { const t0 = Date.now(); msg("Recording 20 seconds of your groove\u2026"); kShow(await makeSound(20, () => msg(`Recording your groove\u2026 ${Math.max(0, 20 - Math.floor((Date.now() - t0) / 1000))} s`))); }
+      else { msg("Recording your time-lapse with sound\u2026"); kShow(await makeVideo(p => msg(`Recording your time-lapse with sound\u2026 ${Math.max(0, Math.ceil(11.5 * (1 - p)))} s`), c => { $("kOut").textContent = ""; $("kOut").append(c); })); }
+    } catch (err) { msg("Sorry, that didn't work on this device: " + (err && err.message || err)); report(err); }
+    finally { kBusy = false; document.querySelectorAll("#kOpts button").forEach(b => { b.disabled = false; }); }
+  }
+  $("kOpts").onclick = e => { const b = e.target.closest("[data-k]"); if (b) kMake(b.dataset.k); };
+  $("kShare").onclick = async () => { if (!kFile) return; try { await navigator.share({ files: [kFile], title: "Halves" }); } catch (err) { if (err && err.name !== "AbortError") $("kMsg").textContent = "Sharing didn't work here; use Save instead."; } };
+  $("kSave").onclick = () => { if (!kFile) return; const a = document.createElement("a"); a.href = kUrl; a.download = kFile.name; document.body.append(a); a.click(); a.remove(); };
+  $("keepBtn").onclick = () => {
+    if (!roots.size) return;
+    closeSheets(); $("keep").hidden = false; kMake("png");
   };
+  window.__halvesShare = { makeGif, makePng, makeSound, makeVideo, kMake, file: () => kFile };
   // ---------- impermanence: untended detail slowly folds back into the shapes it came from, smallest first ----------
   // Each pace has a wait (how long a group must be left alone), a rhythm (how often a fold happens) and a share (how much folds at once).
   const IMP = [
@@ -1485,8 +1675,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
 
   // ---------- keep the picture across page updates ----------
-  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, t: Math.round((n.tt || 0) / 1000), ...(n.hole ? { h: 1 } : {}), k: n.kids ? n.kids.map(ser) : null });
-  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); n.tt = o.t ? o.t * 1000 : Date.now(); if (o.h) n.hole = true; if (o.k) n.kids = o.k.map(de); return n; };
+  const ser = n => ({ x: n.x, y: n.y, s: n.s, d: n.d, ci: n.ci, v: n.v, q: n.q, t: Math.round((n.tt || 0) / 1000), b: Math.round((n.bt || 0) / 100), ...(n.hole ? { h: 1 } : {}), k: n.kids ? n.kids.map(ser) : null });
+  const de = o => { const n = node(o.x, o.y, o.s, o.d, o.ci ?? Math.max(0, colours().indexOf(o.c)), o.v ?? { h: 0, l: 0 }, 0, o.x + o.s / 2, o.y + o.s / 2, o.q); n.tt = o.t ? o.t * 1000 : Date.now(); n.bt = o.b ? o.b * 100 : 0; if (o.h) n.hole = true; if (o.k) n.kids = o.k.map(de); return n; };
   // ---------- palette from a photo: tap colours in a picture (taken or imported); the photo never leaves the device ----------
   const PHOTO_KEY = "halves.photoPalette";
   const toHex = (r, g, b) => "#" + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, "0")).join("");

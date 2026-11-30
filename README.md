@@ -70,11 +70,11 @@ Each of these was drawn by the app itself, one tap at a time.
 | **Colour** | Palette cards, each a little Halves picture painted in that palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale · **＋ Make your own** on a colour wheel, or paste colour codes from Adobe Color, Coolors or any palette site · From a photo (live camera, a photo, or one of your last five) · Background, including your own colour · Shading: Flat, Subtle, Rich · Reset look |
 | **Shape** | Circle, Square, Rounded or Quilt, shown as picture tiles · Spacing: Even (the same thin gap everywhere) or In proportion (wider gaps round bigger shapes) · the quilt options |
 | **Sound** | Sound on or off · Harmonic or Free · eight scales · four voices · pitch · groove · beat with 🎲 New pattern · Play in background · Reset sound |
-| **Draw** | Split, Recolour or Carve · Impermanence and its pace · colour of new shapes · Colour hold · Edge guard · Keep picture · Clear · Reset all settings |
+| **Draw** | Split, Recolour or Carve · Impermanence and its pace · colour of new shapes · Colour hold · Edge guard · Share or keep · Clear · Reset all settings |
 
 The guide that opens at the start begins with **Pick your colours**, because everything in Halves starts with colour.
 
-- **Keep picture** gives you an image of the whole picture to press and save.
+- **Share or keep** (Draw tab) shares your picture four ways through your phone's share sheet: a still **Picture**, a **Time-lapse GIF** of the picture building itself in the order you made it, a **Video with sound** (the time-lapse with your groove), or a 20-second **Sound clip** (m4a on iPhone, WAV elsewhere). Every one can be saved too.
 - **Edge guard** (on by default) catches an accidental back-swipe so it doesn't leave Halves. Web pages can't switch the system back gesture off; on iPhone and iPad the home-screen app has none.
 - A short **guide** opens at the start. Untick its box to skip it, and reopen it from ⓘ.
 - Your picture and settings **autosave** on the device, so they survive closing the app, restarts and updates.
@@ -109,6 +109,7 @@ Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/ha
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
+- **22** · Share or keep: picture, time-lapse GIF, video with sound, or sound clip
 - **21** · From the first full test run: a proper chord progression for every scale, a clean fade when you leave, clearer beat buttons, Impermanence paces you can tell apart, a fixed gap between shapes, your own background colour, black quilt seams, two-finger taps, steadier rotation, and the tester card on iPhone; 21.1 adds Spacing, Even or In proportion
 - **20** · Tester card: the checklist inside the app, so testing needs no app switching
 - **19** · Colour first: palette cards, make your own palette on a colour wheel or from pasted colour codes, tabs reordered to Colour · Shape · Sound · Draw; a Trap beat and a beat generator

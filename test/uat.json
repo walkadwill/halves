@@ -1,5 +1,5 @@
 {
-  "version": "21.1.0",
+  "version": "22.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -165,12 +165,39 @@
         },
         {
           "id": "C4",
-          "title": "Keep picture",
+          "title": "Share a picture",
           "steps": [
-            "Draw something, then ⚙ → Draw → Keep picture.",
-            "Press and hold the image and choose Save or Add to Photos."
+            "Draw something, then ⚙ → Draw → Share or keep.",
+            "Tap Share… and pick an app (or Save)."
           ],
-          "expect": "The picture is saved to your photos. Back to drawing returns to the canvas."
+          "expect": "The Share screen opens on Picture with your whole picture shown. Share… opens the phone's share sheet with the image; Save downloads it; pressing and holding the picture also saves it."
+        },
+        {
+          "id": "C6",
+          "title": "Time-lapse GIF",
+          "steps": [
+            "On the Share screen, tap 🎞 Time-lapse GIF and wait for it to finish.",
+            "Share or save it, and open it in another app."
+          ],
+          "expect": "A progress line counts up to 100%. The GIF plays your picture building itself, big shapes first, in the order you made it, holds on the finished picture, then loops. It is a few MB at most."
+        },
+        {
+          "id": "C7",
+          "title": "Video with sound",
+          "steps": [
+            "On the Share screen, tap 🎬 Video with sound and wait about 12 seconds.",
+            "Play it, then share or save it."
+          ],
+          "expect": "The time-lapse plays on screen while it records, with your groove playing. The finished video plays the time-lapse with the sound. On iPhone it is an mp4; on Android it may be webm. Your sound settings are back as they were afterwards."
+        },
+        {
+          "id": "C8",
+          "title": "Sound clip",
+          "steps": [
+            "On the Share screen, tap 🎵 Sound clip and wait 20 seconds.",
+            "Play it, then share or save it."
+          ],
+          "expect": "A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone, a WAV on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk)."
         },
         {
           "id": "C5",
