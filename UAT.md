@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 18.2.0)
+# Halves · user acceptance test (version 19.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 18.2.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 18.3.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 
 ## Drawing
@@ -34,36 +34,39 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | C4 | Keep picture | 1. Draw something, then ⚙ → Draw → Keep picture.<br>2. Press and hold the image and choose Save or Add to Photos. | The picture is saved to your photos. Back to drawing returns to the canvas. |
 | C5 | Clear and undo clear | 1. ⚙ → Draw → Clear.<br>2. Tap the ↩ arrow. | Clear empties the screen. Undo brings the whole picture back. |
 
-## Look tab (⚙ → Look)
+## Colour and Shape tabs (⚙ → Colour, ⚙ → Shape)
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| D1 | Preview strip | 1. Open ⚙ → Look.<br>2. Change palette, shading, shape and background one at a time. | The sample strip at the top changes straight away each time. Each palette button shows its five colours. |
-| D2 | Palettes | 1. Try each palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale. | The whole picture changes to the new palette and keeps its pattern. Greyscale is only greys. |
-| D3 | Shading | 1. Pick Rich, then split some shapes.<br>2. Pick Flat and split some more. | Rich gives many shades of each colour. Flat uses exactly the palette colours. |
-| D4 | Shapes | 1. Switch between Circle, Square and Rounded. | Every shape in the picture redraws in the new form. |
-| D5 | Background | 1. Try each background, including Stone and White. | The background changes. On light backgrounds the corner icons turn dark so they stay visible. |
+| D1 | Colour comes first | 1. Open ⚙. | The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, only lightly dimmed. |
+| D2 | Palette cards | 1. Look at the palette cards, then tap a few: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale. | Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline. |
+| D3 | Shading | 1. Colour tab: pick Rich, then split some shapes.<br>2. Pick Flat and split some more. | Rich gives many shades of each colour. Flat uses exactly the palette colours. The palette cards update to match. |
+| D4 | Shape tiles | 1. Shape tab: tap Circle, Square, Rounded and Quilt. | Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. |
+| D5 | Background | 1. Colour tab: try each background, including Stone and White. | The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible. |
+| D6 | Make your own on the wheel | 1. Colour tab: tap ＋ Make your own.<br>2. Tap a swatch, then drag on the colour wheel. Move the slider.<br>3. Tap Save palette. | The swatch and the preview change as you drag; the slider makes it lighter or darker. After saving, a “Mine 1” card appears, is chosen, and your picture uses it. |
+| D7 | Paste colour codes | 1. Copy a palette's codes from Adobe Color or Coolors (for example #264653 #2A9D8F #E9C46A #F4A261 #E76F51).<br>2. ＋ Make your own, paste into the box, Save. | The swatches take the pasted colours in order. Any other text around the codes is ignored. |
+| D8 | Edit and delete your palette | 1. Choose a Mine card. Tap Edit this palette, change a colour, Save.<br>2. Tap Delete, then tap again. | Edit changes that card and the picture. Delete removes the card and goes back to Mosaic. Your palettes survive closing and reopening Halves. |
 
 ## Palette from a photo
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| E1 | Camera | 1. ⚙ → Look → Palette from a photo → Camera.<br>2. Allow the camera if asked.<br>3. Point at something colourful and tap the round shutter. | A live view from the back camera appears. After the shutter, the photo opens for colour picking and the camera turns off. |
+| E1 | Camera | 1. ⚙ → Colour → 📷 From a photo → Camera.<br>2. Allow the camera if asked.<br>3. Point at something colourful and tap the round shutter. | A live view from the back camera appears. After the shutter, the photo opens for colour picking and the camera turns off. |
 | E2 | Pick colours by tapping | 1. Tap up to five spots on the photo.<br>2. Tap one of the swatches below to remove it, then tap another spot. | Each tap adds a swatch of that spot's colour, with a ring on the photo. Tapping a swatch removes it. |
 | E3 | Auto colours | 1. Tap Auto. | Up to five main colours of the photo appear as swatches. |
-| E4 | Use the palette | 1. Tap Use palette.<br>2. Close and reopen Halves, then open ⚙ → Look. | The picture switches to the photo's colours. A Photo palette appears in the list and is still there after reopening. |
+| E4 | Use the palette | 1. Tap Use palette.<br>2. Close and reopen Halves, then open ⚙ → Colour. | The picture switches to the photo's colours. A Photo palette appears in the list and is still there after reopening. |
 | E5 | Choose a photo and Recent | 1. Palette from a photo → Choose a photo, and pick one from your library.<br>2. Open Palette from a photo again. | Your library opens and the chosen photo comes up for colour picking. Photos you used appear under Recent in Halves (up to five). |
 
 ## Quilt
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| F1 | Turn on Quilt | 1. ⚙ → Look → Shape → Quilt. | Every shape becomes a pieced quilt block. A Quilt section with more options appears below Shape. |
+| F1 | Turn on Quilt | 1. ⚙ → Shape → Quilt. | Every shape becomes a pieced quilt block. A Quilt section with more options appears below Shape. |
 | F2 | Block types | 1. Try Quartered circle, Drunkard's Path and Half-square triangles. | Quartered circle shows four-part circles on four-part squares. Drunkard's Path shows quarter-circle arcs in corners. Half-square triangles show pinwheels. |
 | F3 | Fabric mix and value | 1. Try Scrappy, Controlled and Two-colour.<br>2. Try Light on dark, Dark on light and Mixed. | Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. Each option responds straight away, even on a detailed quilt; on a very detailed one the blocks repaint over a moment rather than freezing the screen. |
-| F4 | Lines, prints and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Turn Prints to Some.<br>3. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. Some pieces get dots or stripes. A coloured border appears around the quilt. |
+| F4 | Lines and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. No piece ever shows dots or stripes. A coloured border appears around the quilt. |
 | F5 | Splitting in Quilt | 1. Tap and swipe on quilt blocks. | Blocks split into four smaller blocks, just like shapes, and each keeps its own fabrics when options change. |
-| F6 | Quilt options stay after switching tabs | 1. Open ⚙︎ → Look and pick Shape: Quilt.<br>2. Switch to the Sound tab, then back to Look. | The quilt options (block, fabric mix, value, lines, prints, binding) are still shown under Shape. |
+| F6 | Quilt options stay after switching tabs | 1. Open ⚙︎ → Shape and pick Quilt.<br>2. Switch to the Sound tab, then back to Shape. | The quilt options (block, fabric mix, value, lines, binding) are still shown under Shape. |
 
 ## Sound (⚙ → Sound)
 
@@ -72,7 +75,8 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | G1 | Notes on tap | 1. Make sure the phone is not on silent and the volume is up.<br>2. On a fresh install, tap and split shapes. | Each new shape plays a soft bell note on the Japanese scale, with no groove until you switch it on. Big shapes are low, small ones high. |
 | G2 | Scale and voice | 1. ⚙ → Sound. Tap each Scale, then each Voice. | Each tap plays a short preview of that scale or voice. |
 | G3 | Harmonic and Free | 1. With Groove on, listen for 20 seconds in Harmonic.<br>2. Switch to Free and listen again. | Harmonic sounds consonant, as one chord at a time. Free lets notes clash. |
-| G4 | Beats | 1. Pick Liquid DnB and listen.<br>2. Pick Prog Breaks.<br>3. Pick Off. | DnB is fast with a two-step feel and slow pads. Breaks is mid-tempo and broken. Off has no drums. |
+| G4 | Beats | 1. ⚙ → Sound → Beat: try Liquid DnB, Prog Breaks and Trap. | Picking a beat switches the groove on and the drums start within a second. Trap is slower and heavy: a deep 808 bass, a clap and rolling hi-hats. |
+| H10 | Beat generator | 1. With a beat on, tap 🎲 New pattern a few times.<br>2. Tap Classic.<br>3. Close and reopen Halves. | Each tap gives a different drum pattern in the same style, and the note shows its number. Classic brings back the original. The last pattern you chose is still there after reopening. |
 | G5 | Pitch | 1. Pick Lower, tap shapes. Pick Higher, tap shapes. | Everything plays an octave lower, then an octave higher. |
 | G6 | Leaving the app | 1. With sound playing, switch to another app, then come back.<br>2. Turn on Play in background and repeat. | Off: the music fades and pauses, then resumes when you return. On: it keeps playing (iPhone and iPad may still pause it). |
 | G7 | Sound off | 1. Tap Sound on to switch it off, then tap shapes. | Silence. |
@@ -83,7 +87,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | Six cards. After unticking, it no longer opens at start, but Show the guide brings it back. |
+| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | The first step is “Pick your colours”: tapping a palette there changes your picture straight away. Six cards. After unticking, it no longer opens at start, but Show the guide brings it back. |
 | H2 | Autosave | 1. Draw something and change a few settings.<br>2. Close Halves completely (swipe it away), then reopen. | The picture and your settings are exactly as you left them. |
 | H3 | Update banner (next release) | 1. When Adam publishes a newer version, open Halves with internet. | A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number. |
 
@@ -91,7 +95,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| R1 | Reset look | 1. Change the palette, shape (try Quilt) and background.<br>2. Look tab → tap Reset look, then tap again. | The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays. |
+| R1 | Reset look | 1. Change the palette, shape (try Quilt) and background.<br>2. Colour tab → tap Reset look, then tap again. | The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays. |
 | R2 | Reset sound | 1. Change scale, voice and switch the groove on.<br>2. Sound tab → tap Reset sound twice. | Sound returns to Bells, Japanese scale, groove and beat off, normal pitch. |
 | R3 | Reset all settings | 1. Change a few settings in every tab.<br>2. Draw tab → tap Reset all settings twice. | Every setting returns to how Halves starts; the picture you drew is still there. |
 | R4 | Surprise me | 1. Open ⚙︎ and tap 🎲 Surprise me a few times. | Each tap gives a new palette, background, shading, shape (sometimes a quilt) and sound, named under the button; a short scale plays; your picture stays and takes on the new look. |

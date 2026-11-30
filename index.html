@@ -86,7 +86,25 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .sheet p.small { font-size: 12.5px; color: var(--muted); }
 
 .surprise button { font-weight: 700; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; background: var(--night); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; position: sticky; top: 0; z-index: 1; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.card { display: grid; gap: 6px; padding: 6px 6px 8px; background: transparent; border: 1px solid var(--rule); border-radius: 14px; cursor: pointer; color: var(--ink); font: 600 13px/1.2 var(--ui); text-align: left; }
+.card canvas { width: 100%; aspect-ratio: 2 / 1; display: block; border-radius: 9px; }
+.card[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
+.card.add { place-items: center; align-content: center; min-height: 96px; color: var(--muted); border-style: dashed; text-align: center; }
+.card.add b { font-size: 26px; font-weight: 400; color: var(--ink); }
+.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tiles .card { text-align: center; }
+.tiles .card canvas { aspect-ratio: 1; }
+.scrim.light { background: rgba(0,0,0,0.12); }
+#settings.looking { max-height: 66%; }
+#maker { position: fixed; inset: 0; z-index: 8; background: var(--night); display: flex; flex-direction: column; }
+#mkPrev { flex: 1; min-height: 120px; width: 100%; display: block; }
+#mkWheel { width: 190px; height: 190px; touch-action: none; cursor: crosshair; border-radius: 50%; }
+.mkrow { display: flex; gap: 16px; align-items: center; justify-content: center; }
+#mkL { writing-mode: vertical-lr; direction: rtl; height: 170px; width: 28px; accent-color: var(--ink); }
+#mkSw .sw { width: 42px; height: 42px; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); }
+#mkHex { flex: 1; min-width: 0; font: 14px var(--ui); color: var(--ink); background: var(--night); border: 1px solid var(--rule); border-radius: 10px; padding: 10px 12px; user-select: text; -webkit-user-select: text; }
+.tabs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--night); border: 1px solid var(--rule); border-radius: 999px; padding: 4px; position: sticky; top: 0; z-index: 1; }
 .tab { font: 600 13px/1 var(--ui); color: var(--muted); background: transparent; border: 0; border-radius: 999px; padding: 10px 0; cursor: pointer; }
 .tab[aria-selected="true"] { background: var(--ink); color: var(--night); }
 .pane, .sub { display: grid; gap: 12px; }
@@ -112,8 +130,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: 22px 20px 18px; width: min(380px, 100%); display: grid; gap: 12px; }
 .gcard h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
 .gcard p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
-.gart { height: 92px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink); font-size: 30px; }
+.gart { min-height: 92px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink); font-size: 30px; }
 .gart i { display: block; border-radius: 50%; }
+.gpals { display: grid; grid-template-columns: repeat(4, auto); gap: 8px; justify-content: center; }
+.gpal { display: flex; padding: 4px; gap: 0; background: transparent; border: 1px solid var(--rule); border-radius: 999px; cursor: pointer; }
+.gart .gpal i { width: 11px; height: 22px; border-radius: 0; }
+.gart .gpal i:first-child { border-radius: 11px 0 0 11px; } .gart .gpal i:last-child { border-radius: 0 11px 11px 0; }
+.gpal[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .gdots { display: flex; gap: 6px; justify-content: center; }
 .gdots span { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); }
 .gdots span.on { background: var(--ink); }
@@ -149,11 +172,42 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 <section class="sheet" id="settings" hidden aria-label="Settings">
   <div class="row surprise"><button class="t" id="surprise" type="button">🎲 Surprise me</button><span class="small" id="surpriseNote">A random look and sound. Your picture stays.</span></div>
   <div class="tabs" role="tablist" aria-label="Settings sections">
-    <button class="tab" type="button" role="tab" data-tab="draw" aria-selected="true">Draw</button>
-    <button class="tab" type="button" role="tab" data-tab="look" aria-selected="false">Look</button>
+    <button class="tab" type="button" role="tab" data-tab="colour" aria-selected="true">Colour</button>
+    <button class="tab" type="button" role="tab" data-tab="shape" aria-selected="false">Shape</button>
     <button class="tab" type="button" role="tab" data-tab="sound" aria-selected="false">Sound</button>
+    <button class="tab" type="button" role="tab" data-tab="draw" aria-selected="false">Draw</button>
   </div>
-  <div class="pane" data-pane="draw" role="tabpanel">
+  <div class="pane" data-pane="colour" role="tabpanel">
+    <h2>Palette</h2>
+    <div class="cards" id="palettes"></div>
+    <div class="row" id="palMine" hidden><button class="t" id="palEditBtn" type="button">Edit this palette</button><button class="t reset" id="palDel" type="button">Delete</button></div>
+    <div class="row"><button class="t" id="photoBtn" type="button">📷 From a photo</button><input type="file" id="photoIn" accept="image/*" hidden></div>
+    <p class="small">＋ Make your own: pick colours on a wheel, or paste colour codes from Adobe Color, Coolors or any palette site.</p>
+    <h2>Background</h2>
+    <div class="row" id="bgs"></div>
+    <h2>Shading</h2>
+    <div class="row" id="shades"></div>
+    <p class="small">How far each shape's hue and lightness drift from its palette colour.</p>
+    <div class="row"><button class="t reset" id="resetLook" type="button">Reset look</button><span class="small">Palette, shading, shape, quilt and background. Your picture stays.</span></div>
+  </div>
+  <div class="pane" data-pane="shape" role="tabpanel" hidden>
+    <h2>Shape</h2>
+    <div class="tiles" id="shapes"></div>
+    <div id="quiltOpts" class="sub" hidden>
+      <h2>Quilt block</h2>
+      <div class="row" id="qBlock"></div>
+      <h2>Fabric mix</h2>
+      <div class="row" id="qMix"></div>
+      <h2>Value</h2>
+      <div class="row" id="qValue"></div>
+      <p class="small">Contrast between circle and background matters more than colour.</p>
+      <h2>Quilting lines</h2>
+      <div class="row" id="qLines"></div>
+      <h2>Binding</h2>
+      <div class="row" id="qBind"></div>
+    </div>
+  </div>
+  <div class="pane" data-pane="draw" role="tabpanel" hidden>
     <h2>Tap and swipe behaviour</h2>
     <div class="row">
       <button class="t" id="mSplit" type="button" aria-pressed="true">Split</button>
@@ -176,35 +230,6 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <h2>Settings</h2>
     <div class="row"><button class="t reset" id="resetAll" type="button">Reset all settings</button><span class="small">Look, sound and drawing back to how Halves starts. Your picture stays.</span></div>
   </div>
-  <div class="pane" data-pane="look" role="tabpanel" hidden>
-    <canvas id="preview" aria-label="Sample of the current look"></canvas>
-    <h2>Palette</h2>
-    <div class="row" id="palettes"></div>
-    <div class="row"><button class="t" id="photoBtn" type="button">Palette from a photo</button><input type="file" id="photoIn" accept="image/*" hidden><span class="small">Take or pick a photo, then tap its colours</span></div>
-    <h2>Shading</h2>
-    <div class="row" id="shades"></div>
-    <p class="small">How far each shape's hue and lightness drift from its palette colour.</p>
-    <h2>Shape</h2>
-    <div class="row" id="shapes"></div>
-    <div id="quiltOpts" class="sub" hidden>
-      <h2>Quilt block</h2>
-      <div class="row" id="qBlock"></div>
-      <h2>Fabric mix</h2>
-      <div class="row" id="qMix"></div>
-      <h2>Value</h2>
-      <div class="row" id="qValue"></div>
-      <p class="small">Contrast between circle and background matters more than colour.</p>
-      <h2>Quilting lines</h2>
-      <div class="row" id="qLines"></div>
-      <h2>Prints</h2>
-      <div class="row" id="qPrints"></div>
-      <h2>Binding</h2>
-      <div class="row" id="qBind"></div>
-    </div>
-    <h2>Background</h2>
-    <div class="row" id="bgs"></div>
-    <div class="row"><button class="t reset" id="resetLook" type="button">Reset look</button><span class="small">Palette, shading, shape, quilt and background. Your picture stays.</span></div>
-  </div>
   <div class="pane" data-pane="sound" role="tabpanel" hidden>
     <div class="row">
       <button class="t" id="soundBtn" type="button" aria-pressed="true">Sound</button>
@@ -215,6 +240,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div class="row" id="octs"></div>
     <h2>Beat</h2>
     <div class="row" id="beats"></div>
+    <div class="row"><button class="t" id="beatGen" type="button">🎲 New pattern</button><button class="t" id="beatClassic" type="button">Classic</button><span class="small" id="beatNote"></span></div>
     <h2>Scale</h2>
     <div class="row" id="scales"></div>
     <h2>Voice</h2>
@@ -228,7 +254,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <p class="small"><i>Variations on a colour theme visualisation toy – an homage to <a href="https://github.com/sroske/saturation" target="_blank" rel="noopener">Saturation</a></i></p>
   <p>Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Twelve sizes, from big discs down to dust; pinch to zoom in. Drag a finger across to split everything it touches.</p>
   <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Keep picture gives you an image to press and save.</p>
-  <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB or Prog Breaks beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
+  <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB, Prog Breaks or Trap beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small" id="verLabel"></p>
   <p class="small">Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank you, Shawn, for the original idea.</p>
@@ -264,6 +290,19 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     </div>
   </div>
 </div>
+<div id="maker" hidden role="dialog" aria-modal="true" aria-label="Make your own palette">
+  <canvas id="mkPrev" aria-label="Preview of your palette"></canvas>
+  <div class="pbar">
+    <p class="small" id="mkHint">Tap a swatch, then pick its colour on the wheel. The slider sets light and dark.</p>
+    <div class="row" id="mkSw"></div>
+    <div class="mkrow"><canvas id="mkWheel" aria-label="Colour wheel"></canvas><input type="range" id="mkL" min="8" max="92" value="50" aria-label="Lightness"></div>
+    <div class="row"><input id="mkHex" type="text" inputmode="text" autocomplete="off" spellcheck="false" placeholder="Or paste colour codes, e.g. #0f7c8c #f28f6b" aria-label="Paste colour codes"></div>
+    <div class="row pnav">
+      <button class="t" id="mkCancel" type="button">Cancel</button>
+      <button class="t" id="mkSave" type="button" aria-pressed="true">Save palette</button>
+    </div>
+  </div>
+</div>
 <div id="guide" hidden role="dialog" aria-modal="true" aria-labelledby="gTitle">
   <div class="gcard">
     <div class="gart" id="gArt" aria-hidden="true"></div>
@@ -286,7 +325,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "18.2.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "19.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -452,8 +491,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const Q_MIX = ["Scrappy", "Controlled", "Two-colour"];
   const Q_VALUE = ["Light on dark", "Dark on light", "Mixed"];
   const Q_LINES = ["None", "Grid", "Echo"];
-  const Q_PRINTS = ["Off", "Some"];
-  let qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1;
+  let qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qBind = -1;
   const seeded = q => () => { q |= 0; q = (q + 0x6D2B79F5) | 0; let t = Math.imul(q ^ (q >>> 15), 1 | q); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   let poolKey = "", poolVal = null;
   const poolsCached = () => { const k = colours().join(); if (k !== poolKey) { poolKey = k; poolVal = pools(); } return poolVal; };
@@ -478,20 +516,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
     return { fg: [0, 1, 2, 3].map(() => tone(pick(fgPool))), bg: [0, 1, 2, 3].map(() => tone(pick(bgPool))) };
   }
-  function printOn(g, x, y, w, h, colour, r) {           // dots or stripes inside the current clip
-    const [, , l] = hexToHsl(colour.length === 7 ? colour : "#808080");
-    g.fillStyle = g.strokeStyle = l > 0.6 ? "rgba(20,20,24,0.45)" : "rgba(255,255,255,0.55)";
-    const step = Math.max(3, Math.min(w, h) / 5);
-    if (r() < 0.5) { for (let yy = y + step / 2; yy < y + h; yy += step) for (let xx = x + step / 2; xx < x + w; xx += step) { g.beginPath(); g.arc(xx, yy, step * 0.18, 0, 7); g.fill(); } }
-    else { g.lineWidth = Math.max(0.8, step * 0.22); g.beginPath(); for (let t = -h; t < w + h; t += step) { g.moveTo(x + t, y); g.lineTo(x + t + h, y + h); } g.stroke(); }
-  }
   function drawBlock(g, cx, cy, half, n) {
     if (half < 0.4) return;
     const f = blockFabrics(n), r = seeded((n.q || 1) ^ 0x5bd1e995), x0 = cx - half, y0 = cy - half, q = half;   // q = side of one quarter
     const quads = [[x0, y0], [cx, y0], [x0, cy], [cx, cy]];
     const piece = (path, colour) => {
       path(); g.fillStyle = colour; g.fill();
-      if (qPrints === 1 && half > 6 && r() < 0.07) { g.save(); path(); g.clip(); printOn(g, cx - half, cy - half, half * 2, half * 2, colour, r); g.restore(); }
     };
     if (qBlock === 0) {                                  // quartered circle on a four-patch
       quads.forEach(([x, y], i) => piece(() => { g.beginPath(); g.rect(x, y, q, q); }, f.bg[i]));
@@ -693,7 +723,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     { name: "Hijaz",      s: [0, 1, 4, 5, 7, 8, 10] },
   ];
   const VOICES = ["Pad", "Pluck", "Bells", "Arpeggio"];
-  const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BEATS = ["Off", "Liquid DnB", "Prog Breaks"], TEMPO = [84, 174, 130];
+  const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BEATS = ["Off", "Liquid DnB", "Prog Breaks", "Trap"], TEMPO = [84, 174, 130, 140];
   let beat = 0, STEP = 60 / TEMPO[0] / 4, delayNode = null, drumBus = null;
   const hstep = () => beat === 1 ? STEP * 2 : STEP;       // over drum and bass the pads move at half time
   let soundOn = true, groove = false, harmonic = true, scale = 4, voice = 2, octShift = 0;
@@ -886,28 +916,56 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const n = noise(), hp = ac.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = open ? 7000 : 8500;
     const g = env(t, 0.16 * v, open ? 0.22 : 0.035); n.connect(hp); hp.connect(g); n.start(t); n.stop(t + (open ? 0.25 : 0.05));
   }
+  function drumClap(t, v) {                              // trap clap: three quick bursts and a short tail
+    for (const [dt, a] of [[0, 0.5], [0.011, 0.45], [0.023, 0.6]]) {
+      const n = noise(), bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 1250; bp.Q.value = 1.1;
+      const g = env(t + dt, a * v, dt === 0.023 ? 0.16 : 0.012); n.connect(bp); bp.connect(g); n.start(t + dt); n.stop(t + dt + 0.2);
+    }
+    const s = ac.createGain(); s.gain.value = 0.12 * v; const n2 = noise(); n2.connect(s); s.connect(wet); n2.start(t); n2.stop(t + 0.03);
+  }
+  function drum808(t, midi, dur) {                       // trap bass: a long sine that drops onto the chord root
+    const f = mtof(midi), o = ac.createOscillator(), g = ac.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(f * 1.9, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.85, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    const sh = ac.createWaveShaper(), k = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; k[i] = Math.tanh(2.2 * x); } sh.curve = k;   // a little grit so phones can hear it
+    o.connect(sh); sh.connect(g); g.connect(drumBus); o.start(t); o.stop(t + dur + 0.05);
+  }
   function drumShaker(t, v) {
     const n = noise(), bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 6500; bp.Q.value = 1.2;
     const g = env(t, 0.07 * v, 0.05); n.connect(bp); bp.connect(g); n.start(t); n.stop(t + 0.06);
   }
   // patterns over a 32-step phrase (two bars of 16ths); numbers are step positions
-  const PATTERNS = {
+  const CLASSIC = {
     1: { kick: [0, 10, 16, 26, 27], snare: [4, 12, 20, 28], ghost: [7, 14, 23, 30], hat: [2, 6, 10, 14, 18, 22, 26], open: [30], shaker: true },   // liquid two-step
     2: { kick: [0, 7, 10, 16, 22, 26], snare: [4, 12, 20, 28], ghost: [9, 15, 25, 31], hat: [0, 2, 4, 8, 10, 12, 16, 18, 20, 24, 26, 28], open: [6, 14, 22, 30], shaker: false },  // prog breaks
+    3: { kick: [0, 11, 16, 22, 27], snare: [8, 24], ghost: [], hat: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], open: [], roll: { 14: 3, 29: 2, 30: 2, 31: 2 }, shaker: false, clap: true, bass: true },  // trap: half-time clap, rolling hats, 808 on the kicks
   };
+  // the beat generator: a fresh pattern in the same style, from a seed, so a pattern you like comes back after a restart
+  function genPattern(style, seed) {
+    if (!seed) return CLASSIC[style];
+    const r = seeded(seed * 7919 + style), pickN = (from, n) => { const a = from.slice(), out = []; while (out.length < n && a.length) out.push(a.splice(Math.floor(r() * a.length), 1)[0]); return out; };
+    const n = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1)), sort = a => [...new Set(a)].sort((x, y) => x - y);
+    if (style === 1) return { kick: sort([0, 16, ...pickN([6, 10, 11, 22, 26, 27], n(2, 3))]), snare: [4, 12, 20, 28], ghost: sort(pickN([3, 7, 9, 14, 15, 19, 23, 25, 30, 31], n(2, 5))), hat: sort([2, 6, 10, 14, 18, 22, 26, 30].filter(() => r() < 0.85)), open: pickN([14, 30], n(0, 1) + (r() < 0.6 ? 1 : 0)), shaker: r() < 0.7 };
+    if (style === 2) return { kick: sort([0, 16, ...pickN([3, 7, 10, 19, 22, 26, 29], n(2, 4))]), snare: [4, 12, 20, 28], ghost: sort(pickN([9, 11, 15, 25, 27, 31], n(1, 4))), hat: sort([...Array(16)].map((_, i) => i * 2).filter(() => r() < 0.8)), open: sort(pickN([6, 14, 22, 30], n(1, 3))), shaker: r() < 0.3 };
+    const roll = {}; for (const s of pickN([6, 13, 14, 15, 22, 28, 29, 30, 31], n(2, 4))) roll[s] = r() < 0.4 ? 3 : 2;
+    return { kick: sort([0, ...pickN([3, 6, 10, 11, 14, 16, 19, 22, 26, 27], n(3, 5))]), snare: [8, 24], ghost: r() < 0.5 ? pickN([15, 31, 23], 1) : [], hat: sort([...Array(16)].map((_, i) => i * 2).filter(() => r() < 0.9)), open: r() < 0.4 ? pickN([12, 28], 1) : [], roll, shaker: false, clap: true, bass: true };
+  }
+  let beatSeed = 0, PAT = null;
+  const PATTERNS = new Proxy({}, { get: (_, k) => (PAT && PAT.style === +k) ? PAT.p : (PAT = { style: +k, p: genPattern(+k, beatSeed) }).p });
   const drumLog = [];                                    // last hits, for checking the patterns
   function drumStep(i, t) {
     const p = PATTERNS[beat], s = i % 32, tt = t + (s % 2 === 1 ? STEP * 0.12 : 0);   // a little swing on the off-16ths
     const hit = name => { drumLog.push({ s, name }); if (drumLog.length > 300) drumLog.shift(); };
-    if (p.kick.includes(s)) { drumKick(t, s % 16 === 0 ? 1 : 0.85); hit("kick"); }
-    if (p.snare.includes(s)) { drumSnare(t, 1); hit("snare"); }
+    if (p.kick.includes(s)) { drumKick(t, s % 16 === 0 ? 1 : 0.85); hit("kick"); if (p.bass) { const next = p.kick.find(k => k > s) ?? 32; drum808(t, chordMidi(0, ROOT - 12), Math.min(1.4, (next - s) * STEP * 0.95)); hit("808"); } }
+    if (p.snare.includes(s)) { if (p.clap) drumClap(t, 1); else drumSnare(t, 1); hit("snare"); }
     if (p.ghost.includes(s)) { drumSnare(tt, 0.28); hit("ghost"); }
-    if (p.hat.includes(s)) { drumHat(tt, s % 4 === 2 ? 0.9 : 0.55, false); hit("hat"); }
+    if (p.roll && p.roll[s]) { const k = p.roll[s]; for (let j = 0; j < k; j++) drumHat(t + j * STEP / k, 0.45 + 0.35 * j / k, false); hit("roll"); }   // 32nds or triplets
+    else if (p.hat.includes(s)) { drumHat(tt, s % 4 === 2 ? 0.9 : 0.55, false); hit("hat"); }
     if (p.open.includes(s)) { drumHat(tt, 0.7, true); hit("open"); }
     if (p.shaker) drumShaker(tt, s % 2 ? 0.55 : 0.9);
   }
   function setBeat(i) {
-    beat = i; STEP = 60 / TEMPO[i] / 4; nextT = 0;
+    beat = i; STEP = 60 / TEMPO[i] / 4; nextT = 0; PAT = null;
     if (ac && delayNode) delayNode.delayTime.setTargetAtTime(STEP * 3, ac.currentTime, 0.05);
   }
 
@@ -1054,16 +1112,18 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
   // ---------- settings and info sheets ----------
   function openSheet(id) { $("scrim").hidden = false; $(id).hidden = false; }
-  function closeSheets() { $("scrim").hidden = true; $("settings").hidden = true; $("about").hidden = true; $("photoSrc").hidden = true; }
-  $("gear").onclick = () => openSheet("settings");
+  function closeSheets() { $("scrim").classList.remove("light"); $("scrim").hidden = true; $("settings").hidden = true; $("about").hidden = true; $("photoSrc").hidden = true; }
+  $("gear").onclick = () => { openSheet("settings"); showTab(tab); };
   $("info").onclick = () => openSheet("about");
-  let tab = "draw";
+  let tab = "colour";
   function showTab(name) {
     tab = name;
     document.querySelectorAll("#settings .tab").forEach(b => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
     document.querySelectorAll("#settings .pane").forEach(p => { p.hidden = p.dataset.pane !== name; });
     $("settings").scrollTop = 0;
-    if (name === "look") drawPreview();
+    $("scrim").classList.toggle("light", name === "colour" || name === "shape");   // let the real picture show through while choosing a look
+    $("settings").classList.toggle("looking", name === "colour" || name === "shape");
+    drawPreview();
   }
   document.querySelectorAll("#settings .tab").forEach(b => { b.onclick = () => showTab(b.dataset.tab); });
   $("scrim").onclick = closeSheets;
@@ -1071,16 +1131,20 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
   function buildPickers() {
     const pb = $("palettes"); pb.textContent = "";
-    PALETTES.forEach((p, i) => {
+    PALETTES.forEach((p, i) => {                         // each palette is a card with a little Halves picture painted in it
       const b = document.createElement("button");
-      b.className = "t pal"; b.type = "button"; b.textContent = p.name;
-      const dots = document.createElement("span"); dots.className = "pdots"; dots.setAttribute("aria-hidden", "true");
-      for (const c of p.c) { const i = document.createElement("i"); i.style.background = c; dots.append(i); }
-      b.append(dots);
+      b.className = "card"; b.type = "button"; b.setAttribute("aria-label", `${p.name} palette`);
+      const cv2 = document.createElement("canvas"); cv2.dataset.pal = i; cv2.setAttribute("aria-hidden", "true");
+      b.append(cv2, p.name);
       b.setAttribute("aria-pressed", String(i === pal));
       b.onclick = () => setPalette(i);
       pb.append(b);
     });
+    const add = document.createElement("button");
+    add.className = "card add"; add.type = "button"; add.innerHTML = "<b>＋</b>Make your own";
+    add.onclick = () => openMaker(-1);
+    pb.append(add);
+    $("palMine").hidden = !PALETTES[pal].mine;
     const box = $("swatches"); box.textContent = "";
     const mix = document.createElement("button");
     mix.className = "sw"; mix.type = "button"; mix.setAttribute("aria-label", "Mixed colours");
@@ -1105,19 +1169,27 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     };
     chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
-    chips("shapes", SHAPES, () => shape, i => { shape = i; $("quiltOpts").hidden = shape !== 3; rebuildBase(); draw(); drawPreview(); });
+    const sb = $("shapes"); sb.textContent = "";
+    SHAPES.forEach((nm, i) => {                          // shapes as picture tiles in the current palette
+      const b = document.createElement("button");
+      b.className = "card"; b.type = "button"; b.setAttribute("aria-pressed", String(i === shape));
+      const cv2 = document.createElement("canvas"); cv2.dataset.shape = i; cv2.setAttribute("aria-hidden", "true");
+      b.append(cv2, nm);
+      b.onclick = () => { shape = i; [...sb.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); $("quiltOpts").hidden = shape !== 3; rebuildBase(); draw(); drawPreview(); };
+      sb.append(b);
+    });
     const qset = fn => i => { fn(i); rebuildBase(); draw(); drawPreview(); };
     chips("qBlock", Q_BLOCKS, () => qBlock, qset(i => { qBlock = i; }));
     chips("qMix", Q_MIX, () => qMix, qset(i => { qMix = i; }));
     chips("qValue", Q_VALUE, () => qValue, qset(i => { qValue = i; }));
     chips("qLines", Q_LINES, () => qLines, qset(i => { qLines = i; }));
-    chips("qPrints", Q_PRINTS, () => qPrints, qset(i => { qPrints = i; }));
     chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, i => { qBind = i - 1; draw(); drawPreview(); });
     [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
     $("quiltOpts").hidden = shape !== 3;
     chips("impSpeeds", IMP.map(s => s.name), () => impSpeed, i => { impSpeed = i; });
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
-    chips("beats", BEATS, () => beat, i => { setBeat(i); if (soundOn) ensureAudio(); });
+    chips("beats", BEATS, () => beat, i => { beatSeed = 0; setBeat(i); if (i && !groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); $("beatGen").disabled = !i; $("beatNote").textContent = i ? "Classic pattern" : ""; });
+    $("beatGen").disabled = !beat; $("beatNote").textContent = beat ? (beatSeed ? "Pattern " + beatSeed : "Classic pattern") : "";
     chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
     const bb = $("bgs"); bb.textContent = "";
     BGS.forEach((x, i) => {
@@ -1137,41 +1209,46 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
     buildPickers(); syncUi(); rebuildBase(); draw();
   }
-  // A fixed little composition that shows the current palette, shading, shape and background without touching the picture.
-  const SAMPLE = [                                       // [x, y, size, colour index], in units of the strip's height
-    [0, 0, 1, 0],
-    [1, 0, .5, 1], [1.5, 0, .5, 2], [1, .5, .5, 3], [1.5, .5, .5, 4],
-    [2, 0, .5, 4], [2.5, 0, .25, 0], [2.75, 0, .25, 1], [2.5, .25, .25, 2], [2.75, .25, .25, 3], [2, .5, .5, 2], [2.5, .5, .5, 1],
-    [3, 0, 1, 3],
-    [4, 0, .5, 0], [4.5, 0, .5, 0], [4, .5, .5, 0], [4.5, .5, .25, 2], [4.75, .5, .25, 4], [4.5, .75, .25, 1], [4.75, .75, .125, 3], [4.875, .75, .125, 0], [4.75, .875, .125, 2], [4.875, .875, .125, 4],
+  const CARD = [                                         // a 4 x 2 composition for palette cards: one big disc, then splits down three sizes
+    [0, 0, 2, 0], [2, 0, 1, 1],
+    [3, 0, .5, 2], [3.5, 0, .5, 3], [3, .5, .5, 4], [3.5, .5, .25, 0], [3.75, .5, .25, 1], [3.5, .75, .25, 2], [3.75, .75, .25, 4],
+    [2, 1, .5, 3], [2.5, 1, .5, 4], [2, 1.5, .5, 0], [2.5, 1.5, .25, 1], [2.75, 1.5, .25, 2], [2.5, 1.75, .25, 3], [2.75, 1.75, .25, 0],
+    [3, 1, 1, 2],
   ];
-  function drawPreview() {
-    const cvs = $("preview"); if (!cvs) return;
-    const r = cvs.getBoundingClientRect(); if (!r.width) return;              // hidden tab: draw when it opens
+  const TILE = [[0, 0, 1, 0], [1, 0, 1, 1], [0, 1, 1, 3], [1, 1, .5, 2], [1.5, 1, .5, 4], [1, 1.5, .5, 0], [1.5, 1.5, .5, 1]];
+  // paint a little composition into a canvas, in a given palette and shape, without touching the picture
+  function paintSample(cvs, comp, w, h, palI, shapeI) {
+    const r = cvs.getBoundingClientRect(); if (!r.width) return;              // hidden tab: drawn when it opens
     const d = Math.min(window.devicePixelRatio || 1, 3);
     cvs.width = Math.round(r.width * d); cvs.height = Math.round(r.height * d);
     const g = cvs.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
     g.fillStyle = BGS[bg].c; g.fillRect(0, 0, r.width, r.height);
-    const pad = 8, u = Math.min(r.height - pad * 2, (r.width - pad * 2) / 5), ox = (r.width - u * 5) / 2, oy = (r.height - u) / 2;
-    let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    const amp = SHADES[shading];
-    SAMPLE.forEach(([x, y, s, ci], i) => {
-      const v = { h: (rnd() * 2 - 1) * amp.h, l: (rnd() * 2 - 1) * amp.l };
-      const cols = colours();
-      if (shape === 3) { drawBlock(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }); return; }
-      shapePath(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, Math.max(0.6, s / 2 * 0.94 * u));
-      g.fillStyle = shade(cols[ci % cols.length], v); g.fill();
-    });
+    const pad = 4, u = Math.min((r.height - pad * 2) / h, (r.width - pad * 2) / w), ox = (r.width - u * w) / 2, oy = (r.height - u * h) / 2;
+    const keepPal = pal, keepShape = shape; pal = palI; shape = shapeI;     // drawBlock and shapePath read these; restored below
+    try {
+      let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const amp = SHADES[shading], cols = colours();
+      comp.forEach(([x, y, s, ci], i) => {
+        const v = { h: (rnd() * 2 - 1) * amp.h, l: (rnd() * 2 - 1) * amp.l };
+        if (shape === 3) { drawBlock(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }); return; }
+        shapePath(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, Math.max(0.6, s / 2 * 0.94 * u));
+        g.fillStyle = shade(cols[ci % cols.length], v); g.fill();
+      });
+    } finally { pal = keepPal; shape = keepShape; }
+  }
+  function drawPreview() {
+    document.querySelectorAll("#palettes canvas").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.pal, shape));
+    document.querySelectorAll("#shapes canvas").forEach(c => paintSample(c, TILE, 2, 2, pal, +c.dataset.shape));
   }
   // ---------- reset: a first tap arms the button, a second within 3 s resets; the picture is never touched ----------
   function resetLook() {
     pal = 0; sw = -1; bg = 0; shading = 1; shape = 0;
-    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qPrints = 0; qBind = -1;
+    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qBind = -1;
     eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
   }
   function resetSound() {
-    soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false;
+    soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false; beatSeed = 0;
     setBeat(0); setChord(chordRoot);
   }
   function resetDraw() { mode = "split"; hold = false; edgeGuard = true; impOn = false; impSpeed = 1; }
@@ -1194,14 +1271,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // ---------- surprise me: one tap picks a whole look and sound, for diving straight in ----------
   const pick = n => Math.floor(Math.random() * n);
   function surprise() {
-    const pals = PALETTES.filter(p => !p.photo).length;
+    const pals = PALETTES.filter(p => !p.photo && !p.mine).length;   // built-in palettes come first
     pal = pick(pals); sw = -1;
     bg = Math.random() < 0.7 ? pick(3) : 3 + pick(2);               // mostly dark grounds, sometimes paper-light
     shading = pick(SHADES.length);
     shape = Math.random() < 0.3 ? 3 : pick(3);
-    if (shape === 3) { qBlock = pick(Q_BLOCKS.length); qMix = pick(Q_MIX.length); qValue = pick(Q_VALUE.length); qLines = pick(Q_LINES.length); qPrints = pick(2); qBind = Math.random() < 0.5 ? -1 : pick(colours().length); }
+    if (shape === 3) { qBlock = pick(Q_BLOCKS.length); qMix = pick(Q_MIX.length); qValue = pick(Q_VALUE.length); qLines = pick(Q_LINES.length); qBind = Math.random() < 0.5 ? -1 : pick(colours().length); }
     scale = pick(SCALES.length); voice = pick(VOICES.length); harmonic = Math.random() < 0.85;
-    groove = Math.random() < 0.5; setBeat(groove ? pick(BEATS.length) : 0);
+    groove = Math.random() < 0.5; beatSeed = Math.random() < 0.5 ? 0 : 1 + pick(9998); setBeat(groove ? pick(BEATS.length) : 0);
     eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
     buildPickers(); syncUi(); setChord(chordRoot); rebuildBase(); draw();
@@ -1210,6 +1287,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     saveSoon();
   }
   $("surprise").onclick = surprise;
+  $("beatGen").onclick = () => { if (!beat) return; beatSeed = 1 + Math.floor(Math.random() * 9998); PAT = null; if (!groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); $("beatNote").textContent = "Pattern " + beatSeed; saveSoon(); };
+  $("beatClassic").onclick = () => { beatSeed = 0; PAT = null; $("beatNote").textContent = beat ? "Classic pattern" : ""; saveSoon(); };
   function syncUi() {
     drawPreview();
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));
@@ -1298,15 +1377,17 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
   // ---------- click-through guide, shown at start until the tickbox is cleared ----------
   const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;
+  const gPal = () => `<span class="gpals">${PALETTES.map((p, i) => `<button type="button" class="gpal" data-gpal="${i}" aria-pressed="${i === pal}" aria-label="${p.name}">${p.c.map(c => `<i style="background:${c}"></i>`).join("")}</button>`).join("")}</span>`;
   const GUIDE = [
+    { t: "Pick your colours", b: "Everything in Halves starts with colour. Tap a palette to try it. There are more under the gear, and you can make your own on a colour wheel or from a photo.", a: gPal },
     { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.", a: () => dot(colours()[0], 64) + dot(colours()[3], 64) },
     { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.",
       a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
     { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
-    { t: "Settings live under the gear", b: "Bottom left, in three tabs. Draw: tap and swipe behaviour, colours and colour hold. Look: palette, shading, shape and background. Sound: beat, scale and voice.", a: () => "⚙︎" },
+    { t: "Settings live under the gear", b: "Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: circle, square, rounded or quilt. Sound: beat, scale and voice. Draw: split, recolour, carve and more.", a: () => "⚙︎" },
     { t: "Recolour instead of split", b: "Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
       a: () => dot(colours()[1], 56) + "→" + dot(colours()[4], 56) },
-    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB or Prog Breaks beat, or turn sound off.", a: () => "♪" },
+    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.", a: () => "♪" },
   ];
   let gi = 0;
   const gShowKey = "halves.guide";
@@ -1322,6 +1403,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function closeGuide() { $("guide").hidden = true; }
   $("gNext").onclick = () => { if (gi < GUIDE.length - 1) { gi++; renderGuide(); } else closeGuide(); };
   $("gBack").onclick = () => { if (gi > 0) { gi--; renderGuide(); } };
+  $("gArt").onclick = e => { const b = e.target.closest("[data-gpal]"); if (!b) return; setPalette(+b.dataset.gpal); saveSoon(); renderGuide(); };
   $("gShow").onchange = () => { try { localStorage.setItem(gShowKey, $("gShow").checked ? "on" : "off"); } catch {} };
   $("guideAgain").onclick = openGuide;
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("guide").hidden) closeGuide(); });
@@ -1342,6 +1424,90 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function loadPhotoPalette() {
     try { const c = JSON.parse(localStorage.getItem(PHOTO_KEY) || "null"); if (Array.isArray(c) && c.length >= 2) setPhotoPalette(c, false); } catch {}
   }
+  // ---------- your own palettes: a colour wheel, or colour codes pasted from Adobe Color, Coolors or anywhere ----------
+  const MINE_KEY = "halves.myPalettes";
+  const palKey = p => p.key || (p.photo ? "photo" : p.name);
+  function saveMine() { try { localStorage.setItem(MINE_KEY, JSON.stringify(PALETTES.filter(p => p.mine).map(p => ({ key: p.key, name: p.name, c: p.c })))); } catch {} }
+  function loadMine() {
+    try { const a = JSON.parse(localStorage.getItem(MINE_KEY) || "[]"); if (Array.isArray(a)) for (const p of a) if (p && Array.isArray(p.c) && p.c.length >= 2 && !PALETTES.some(q => q.key === p.key)) PALETTES.push({ key: p.key, name: p.name, c: p.c.slice(0, 5), mine: true }); } catch {}
+  }
+  const hslHex = (h, s, l) => { const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, 9 - k(n), 1)); return toHex(f(0) * 255, f(8) * 255, f(4) * 255); };
+  let mk = { i: -1, c: [], sel: 0 };
+  const mkW = $("mkWheel");
+  function mkWheelPaint() {
+    const d = Math.min(window.devicePixelRatio || 1, 3), R = 95; mkW.width = mkW.height = Math.round(R * 2 * d);
+    const g = mkW.getContext("2d"), img = g.createImageData(mkW.width, mkW.height), L = $("mkL").value / 100, c = mkW.width / 2;
+    for (let y = 0; y < mkW.height; y++) for (let x = 0; x < mkW.width; x++) {
+      const dx = x - c, dy = y - c, r = Math.hypot(dx, dy) / c, o = (y * mkW.width + x) * 4;
+      if (r > 1) continue;
+      const hx = hslHex((Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360, r, L);
+      img.data[o] = parseInt(hx.slice(1, 3), 16); img.data[o + 1] = parseInt(hx.slice(3, 5), 16); img.data[o + 2] = parseInt(hx.slice(5, 7), 16); img.data[o + 3] = 255;
+    }
+    g.putImageData(img, 0, 0);
+    const [h, s] = hexToHsl(mk.c[mk.sel]), a = h * Math.PI / 180;           // ring where the chosen colour sits
+    g.beginPath(); g.arc(c + Math.cos(a) * s * c, c + Math.sin(a) * s * c, 9 * d, 0, 7); g.lineWidth = 3 * d; g.strokeStyle = L > 0.6 ? "#111" : "#fff"; g.stroke();
+  }
+  function mkRender(wheel = true) {
+    const box = $("mkSw"); box.textContent = "";
+    mk.c.forEach((c, i) => {
+      const b = document.createElement("button"); b.className = "sw"; b.type = "button"; b.style.background = c;
+      b.setAttribute("aria-label", `Colour ${i + 1}`); b.setAttribute("aria-pressed", String(i === mk.sel));
+      b.onclick = () => { mk.sel = i; $("mkL").value = Math.round(hexToHsl(mk.c[i])[2] * 100); mkRender(); };
+      box.append(b);
+    });
+    const at = PALETTES.length;
+    PALETTES.push({ name: "", c: mk.c });                                     // paint the preview in the draft palette
+    try { paintSample($("mkPrev"), CARD, 4, 2, at, shape); } finally { PALETTES.pop(); }
+    if (wheel) mkWheelPaint();
+  }
+  function openMaker(i) {
+    mk = { i, sel: 0, c: (i >= 0 ? PALETTES[i].c : colours()).slice(0, 5) };
+    while (mk.c.length < 5) mk.c.push(hslHex(mk.c.length * 72, 0.6, 0.55));
+    $("mkHex").value = ""; $("mkL").value = Math.round(hexToHsl(mk.c[0])[2] * 100);
+    closeSheets(); $("maker").hidden = false; requestAnimationFrame(() => mkRender());
+  }
+  function mkPick(e) {
+    const r = mkW.getBoundingClientRect(), dx = e.clientX - r.left - r.width / 2, dy = e.clientY - r.top - r.height / 2;
+    const s = Math.min(1, Math.hypot(dx, dy) / (r.width / 2)), h = (Math.atan2(dy, dx) * 180 / Math.PI + 360) % 360;
+    mk.c[mk.sel] = hslHex(h, s, $("mkL").value / 100); mkRender(false); mkWheelPaint();
+  }
+  let mkDown = false;
+  mkW.onpointerdown = e => { mkDown = true; try { mkW.setPointerCapture(e.pointerId); } catch {} mkPick(e); };
+  mkW.onpointermove = e => { if (mkDown) mkPick(e); };
+  mkW.onpointerup = mkW.onpointercancel = () => { mkDown = false; };
+  $("mkL").oninput = () => { const [h, s] = hexToHsl(mk.c[mk.sel]); mk.c[mk.sel] = hslHex(h, s, $("mkL").value / 100); mkRender(); };
+  $("mkHex").oninput = () => {                           // any text holding colour codes: "#0f7c8c, #5cc1c4", "0F7C8C 5CC1C4", a copied Adobe Color list
+    const found = ($("mkHex").value.match(/#?\b[0-9a-f]{6}\b/gi) || []).map(h => "#" + h.replace("#", "").toLowerCase()).slice(0, 5);
+    if (!found.length) return;
+    if (found.length === 1) mk.c[mk.sel] = found[0];     // one code: it replaces the chosen swatch
+    else { mk.c = found; mk.sel = 0; }                    // two to five codes: they become the palette
+    $("mkL").value = Math.round(hexToHsl(mk.c[mk.sel])[2] * 100); mkRender();
+  };
+  function closeMaker() { $("maker").hidden = true; openSheet("settings"); showTab("colour"); }
+  $("mkCancel").onclick = closeMaker;
+  $("mkSave").onclick = () => {
+    let i = mk.i;
+    if (i >= 0 && PALETTES[i] && PALETTES[i].mine) PALETTES[i] = { ...PALETTES[i], c: mk.c.slice() };
+    else {
+      const n = PALETTES.filter(p => p.mine).reduce((m, p) => Math.max(m, +(p.name.match(/\d+/) || [0])[0]), 0) + 1;
+      PALETTES.push({ key: "mine-" + Date.now(), name: "Mine " + n, c: mk.c.slice(), mine: true }); i = PALETTES.length - 1;
+    }
+    saveMine();
+    $("maker").hidden = true;
+    if (i === pal) { sw = -1; eachLeaf(n => { n.c = colourOf(n); }); buildPickers(); syncUi(); rebuildBase(); draw(); } else setPalette(i);
+    saveSoon(); openSheet("settings"); showTab("colour");
+  };
+  addEventListener("keydown", e => { if (e.key === "Escape" && !$("maker").hidden) closeMaker(); });
+  $("palEditBtn").onclick = () => { if (PALETTES[pal].mine) openMaker(pal); };
+  $("palDel").onclick = () => {
+    const b = $("palDel");
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = "Delete"; }, 3000); return; }
+    delete b.dataset.armed; b.textContent = "Delete";
+    if (!PALETTES[pal].mine) return;
+    PALETTES.splice(pal, 1); saveMine();
+    pal = -1; setPalette(0); saveSoon();
+  };
+
   const pc = $("pc"), pctx = pc.getContext("2d");
   let src = null, fit = null, picks = [];
   $("photoBtn").onclick = () => { closeSheets(); renderRecent(); $("camMsg").textContent = ""; openSheet("photoSrc"); };
@@ -1474,20 +1640,20 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("picker").hidden) closePicker(); });
 
   function start(data) {
-    loadPhotoPalette();
+    loadPhotoPalette(); loadMine();
     if (data && Array.isArray(data.photo) && data.photo.length >= 2) setPhotoPalette(data.photo, false);
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }).concat(data.roots.filter(([k]) => k.includes(":")).map(([k, o]) => [k, de(o)])));
       grown = Math.min(8, (data.world && data.world.grown) | 0); WR = grown ? ((data.world && data.world.WR) | 0) || 4 : 0;
-      pal = Math.min(data.pal | 0, PALETTES.length - 1); sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = data.bg | 0; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = data.beat | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
-      if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qPrints = 0, qBind = -1 } = data.quilt);
+      pal = Math.min(data.pal | 0, PALETTES.length - 1); if (data.palKey) { const k = PALETTES.findIndex(p => palKey(p) === data.palKey); if (k >= 0) pal = k; } sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = data.bg | 0; hold = !!data.hold;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
+      if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qBind = -1 } = data.quilt);
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qPrints, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";

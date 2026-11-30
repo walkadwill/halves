@@ -1,5 +1,5 @@
 {
-  "version": "18.2.0",
+  "version": "19.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -27,7 +27,7 @@
           "steps": [
             "Tap ⓘ (bottom right)."
           ],
-          "expect": "The info sheet shows Version 18.2.0."
+          "expect": "The info sheet shows Version 18.3.0."
         },
         {
           "id": "A4",
@@ -170,49 +170,76 @@
       ]
     },
     {
-      "name": "Look tab (⚙ → Look)",
+      "name": "Colour and Shape tabs (⚙ → Colour, ⚙ → Shape)",
       "cases": [
         {
           "id": "D1",
-          "title": "Preview strip",
+          "title": "Colour comes first",
           "steps": [
-            "Open ⚙ → Look.",
-            "Change palette, shading, shape and background one at a time."
+            "Open ⚙."
           ],
-          "expect": "The sample strip at the top changes straight away each time. Each palette button shows its five colours."
+          "expect": "The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, only lightly dimmed."
         },
         {
           "id": "D2",
-          "title": "Palettes",
+          "title": "Palette cards",
           "steps": [
-            "Try each palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale."
+            "Look at the palette cards, then tap a few: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale."
           ],
-          "expect": "The whole picture changes to the new palette and keeps its pattern. Greyscale is only greys."
+          "expect": "Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline."
         },
         {
           "id": "D3",
           "title": "Shading",
           "steps": [
-            "Pick Rich, then split some shapes.",
+            "Colour tab: pick Rich, then split some shapes.",
             "Pick Flat and split some more."
           ],
-          "expect": "Rich gives many shades of each colour. Flat uses exactly the palette colours."
+          "expect": "Rich gives many shades of each colour. Flat uses exactly the palette colours. The palette cards update to match."
         },
         {
           "id": "D4",
-          "title": "Shapes",
+          "title": "Shape tiles",
           "steps": [
-            "Switch between Circle, Square and Rounded."
+            "Shape tab: tap Circle, Square, Rounded and Quilt."
           ],
-          "expect": "Every shape in the picture redraws in the new form."
+          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt."
         },
         {
           "id": "D5",
           "title": "Background",
           "steps": [
-            "Try each background, including Stone and White."
+            "Colour tab: try each background, including Stone and White."
           ],
-          "expect": "The background changes. On light backgrounds the corner icons turn dark so they stay visible."
+          "expect": "The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible."
+        },
+        {
+          "id": "D6",
+          "title": "Make your own on the wheel",
+          "steps": [
+            "Colour tab: tap ＋ Make your own.",
+            "Tap a swatch, then drag on the colour wheel. Move the slider.",
+            "Tap Save palette."
+          ],
+          "expect": "The swatch and the preview change as you drag; the slider makes it lighter or darker. After saving, a “Mine 1” card appears, is chosen, and your picture uses it."
+        },
+        {
+          "id": "D7",
+          "title": "Paste colour codes",
+          "steps": [
+            "Copy a palette's codes from Adobe Color or Coolors (for example #264653 #2A9D8F #E9C46A #F4A261 #E76F51).",
+            "＋ Make your own, paste into the box, Save."
+          ],
+          "expect": "The swatches take the pasted colours in order. Any other text around the codes is ignored."
+        },
+        {
+          "id": "D8",
+          "title": "Edit and delete your palette",
+          "steps": [
+            "Choose a Mine card. Tap Edit this palette, change a colour, Save.",
+            "Tap Delete, then tap again."
+          ],
+          "expect": "Edit changes that card and the picture. Delete removes the card and goes back to Mosaic. Your palettes survive closing and reopening Halves."
         }
       ]
     },
@@ -223,7 +250,7 @@
           "id": "E1",
           "title": "Camera",
           "steps": [
-            "⚙ → Look → Palette from a photo → Camera.",
+            "⚙ → Colour → 📷 From a photo → Camera.",
             "Allow the camera if asked.",
             "Point at something colourful and tap the round shutter."
           ],
@@ -251,7 +278,7 @@
           "title": "Use the palette",
           "steps": [
             "Tap Use palette.",
-            "Close and reopen Halves, then open ⚙ → Look."
+            "Close and reopen Halves, then open ⚙ → Colour."
           ],
           "expect": "The picture switches to the photo's colours. A Photo palette appears in the list and is still there after reopening."
         },
@@ -273,7 +300,7 @@
           "id": "F1",
           "title": "Turn on Quilt",
           "steps": [
-            "⚙ → Look → Shape → Quilt."
+            "⚙ → Shape → Quilt."
           ],
           "expect": "Every shape becomes a pieced quilt block. A Quilt section with more options appears below Shape."
         },
@@ -296,13 +323,12 @@
         },
         {
           "id": "F4",
-          "title": "Lines, prints and binding",
+          "title": "Lines and binding",
           "steps": [
             "Try quilting lines None, Grid and Echo.",
-            "Turn Prints to Some.",
             "Pick a binding colour."
           ],
-          "expect": "Grid adds stitched crosses, Echo stitched rings. Some pieces get dots or stripes. A coloured border appears around the quilt."
+          "expect": "Grid adds stitched crosses, Echo stitched rings. No piece ever shows dots or stripes. A coloured border appears around the quilt."
         },
         {
           "id": "F5",
@@ -316,10 +342,10 @@
           "id": "F6",
           "title": "Quilt options stay after switching tabs",
           "steps": [
-            "Open ⚙︎ → Look and pick Shape: Quilt.",
-            "Switch to the Sound tab, then back to Look."
+            "Open ⚙︎ → Shape and pick Quilt.",
+            "Switch to the Sound tab, then back to Shape."
           ],
-          "expect": "The quilt options (block, fabric mix, value, lines, prints, binding) are still shown under Shape."
+          "expect": "The quilt options (block, fabric mix, value, lines, binding) are still shown under Shape."
         }
       ]
     },
@@ -356,11 +382,19 @@
           "id": "G4",
           "title": "Beats",
           "steps": [
-            "Pick Liquid DnB and listen.",
-            "Pick Prog Breaks.",
-            "Pick Off."
+            "⚙ → Sound → Beat: try Liquid DnB, Prog Breaks and Trap."
           ],
-          "expect": "DnB is fast with a two-step feel and slow pads. Breaks is mid-tempo and broken. Off has no drums."
+          "expect": "Picking a beat switches the groove on and the drums start within a second. Trap is slower and heavy: a deep 808 bass, a clap and rolling hi-hats."
+        },
+        {
+          "id": "H10",
+          "title": "Beat generator",
+          "steps": [
+            "With a beat on, tap 🎲 New pattern a few times.",
+            "Tap Classic.",
+            "Close and reopen Halves."
+          ],
+          "expect": "Each tap gives a different drum pattern in the same style, and the note shows its number. Classic brings back the original. The last pattern you chose is still there after reopening."
         },
         {
           "id": "G5",
@@ -420,7 +454,7 @@
             "Close and reopen Halves.",
             "Tap ⓘ → Show the guide."
           ],
-          "expect": "Six cards. After unticking, it no longer opens at start, but Show the guide brings it back."
+          "expect": "The first step is “Pick your colours”: tapping a palette there changes your picture straight away. Six cards. After unticking, it no longer opens at start, but Show the guide brings it back."
         },
         {
           "id": "H2",
@@ -449,7 +483,7 @@
           "title": "Reset look",
           "steps": [
             "Change the palette, shape (try Quilt) and background.",
-            "Look tab → tap Reset look, then tap again."
+            "Colour tab → tap Reset look, then tap again."
           ],
           "expect": "The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays."
         },
