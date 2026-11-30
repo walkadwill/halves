@@ -374,7 +374,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "25.2.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "25.3.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -1416,7 +1416,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const g = cvs.getContext("2d"); g.setTransform(d, 0, 0, d, 0, 0);
     g.fillStyle = bgNow().c; g.fillRect(0, 0, r.width, r.height);
     const pad = 4, u = Math.min((r.height - pad * 2) / h, (r.width - pad * 2) / w), ox = (r.width - u * w) / 2, oy = (r.height - u * h) / 2;
-    const keepPal = pal, keepShape = shape; pal = palI; shape = shapeI;     // drawBlock and shapePath read these; restored below
+    const keepPal = pal, keepShape = shape, keepSpacing = spacing; pal = palI; shape = shapeI;     // drawBlock and shapePath read these; restored below
+    spacing = SHAPE_SPACING[shapeI] === 3 ? 3 : 2;           // little sample pictures use a hairline gap (or none for Tiles), so the shapes sit close like a finished picture
     try {
       let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
       const amp = SHADES[shading], cols = colours();
@@ -1426,7 +1427,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
         if (bh != null || shape === 6) { const hh2 = bh ?? s; paintRect(g, ox + (x + s / 2) * u, oy + (y + hh2 / 2) * u, s / 2 * u, hh2 / 2 * u, col); return; }
         paintShape(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }, col);
       });
-    } finally { pal = keepPal; shape = keepShape; }
+    } finally { pal = keepPal; shape = keepShape; spacing = keepSpacing; }
   }
   function drawPreview() {
     document.querySelectorAll("#palettes canvas").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.pal, shape));
