@@ -1,5 +1,5 @@
 {
-  "version": "24.5.0",
+  "version": "25.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -207,6 +207,16 @@
             "Tap the ↩ arrow."
           ],
           "expect": "Clear empties the screen. Undo brings the whole picture back."
+        },
+        {
+          "id": "C9",
+          "title": "Play by itself",
+          "steps": [
+            "Draw a picture of your own.",
+            "Open ⚙︎, Draw tab, and tap ▶ Play by itself. Watch for a minute or two.",
+            "Touch the screen."
+          ],
+          "expect": "Halves clears to a new look and draws on its own with the groove playing: big shapes, clusters of detail, a river of tiny shapes, some folding back. About every 90 seconds it starts a fresh picture in a new palette and shape. The screen does not dim. Your touch stops it at once and your own picture and settings come back exactly as they were, and that touch does not split anything."
         }
       ]
     },

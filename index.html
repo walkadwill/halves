@@ -150,6 +150,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gshow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
 .gshow input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 #keep { position: fixed; inset: 0; z-index: 6; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
+#demoTip { position: fixed; z-index: 9; left: 50%; transform: translateX(-50%); bottom: calc(70px + env(safe-area-inset-bottom, 0px)); font: 600 13px/1 var(--ui); color: var(--ink); background: rgba(0,0,0,0.55); border-radius: 999px; padding: 10px 16px; pointer-events: none; transition: opacity 1.2s; }
 #update { position: fixed; z-index: 10; left: 50%; transform: translateX(-50%); top: calc(12px + env(safe-area-inset-top, 0px)); font: 600 13px/1 var(--ui); color: var(--night); background: var(--ink); border: 0; border-radius: 999px; padding: 11px 16px; box-shadow: 0 6px 24px rgba(0,0,0,0.35); cursor: pointer; }
 #keep { justify-content: flex-start; overflow-y: auto; padding-top: calc(20px + env(safe-area-inset-top, 0px)); }
 #keep h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); }
@@ -264,6 +265,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div class="row">
       <button class="t" id="keepBtn" type="button">Share or keep</button>
       <button class="t" id="clear" type="button">Clear</button>
+      <button class="t" id="demoBtn" type="button">▶ Play by itself</button>
     </div>
     <h2>Settings</h2>
     <div class="row"><button class="t reset" id="resetAll" type="button">Reset all settings</button><span class="small">Look, sound and drawing back to how Halves starts. Your picture stays.</span></div>
@@ -355,6 +357,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <label class="gshow"><input type="checkbox" id="gShow" checked> Show this guide when Halves opens</label>
   </div>
 </div>
+<div id="demoTip" hidden>Playing by itself · touch to take over</div>
 <button id="update" type="button" hidden>New version ready · Tap to update</button>
 <div id="keep" hidden role="dialog" aria-label="Share your picture">
   <h2>Share your picture</h2>
@@ -371,7 +374,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "24.5.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "25.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -1477,6 +1480,77 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     saveSoon();
   }
   $("surprise").onclick = surprise;
+
+  // ---------- Play by itself: Halves draws on its own, a fresh picture each cycle; any touch hands it back ----------
+  let demo = false, demoRun = 0, demoKeep = null, demoUndo = null, demoLock = null;
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function demoWait(ms, run) {                         // pauses while the app is hidden; stops at once when the demo ends
+    const end = performance.now() + ms;
+    while (performance.now() < end || document.hidden) { if (run !== demoRun) throw 0; await sleep(document.hidden ? 400 : Math.min(120, Math.max(10, end - performance.now()))); }
+    if (run !== demoRun) throw 0;
+  }
+  const fake = (type, id, x, y) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, buttons: type === "pointerup" ? 0 : 1 }));
+  async function demoTap(x, y, run, hold = 0) { fake("pointerdown", 901, x, y); await demoWait(hold || 40, run); fake("pointerup", 901, x, y); }
+  async function demoDrag(pts, run) {
+    fake("pointerdown", 902, ...pts[0]);
+    for (const p of pts.slice(1)) { await demoWait(16, run); fake("pointermove", 902, ...p); }
+    fake("pointerup", 902, ...pts[pts.length - 1]);
+  }
+  function demoCycleSetup() {
+    roots = new Map(); grown = 0; WR = 0; undoStack = [];
+    surprise(); groove = true; setBeat(beat);               // a new look and sound every cycle, always with the groove
+    const f = fitCam(); setCam(f.z, f.x, f.y); syncUi(); rebuildBase(); draw(); closeSheets();
+  }
+  async function demoLoop(run) {
+    const r = cv.getBoundingClientRect(), rnd = Math.random, gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
+    const cx = i => r.left + OX + (i + 0.5) * L, cy = j => r.top + OY + (j + 0.5) * L;
+    while (run === demoRun) {
+      demoCycleSetup();
+      await demoWait(900, run);
+      const cells = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push([cx(i), cy(j)]);
+      for (const c of cells) { await demoTap(...c, run); await demoWait(260, run); }          // lay the big shapes
+      const foci = Array.from({ length: 2 + Math.floor(rnd() * 2) }, () => [r.left + r.width * (0.15 + rnd() * 0.7), r.top + r.height * (0.12 + rnd() * 0.76)]);
+      for (let step = 0; step < 70; step++) {                // clusters of detail beside calm areas
+        const [fx, fy] = foci[step % foci.length], spread = Math.max(18, L * (1 - step / 80));
+        await demoTap(fx + gauss() * spread, fy + gauss() * spread, run);
+        await demoWait(240 + rnd() * 260, run);
+        if (step === 30 || step === 55) {                    // now and then a river of tiny shapes
+          const y0 = r.top + r.height * (0.2 + rnd() * 0.6), pts = [];
+          for (let t = 0; t <= 1; t += 0.025) pts.push([r.left + r.width * (0.05 + t * 0.9), y0 + Math.sin(t * 7 + rnd()) * r.height * 0.12]);
+          await demoDrag(pts, run); await demoWait(700, run);
+        }
+        if (step === 45) { await demoTap(fx + gauss() * spread, fy + gauss() * spread, run, 900); await demoWait(500, run); }   // gather a group back
+      }
+      await demoWait(9000, run);                              // let it play and be looked at
+    }
+  }
+  function demoTip() { const t = $("demoTip"); t.hidden = false; t.style.opacity = "1"; setTimeout(() => { t.style.opacity = "0"; }, 3500); setTimeout(() => { t.hidden = true; }, 5000); }
+  async function startDemo() {
+    if (demo) return;
+    saveNow();                                               // your picture is safe on the device before anything changes
+    demoKeep = JSON.stringify(snapshot()); demoUndo = undoStack;
+    demo = true; const run = ++demoRun;
+    closeSheets(); demoTip();
+    if (soundOn) { try { ensureAudio(); } catch (err) { report(err); } }
+    try { demoLock = await navigator.wakeLock?.request("screen"); } catch {}
+    demoLoop(run).catch(err => { if (err !== 0) report(err); });
+  }
+  function stopDemo() {
+    if (!demo) return;
+    demo = false; demoRun++;
+    try { demoLock?.release(); } catch {} demoLock = null;
+    $("demoTip").hidden = true;
+    for (const id of [901, 902]) strokes.delete(id);
+    try { applyState(JSON.parse(demoKeep)); } catch (err) { report(err); }
+    undoStack = demoUndo || []; demoKeep = null;
+    rebuildBase(); draw();
+  }
+  $("demoBtn").onclick = startDemo;
+  for (const t of ["pointerdown", "keydown", "wheel"]) addEventListener(t, e => {   // a real touch, key or wheel takes the picture back
+    if (!demo || !e.isTrusted) return;
+    e.stopPropagation(); e.preventDefault(); stopDemo();
+  }, { capture: true, passive: false });
+  window.__halvesDemo = { start: startDemo, stop: stopDemo, on: () => demo };
   function beatUi() {
     const nm = BEATS[beat];
     $("beatRow").hidden = !beat; $("beatNote").hidden = !beat;
@@ -2024,6 +2098,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
   function start(data) {
     loadPhotoPalette(); loadMine();
+    applyState(data);
+    if (guideWanted()) openGuide();
+  }
+  function applyState(data) {
     if (data && Array.isArray(data.photo) && data.photo.length >= 2) setPhotoPalette(data.photo, false);
     if (data && Array.isArray(data.roots)) {
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }).concat(data.roots.filter(([k]) => k.includes(":")).map(([k, o]) => [k, de(o)])));
@@ -2036,7 +2114,6 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
-    if (guideWanted()) openGuide();
   }
   const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth, bLines, bCut }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
@@ -2045,6 +2122,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   let saveTimer = 0, lastSaved = "";
   function saveNow() {
     clearTimeout(saveTimer); saveTimer = 0;
+    if (demo) return;                                        // the demo never overwrites your own picture
     try { const s = JSON.stringify(snapshot()); if (s !== lastSaved) { localStorage.setItem(STATE_KEY, s); lastSaved = s; } } catch {}
   }
   const saveSoon = () => { if (!saveTimer) saveTimer = setTimeout(saveNow, 800); };
