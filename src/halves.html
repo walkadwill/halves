@@ -355,7 +355,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "25.1.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "25.2.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -1835,13 +1835,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const GUIDE = [
     { t: "Pick your colours", b: "Everything in Halves starts with colour. Tap a palette and your picture changes straight away. Under the gear you can make your own on a colour wheel, paste colour codes, or take colours from a photo.", a: gPal },
     { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.", a: () => dot(colours()[0], 64) + dot(colours()[3], 64) },
-    { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.",
+    { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches, or tap with two fingers to split two at once. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.",
       a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
     { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
-    { t: "Settings live under the gear", b: "Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: circle, square, rounded or quilt. Sound: beat, scale and voice. Draw: split, recolour, carve and more.", a: () => "⚙︎" },
+    { t: "Settings live under the gear", b: "Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: the look of every shape and the spacing between them. Sound: beat, scale and voice. Draw: split, recolour, carve and more. Stuck for ideas? 🎲 Surprise me at the top picks a whole new look and sound.", a: () => "⚙︎" },
+    { t: "Seven shapes", b: "Circle, Square, Rounded, Quilt, Tiles (a shape set in each square), Nested (shapes inside shapes) and Blocks (each tap cuts a block in two, Mondrian style). Each picks its best spacing, from an even gap to a hairline to none. Swap any time; your picture redraws.", a: () => `<span class="gcards" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[0, 4, 5, 6].map(i => `<span class="card"><canvas style="aspect-ratio:1" data-gshape="${i}"></canvas>${SHAPES[i]}</span>`).join("")}</span>` },
     { t: "Recolour instead of split", b: "Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
       a: () => dot(colours()[1], 56) + "→" + dot(colours()[4], 56) },
+    { t: "Take away as well as add", b: "Carve (in Tap and swipe behaviour) cuts shapes away so the background shows through. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.", a: () => dot(colours()[2], 56) + "⌫" },
     { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.", a: () => "♪" },
+    { t: "Share it, or let it play", b: "In the Draw tab, Share or keep sends your picture as a still, a time-lapse GIF of it building, a video with your groove, or a sound clip. ▶ Play by itself lets Halves draw on its own, a new look every cycle; touch the screen and your picture comes back.", a: () => "▶" },
   ];
   let gi = 0;
   const gShowKey = "halves.guide";
@@ -1849,7 +1852,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function renderGuide() {
     const s = GUIDE[gi];
     $("gTitle").textContent = s.t; $("gBody").textContent = s.b; $("gArt").innerHTML = s.a();
-    requestAnimationFrame(() => document.querySelectorAll("#gArt canvas[data-gcard]").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.gcard, shape)));
+    requestAnimationFrame(() => { document.querySelectorAll("#gArt canvas[data-gcard]").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.gcard, shape)); document.querySelectorAll("#gArt canvas[data-gshape]").forEach(c => paintSample(c, +c.dataset.gshape === 6 ? BTILE : TILE, 2, 2, pal, +c.dataset.gshape)); });
     $("gDots").innerHTML = GUIDE.map((_, i) => `<span class="${i === gi ? "on" : ""}"></span>`).join("");
     $("gBack").disabled = gi === 0;
     $("gNext").textContent = gi === GUIDE.length - 1 ? "Start" : "Next";

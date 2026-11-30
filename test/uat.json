@@ -1,5 +1,5 @@
 {
-  "version": "25.1.0",
+  "version": "25.2.0",
   "areas": [
     {
       "name": "Install and update",
@@ -538,7 +538,7 @@
             "Close and reopen Halves.",
             "Tap ⓘ → Show the guide."
           ],
-          "expect": "The first step is “Pick your colours”, with seven palette cards that each show a little Halves picture: tapping one changes your picture straight away. After unticking, the guide no longer opens at start, but Show the guide brings it back."
+          "expect": "The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. After unticking, the guide no longer opens at start, but Show the guide brings it back."
         },
         {
           "id": "H2",
