@@ -68,7 +68,7 @@ Each of these was drawn by the app itself, one tap at a time.
 | Tab | What's in it |
 |---|---|
 | **Colour** | Palette cards, each a little Halves picture painted in that palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale · **＋ Make your own** on a colour wheel, or paste colour codes from Adobe Color, Coolors or any palette site · From a photo (live camera, a photo, or one of your last five) · Background, including your own colour · Shading: Flat, Subtle, Rich · Reset look |
-| **Shape** | Circle, Square, Rounded or Quilt, shown as picture tiles · the quilt options |
+| **Shape** | Circle, Square, Rounded or Quilt, shown as picture tiles · Spacing: Even (the same thin gap everywhere) or In proportion (wider gaps round bigger shapes) · the quilt options |
 | **Sound** | Sound on or off · Harmonic or Free · eight scales · four voices · pitch · groove · beat with 🎲 New pattern · Play in background · Reset sound |
 | **Draw** | Split, Recolour or Carve · Impermanence and its pace · colour of new shapes · Colour hold · Edge guard · Keep picture · Clear · Reset all settings |
 
@@ -109,7 +109,7 @@ Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/ha
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
-- **21** · From the first full test run: a proper chord progression for every scale, a clean fade when you leave, clearer beat buttons, Impermanence paces you can tell apart, a fixed gap between shapes, your own background colour, black quilt seams, two-finger taps, steadier rotation, and the tester card on iPhone
+- **21** · From the first full test run: a proper chord progression for every scale, a clean fade when you leave, clearer beat buttons, Impermanence paces you can tell apart, a fixed gap between shapes, your own background colour, black quilt seams, two-finger taps, steadier rotation, and the tester card on iPhone; 21.1 adds Spacing, Even or In proportion
 - **20** · Tester card: the checklist inside the app, so testing needs no app switching
 - **19** · Colour first: palette cards, make your own palette on a colour wheel or from pasted colour codes, tabs reordered to Colour · Shape · Sound · Draw; a Trap beat and a beat generator
 - **18** · 🎲 Surprise me; 18.1 and 18.2 credit Saturation by name; 18.3 drops quilt prints for solid fabrics

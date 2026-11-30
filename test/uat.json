@@ -1,5 +1,5 @@
 {
-  "version": "21.0.0",
+  "version": "21.1.0",
   "areas": [
     {
       "name": "Install and update",
@@ -215,9 +215,10 @@
           "id": "D4",
           "title": "Shape tiles",
           "steps": [
-            "Shape tab: tap Circle, Square, Rounded and Quilt."
+            "Shape tab: tap Circle, Square, Rounded and Quilt.",
+            "Under Spacing, switch between Even and In proportion."
           ],
-          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. The gap between shapes is the same small gap whatever their size, big discs and small ones alike."
+          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. Spacing Even (the default) gives the same thin gap between every shape; In proportion gives big shapes wide gaps and small ones narrow gaps. The picture and the tiles change straight away, and the choice stays after reopening."
         },
         {
           "id": "D5",
