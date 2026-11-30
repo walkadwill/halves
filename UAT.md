@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 20.0.0)
+# Halves · user acceptance test (version 21.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,9 +8,9 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 20.0.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 21.0.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
-| A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too). | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. |
+| A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
 ## Drawing
 
@@ -20,9 +20,9 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | B2 | Split a shape | 1. Tap a big shape.<br>2. Tap one of the new shapes, and keep going. | Each tap splits a shape into four smaller ones, each half as wide. After about eight sizes the dots stop splitting. |
 | B3 | Swipe to split many | 1. Drag a finger slowly across several shapes. | Every shape the finger crosses splits. |
 | B4 | Undo the last move | 1. Make a tap or swipe.<br>2. Tap the ↩ arrow at the bottom centre.<br>3. Look for the arrow again. | Only the last tap or swipe is undone. The arrow then disappears until your next move. |
-| B5 | Turn the device | 1. Draw something.<br>2. Turn the phone or iPad sideways, then back. | Sideways, the rows become columns (for example four across and two down on a phone). The picture is kept, not lost. |
-| B6 | Several fingers | 1. Tap two shapes at the same time with two fingers. | Both shapes split. |
-| B7 | Back swipe from the edge (Edge guard) | 1. Draw something.<br>2. Swipe from the very left or right edge of the screen toward the middle, like the back gesture.<br>3. ⚙ → Draw → turn Edge guard off and try again, then turn it back on. | With Edge guard on, Halves stays open with the picture intact. With it off, a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all. |
+| B5 | Turn the device | 1. Draw something.<br>2. Turn the phone or iPad sideways, then back. | Sideways, the rows become columns (four across and two down on most phones), with the same number of columns as there were rows. No new empty column appears; there may be plain margins either side. The picture is kept. |
+| B6 | Several fingers | 1. Tap two different shapes with two fingers at the same moment, without moving them.<br>2. Then put two fingers down and spread them apart. | The quick two-finger tap splits both shapes, and one ↩︎ undoes both. Spreading the fingers zooms, and nothing splits. |
+| B7 | Back swipe from the edge (Edge guard) | 1. Draw something.<br>2. Swipe from the very left or right edge of the screen toward the middle, like the back gesture.<br>3. ⚙ → Draw → turn Edge guard off and try again, then turn it back on. | With Edge guard on, a back swipe leaves Halves open with the picture intact (do it twice, with a tap in between). With it off, a back swipe may leave the page (autosave brings the picture back). No web page can block the swipe up to the home screen, so that still leaves Halves. On the iPhone or iPad home-screen app there is no back swipe at all. |
 | B8 | Folding phone | 1. On a Galaxy Z Fold or Flip, draw on one screen.<br>2. Fold or unfold to the other screen, then back. | The grid adapts to each screen shape. Shapes that do not fit the other screen reappear when you go back, nothing is lost. |
 
 ## Draw tab (⚙ → Draw)
@@ -39,11 +39,11 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| D1 | Colour comes first | 1. Open ⚙. | The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, only lightly dimmed. |
+| D1 | Colour comes first | 1. Open ⚙. | The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, lightly dimmed but easy to see. |
 | D2 | Palette cards | 1. Look at the palette cards, then tap a few: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale. | Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline. |
 | D3 | Shading | 1. Colour tab: pick Rich, then split some shapes.<br>2. Pick Flat and split some more. | Rich gives many shades of each colour. Flat uses exactly the palette colours. The palette cards update to match. |
-| D4 | Shape tiles | 1. Shape tab: tap Circle, Square, Rounded and Quilt. | Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. |
-| D5 | Background | 1. Colour tab: try each background, including Stone and White. | The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible. |
+| D4 | Shape tiles | 1. Shape tab: tap Circle, Square, Rounded and Quilt. | Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. The gap between shapes is the same small gap whatever their size, big discs and small ones alike. |
+| D5 | Background | 1. Colour tab: try each background, including Stone and White.<br>2. Tap the rainbow swatch at the end of the backgrounds and pick any colour. | The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible. The rainbow swatch opens the phone's colour picker; your colour becomes the background, and it is still there after reopening. |
 | D6 | Make your own on the wheel | 1. Colour tab: tap ＋ Make your own.<br>2. Tap a swatch, then drag on the colour wheel. Move the slider.<br>3. Tap Save palette. | The swatch and the preview change as you drag; the slider makes it lighter or darker. After saving, a “Mine 1” card appears, is chosen, and your picture uses it. |
 | D7 | Paste colour codes | 1. Copy a palette's codes from Adobe Color or Coolors (for example #264653 #2A9D8F #E9C46A #F4A261 #E76F51).<br>2. ＋ Make your own, paste into the box, Save. | The swatches take the pasted colours in order. Any other text around the codes is ignored. |
 | D8 | Edit and delete your palette | 1. Choose a Mine card. Tap Edit this palette, change a colour, Save.<br>2. Tap Delete, then tap again. | Edit changes that card and the picture. Delete removes the card and goes back to Mosaic. Your palettes survive closing and reopening Halves. |
@@ -65,7 +65,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | F1 | Turn on Quilt | 1. ⚙ → Shape → Quilt. | Every shape becomes a pieced quilt block. A Quilt section with more options appears below Shape. |
 | F2 | Block types | 1. Try Quartered circle, Drunkard's Path and Half-square triangles. | Quartered circle shows four-part circles on four-part squares. Drunkard's Path shows quarter-circle arcs in corners. Half-square triangles show pinwheels. |
 | F3 | Fabric mix and value | 1. Try Scrappy, Controlled and Two-colour.<br>2. Try Light on dark, Dark on light and Mixed. | Scrappy uses many fabrics, Controlled fewer, Two-colour only two. Value swaps which pieces are light and which are dark. Each option responds straight away, even on a detailed quilt; on a very detailed one the blocks repaint over a moment rather than freezing the screen. |
-| F4 | Lines and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. No piece ever shows dots or stripes. A coloured border appears around the quilt. |
+| F4 | Lines and binding | 1. Try quilting lines None, Grid and Echo.<br>2. Pick a binding colour. | Grid adds stitched crosses, Echo stitched rings. No piece ever shows dots or stripes. A coloured border appears around the quilt. Quilting lines include Black seams: a thin solid black line round every piece. |
 | F5 | Splitting in Quilt | 1. Tap and swipe on quilt blocks. | Blocks split into four smaller blocks, just like shapes, and each keeps its own fabrics when options change. |
 | F6 | Quilt options stay after switching tabs | 1. Open ⚙︎ → Shape and pick Quilt.<br>2. Switch to the Sound tab, then back to Shape. | The quilt options (block, fabric mix, value, lines, binding) are still shown under Shape. |
 
@@ -75,11 +75,11 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | G1 | Notes on tap | 1. Make sure the phone is not on silent and the volume is up.<br>2. On a fresh install, tap and split shapes. | Each new shape plays a soft bell note on the Japanese scale, with no groove until you switch it on. Big shapes are low, small ones high. |
 | G2 | Scale and voice | 1. ⚙ → Sound. Tap each Scale, then each Voice. | Each tap plays a short preview of that scale or voice. |
-| G3 | Harmonic and Free | 1. With Groove on, listen for 20 seconds in Harmonic.<br>2. Switch to Free and listen again. | Harmonic sounds consonant, as one chord at a time. Free lets notes clash. |
+| G3 | Harmonic and Free | 1. With Groove on, listen for 20 seconds in Harmonic.<br>2. Switch to Free and listen again. | Harmonic: the groove moves slowly through four chords that belong together, a new chord every two bars, never a clash. Switching scale plays the scale's first two chords. Free lets notes clash. |
 | G4 | Beats | 1. ⚙ → Sound → Beat: try Liquid DnB, Prog Breaks and Trap. | Picking a beat switches the groove on and the drums start within a second. Trap is slower and heavy: a deep 808 bass, a clap and rolling hi-hats. |
-| H10 | Beat generator | 1. With a beat on, tap 🎲 New pattern a few times.<br>2. Tap Classic.<br>3. Close and reopen Halves. | Each tap gives a different drum pattern in the same style, and the note shows its number. Classic brings back the original. The last pattern you chose is still there after reopening. |
+| H10 | Beat generator | 1. Pick a beat, for example Trap.<br>2. Tap 🎲 New Trap pattern a few times.<br>3. Tap ↺ Original Trap.<br>4. Close and reopen Halves. | The buttons name the beat you picked. The line under them says whether the original beat or a new pattern (with its number) is playing. ↺ Original is greyed out while the original plays. The last pattern you chose is still there after reopening. |
 | G5 | Pitch | 1. Pick Lower, tap shapes. Pick Higher, tap shapes. | Everything plays an octave lower, then an octave higher. |
-| G6 | Leaving the app | 1. With sound playing, switch to another app, then come back.<br>2. Turn on Play in background and repeat. | Off: the music fades and pauses, then resumes when you return. On: it keeps playing (iPhone and iPad may still pause it). |
+| G6 | Leaving the app | 1. With sound playing, switch to another app, then come back.<br>2. Turn on Play in background and repeat. | Off: the music fades out over about a second and pauses; coming back, it fades in and carries on, with no doubled notes or beats. On: it keeps playing (iPhone and iPad may still pause it). |
 | G7 | Sound off | 1. Tap Sound on to switch it off, then tap shapes. | Silence. |
 | G9 | iPhone with the silent switch on | 1. On an iPhone, flip the ring/silent switch to silent (orange showing).<br>2. Turn the volume up, open Halves and tap a few shapes.<br>3. Try it in Safari and in Chrome. | You hear the notes even on silent. Turning Sound off in ⚙︎ stops them. |
 | G10 | Busy drawing stays clean | 1. Sound tab: Bells, Japanese, groove on, beat Prog Breaks.<br>2. On a detailed picture, drag fast across the screen several times. | Notes follow your finger closely, with no crackle, distortion or growing delay. A very fast drag thins the notes rather than stacking them up. |
@@ -88,7 +88,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | The first step is “Pick your colours”: tapping a palette there changes your picture straight away. Six cards. After unticking, it no longer opens at start, but Show the guide brings it back. |
+| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | The first step is “Pick your colours”, with seven palette cards that each show a little Halves picture: tapping one changes your picture straight away. After unticking, the guide no longer opens at start, but Show the guide brings it back. |
 | H2 | Autosave | 1. Draw something and change a few settings.<br>2. Close Halves completely (swipe it away), then reopen. | The picture and your settings are exactly as you left them. |
 | H3 | Update banner (next release) | 1. When Adam publishes a newer version, open Halves with internet. | A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number. |
 
@@ -122,5 +122,5 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | S3 | Fill a hole | 1. Switch back to Split.<br>2. Tap a carved hole. | A shape grows back into the hole. |
 | S4 | Gather | 1. On a split area, press and hold a small shape for about half a second without moving. | Its group folds back into the bigger shape it came from, with a soft note (and a small buzz on phones that support it). Keep holding and drag to gather more. Undo brings the group back. |
 | S5 | Impermanence | 1. ⚙︎ → Draw → Impermanence on, speed Breath.<br>2. Make a detailed picture and leave part of it alone for a minute. | Untouched detail folds back into bigger shapes, smallest first, with soft low notes. Areas you keep tapping stay detailed. Shapes never fold below the first big ones. |
-| S6 | Impermanence speeds | 1. Try Tide and Seasons. | Tide fades over a few minutes; Seasons over hours, so the picture has changed when you come back later. |
+| S6 | Impermanence speeds | 1. ⚙ → Draw → Impermanence on. Try Breath, then Tide, then Seasons, reading the lines under the buttons.<br>2. Draw something, leave it alone, and watch. | Each pace explains itself. A live line says when the next fold comes or that folding is under way. Breath calms most of the picture within about a minute; Tide folds a little every few seconds after a minute's wait; Seasons waits half an hour and then folds one group every minute and a half. |
 | S7 | Subtract survives | 1. Carve some holes and turn Impermanence on.<br>2. Close Halves fully and reopen. | Holes, the Carve mode and the Impermanence setting all come back. |

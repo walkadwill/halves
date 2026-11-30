@@ -35,7 +35,7 @@ Each of these was drawn by the app itself, one tap at a time.
 ### Split
 
 - **Tap empty space** to place a big shape. Two fit across and the rows fill the screen: four on most phones, three on an iPad, two on near-square folding screens.
-- **Tap a shape** to split it into four. **Drag** to split everything your finger crosses.
+- **Tap a shape** to split it into four. **Drag** to split everything your finger crosses. Tap with two fingers at once to split two shapes.
 - **↩︎** (bottom centre) undoes your last tap or stroke.
 
 ### Zoom and grow
@@ -54,12 +54,12 @@ Each of these was drawn by the app itself, one tap at a time.
 
 - **Carve** (Draw tab) turns a tap into a cut: shapes you touch disappear and the background shows through. Back in Split, tap a hole to fill it.
 - **Press and hold** in any mode to gather a group back into the shape it came from. Keep holding and drag to gather more.
-- **Impermanence** (Draw tab) lets untended detail slowly fold back into calm shapes, smallest first. Whatever you keep touching stays. Three paces: **Breath** (about a minute), **Tide** (a few minutes) and **Seasons** (hours, so the picture has changed when you come back).
+- **Impermanence** (Draw tab) lets untended detail slowly fold back into calm shapes, smallest first. Whatever you keep touching stays. Three paces: **Breath** (most of the picture calms within about a minute), **Tide** (after a minute alone, a little folds back every few seconds over 10 to 20 minutes) and **Seasons** (after half an hour alone, one group every minute and a half, so the picture has changed when you come back). A line under the paces says when the next fold comes.
 
 ### Recolour and quilt
 
 - **Recolour** (Draw tab) changes colours without splitting. **Colour hold** makes every split keep its parent's colour.
-- **Quilt** (Shape tab) turns every shape into a pieced block, with its own options: block (Quartered circle, Drunkard's Path, Half-square triangles), fabric mix (Scrappy, Controlled, Two-colour), value (Light on dark, Dark on light, Mixed), quilting lines (None, Grid, Echo) and binding. Every piece is a solid colour.
+- **Quilt** (Shape tab) turns every shape into a pieced block, with its own options: block (Quartered circle, Drunkard's Path, Half-square triangles), fabric mix (Scrappy, Controlled, Two-colour), value (Light on dark, Dark on light, Mixed), quilting lines (None, Grid, Echo, Black seams) and binding. Every piece is a solid colour.
 
 ## Settings
 
@@ -67,7 +67,7 @@ Each of these was drawn by the app itself, one tap at a time.
 
 | Tab | What's in it |
 |---|---|
-| **Colour** | Palette cards, each a little Halves picture painted in that palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale · **＋ Make your own** on a colour wheel, or paste colour codes from Adobe Color, Coolors or any palette site · From a photo (live camera, a photo, or one of your last five) · Background · Shading: Flat, Subtle, Rich · Reset look |
+| **Colour** | Palette cards, each a little Halves picture painted in that palette: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale · **＋ Make your own** on a colour wheel, or paste colour codes from Adobe Color, Coolors or any palette site · From a photo (live camera, a photo, or one of your last five) · Background, including your own colour · Shading: Flat, Subtle, Rich · Reset look |
 | **Shape** | Circle, Square, Rounded or Quilt, shown as picture tiles · the quilt options |
 | **Sound** | Sound on or off · Harmonic or Free · eight scales · four voices · pitch · groove · beat with 🎲 New pattern · Play in background · Reset sound |
 | **Draw** | Split, Recolour or Carve · Impermanence and its pace · colour of new shapes · Colour hold · Edge guard · Keep picture · Clear · Reset all settings |
@@ -83,9 +83,9 @@ The guide that opens at the start begins with **Pick your colours**, because eve
 
 Size sets the octave and colour picks the note from the chosen scale: Pentatonic, Minor, Tonic, Dorian, Japanese, Hirajoshi, Egyptian or Hijaz, played on Pad, Pluck, Bells or Arpeggio. Halves starts on Bells in the Japanese scale.
 
-In **Harmonic** mode the groove plays one chord at a time, built inside the scale and rooted on the picture's leading colours, and every note (taps included) snaps to it, so nothing clashes. Big shapes carry the bass, middle sizes the chord pad, small ones the plucks, and the dust a shimmer. **Free** mode lets every note keep its own pitch. Carving, gathering and weathering answer with soft low notes.
+In **Harmonic** mode the groove moves slowly through a four-chord progression written for each scale (Am, F, C, G in Minor; Am, F, B♭, Am in Japanese), a new chord every two bars, and every note (taps included) snaps to the chord, so nothing clashes. Big shapes carry the bass, middle sizes the chord pad, small ones the plucks, and the dust a shimmer. **Free** mode lets every note keep its own pitch. Carving, gathering and weathering answer with soft low notes.
 
-**Beat** adds synthesised drums: Liquid DnB (174 bpm two-step, pads at half time), Prog Breaks (130 bpm) or Trap (140 bpm, half-time clap, rolling hi-hats and an 808 bass that follows the chords). **🎲 New pattern** writes a fresh drum pattern in the chosen style; Classic brings back the original. **Pitch** shifts everything an octave lower or higher. With **Play in background** off, the music fades and pauses when Halves is hidden.
+**Beat** adds synthesised drums: Liquid DnB (174 bpm two-step, pads at half time), Prog Breaks (130 bpm) or Trap (140 bpm, half-time clap, rolling hi-hats and an 808 bass that follows the chords). **🎲 New pattern** writes a fresh drum pattern in the chosen style, and **↺ Original** brings back the standard one; the line under the buttons says which is playing. **Pitch** shifts everything an octave lower or higher. With **Play in background** off, the music fades and pauses when Halves is hidden.
 
 Everything is synthesised in the browser with the Web Audio API; there are no sound files. On iPhone the sound plays even with the silent switch on, and on phones the engine caps how many notes ring at once so busy drawing stays clean.
 
@@ -103,12 +103,13 @@ Settled shapes are painted once onto a background layer and only shapes still gr
 
 [`uat.html`](https://walkadwill.github.io/halves/uat.html) is a user acceptance test anyone can run on their own phone: tick Pass, Fail or Skip for each case, add notes, and copy the results.
 
-Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/halves/?test) and the same checklist sits as a small card at the top of the app: read the case, try it, tap Pass, Fail or Skip, and swipe to the next. Shrink the card with –, copy results from ⋯, and end testing there when you're done. The card stays on, home-screen app included, until you end it, and its marks show up on the tester page too.
+Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/halves/?test) and the same checklist sits as a small card at the top of the app: read the case, try it, tap Pass, Fail or Skip, and swipe to the next. Shrink the card with –, copy results from ⋯, and end testing there when you're done. The card stays on, home-screen app included, until you end it, and its marks show up on the tester page too. On an iPhone or iPad home-screen app, which keeps its own storage, tap ⓘ and then the version number five times to turn the card on or off.
 
 ## Versions
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
 
+- **21** · From the first full test run: a proper chord progression for every scale, a clean fade when you leave, clearer beat buttons, Impermanence paces you can tell apart, a fixed gap between shapes, your own background colour, black quilt seams, two-finger taps, steadier rotation, and the tester card on iPhone
 - **20** · Tester card: the checklist inside the app, so testing needs no app switching
 - **19** · Colour first: palette cards, make your own palette on a colour wheel or from pasted colour codes, tabs reordered to Colour · Shape · Sound · Draw; a Trap beat and a beat generator
 - **18** · 🎲 Surprise me; 18.1 and 18.2 credit Saturation by name; 18.3 drops quilt prints for solid fabrics

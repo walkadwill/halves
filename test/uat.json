@@ -1,5 +1,5 @@
 {
-  "version": "20.0.0",
+  "version": "21.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -47,9 +47,10 @@
             "Read the case at the top, do it in the app, then tap Pass, Fail or Skip.",
             "Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.",
             "Tap ⋯, add your name and phone, then Copy results.",
-            "Close Halves and open it again (the home-screen icon too)."
+            "Close Halves and open it again (the home-screen icon too).",
+            "On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times."
           ],
-          "expect": "The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice."
+          "expect": "The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads)."
         }
       ]
     },
@@ -99,15 +100,16 @@
             "Draw something.",
             "Turn the phone or iPad sideways, then back."
           ],
-          "expect": "Sideways, the rows become columns (for example four across and two down on a phone). The picture is kept, not lost."
+          "expect": "Sideways, the rows become columns (four across and two down on most phones), with the same number of columns as there were rows. No new empty column appears; there may be plain margins either side. The picture is kept."
         },
         {
           "id": "B6",
           "title": "Several fingers",
           "steps": [
-            "Tap two shapes at the same time with two fingers."
+            "Tap two different shapes with two fingers at the same moment, without moving them.",
+            "Then put two fingers down and spread them apart."
           ],
-          "expect": "Both shapes split."
+          "expect": "The quick two-finger tap splits both shapes, and one ↩︎ undoes both. Spreading the fingers zooms, and nothing splits."
         },
         {
           "id": "B7",
@@ -117,7 +119,7 @@
             "Swipe from the very left or right edge of the screen toward the middle, like the back gesture.",
             "⚙ → Draw → turn Edge guard off and try again, then turn it back on."
           ],
-          "expect": "With Edge guard on, Halves stays open with the picture intact. With it off, a back swipe may leave the page (autosave brings the picture back when you return). On the iPhone or iPad home-screen app there is no back swipe at all."
+          "expect": "With Edge guard on, a back swipe leaves Halves open with the picture intact (do it twice, with a tap in between). With it off, a back swipe may leave the page (autosave brings the picture back). No web page can block the swipe up to the home screen, so that still leaves Halves. On the iPhone or iPad home-screen app there is no back swipe at all."
         },
         {
           "id": "B8",
@@ -190,7 +192,7 @@
           "steps": [
             "Open ⚙."
           ],
-          "expect": "The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, only lightly dimmed."
+          "expect": "The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, lightly dimmed but easy to see."
         },
         {
           "id": "D2",
@@ -215,15 +217,16 @@
           "steps": [
             "Shape tab: tap Circle, Square, Rounded and Quilt."
           ],
-          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt."
+          "expect": "Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. The gap between shapes is the same small gap whatever their size, big discs and small ones alike."
         },
         {
           "id": "D5",
           "title": "Background",
           "steps": [
-            "Colour tab: try each background, including Stone and White."
+            "Colour tab: try each background, including Stone and White.",
+            "Tap the rainbow swatch at the end of the backgrounds and pick any colour."
           ],
-          "expect": "The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible."
+          "expect": "The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible. The rainbow swatch opens the phone's colour picker; your colour becomes the background, and it is still there after reopening."
         },
         {
           "id": "D6",
@@ -340,7 +343,7 @@
             "Try quilting lines None, Grid and Echo.",
             "Pick a binding colour."
           ],
-          "expect": "Grid adds stitched crosses, Echo stitched rings. No piece ever shows dots or stripes. A coloured border appears around the quilt."
+          "expect": "Grid adds stitched crosses, Echo stitched rings. No piece ever shows dots or stripes. A coloured border appears around the quilt. Quilting lines include Black seams: a thin solid black line round every piece."
         },
         {
           "id": "F5",
@@ -388,7 +391,7 @@
             "With Groove on, listen for 20 seconds in Harmonic.",
             "Switch to Free and listen again."
           ],
-          "expect": "Harmonic sounds consonant, as one chord at a time. Free lets notes clash."
+          "expect": "Harmonic: the groove moves slowly through four chords that belong together, a new chord every two bars, never a clash. Switching scale plays the scale's first two chords. Free lets notes clash."
         },
         {
           "id": "G4",
@@ -402,11 +405,12 @@
           "id": "H10",
           "title": "Beat generator",
           "steps": [
-            "With a beat on, tap 🎲 New pattern a few times.",
-            "Tap Classic.",
+            "Pick a beat, for example Trap.",
+            "Tap 🎲 New Trap pattern a few times.",
+            "Tap ↺ Original Trap.",
             "Close and reopen Halves."
           ],
-          "expect": "Each tap gives a different drum pattern in the same style, and the note shows its number. Classic brings back the original. The last pattern you chose is still there after reopening."
+          "expect": "The buttons name the beat you picked. The line under them says whether the original beat or a new pattern (with its number) is playing. ↺ Original is greyed out while the original plays. The last pattern you chose is still there after reopening."
         },
         {
           "id": "G5",
@@ -423,7 +427,7 @@
             "With sound playing, switch to another app, then come back.",
             "Turn on Play in background and repeat."
           ],
-          "expect": "Off: the music fades and pauses, then resumes when you return. On: it keeps playing (iPhone and iPad may still pause it)."
+          "expect": "Off: the music fades out over about a second and pauses; coming back, it fades in and carries on, with no doubled notes or beats. On: it keeps playing (iPhone and iPad may still pause it)."
         },
         {
           "id": "G7",
@@ -466,7 +470,7 @@
             "Close and reopen Halves.",
             "Tap ⓘ → Show the guide."
           ],
-          "expect": "The first step is “Pick your colours”: tapping a palette there changes your picture straight away. Six cards. After unticking, it no longer opens at start, but Show the guide brings it back."
+          "expect": "The first step is “Pick your colours”, with seven palette cards that each show a little Halves picture: tapping one changes your picture straight away. After unticking, the guide no longer opens at start, but Show the guide brings it back."
         },
         {
           "id": "H2",
@@ -641,9 +645,10 @@
           "id": "S6",
           "title": "Impermanence speeds",
           "steps": [
-            "Try Tide and Seasons."
+            "⚙ → Draw → Impermanence on. Try Breath, then Tide, then Seasons, reading the lines under the buttons.",
+            "Draw something, leave it alone, and watch."
           ],
-          "expect": "Tide fades over a few minutes; Seasons over hours, so the picture has changed when you come back later."
+          "expect": "Each pace explains itself. A live line says when the next fold comes or that folding is under way. Breath calms most of the picture within about a minute; Tide folds a little every few seconds after a minute's wait; Seasons waits half an hour and then folds one group every minute and a half."
         },
         {
           "id": "S7",

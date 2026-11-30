@@ -47,6 +47,13 @@
   const ON = "halves.tester";
   try { if (/[?&]test\b/.test(location.search)) localStorage.setItem(ON, "on"); } catch {}
   let on = false; try { on = localStorage.getItem(ON) === "on"; } catch {}
+  let taps = [];
+  document.getElementById("verLabel")?.addEventListener("click", () => {
+    const now = Date.now(); taps = taps.filter(x => now - x < 2500).concat(now);
+    if (taps.length < 5) return;
+    try { if (on) localStorage.removeItem(ON); else localStorage.setItem(ON, "on"); } catch {}
+    location.reload();
+  });
   if (!on) return;
   const $ = id => document.getElementById(id), card = $("tcard");
   fetch("uat.json", { cache: "no-cache" }).then(r => r.json()).then(UAT => {
