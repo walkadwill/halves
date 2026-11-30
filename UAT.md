@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 22.0.0)
+# Halves · user acceptance test (version 23.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 22.0.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 23.0.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -43,13 +43,15 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | ID | Case | Steps | Expected |
 |---|---|---|---|
 | D1 | Colour comes first | 1. Open ⚙. | The Colour tab is open. Tabs read Colour · Shape · Sound · Draw. Your picture shows above the sheet, lightly dimmed but easy to see. |
-| D2 | Palette cards | 1. Look at the palette cards, then tap a few: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale. | Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline. |
+| D2 | Palette cards | 1. Look at the palette cards, then tap a few: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale. | Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline. There are nine palettes, including Shōwa (muted earth colours) and Op (bright op-art colours). |
 | D3 | Shading | 1. Colour tab: pick Rich, then split some shapes.<br>2. Pick Flat and split some more. | Rich gives many shades of each colour. Flat uses exactly the palette colours. The palette cards update to match. |
 | D4 | Shape tiles | 1. Shape tab: tap Circle, Square, Rounded and Quilt.<br>2. Under Spacing, switch between Even and In proportion. | Each tile is a little picture in your palette. Every shape in your picture redraws in the new form. Quilt options appear only for Quilt. Spacing Even (the default) gives the same thin gap between every shape; In proportion gives big shapes wide gaps and small ones narrow gaps. The picture and the tiles change straight away, and the choice stays after reopening. |
 | D5 | Background | 1. Colour tab: try each background, including Stone and White.<br>2. Tap the rainbow swatch at the end of the backgrounds and pick any colour. | The background changes, and so do the palette cards. On light backgrounds the corner icons turn dark so they stay visible. The rainbow swatch opens the phone's colour picker; your colour becomes the background, and it is still there after reopening. |
 | D6 | Make your own on the wheel | 1. Colour tab: tap ＋ Make your own.<br>2. Tap a swatch, then drag on the colour wheel. Move the slider.<br>3. Tap Save palette. | The swatch and the preview change as you drag; the slider makes it lighter or darker. After saving, a “Mine 1” card appears, is chosen, and your picture uses it. |
 | D7 | Paste colour codes | 1. Copy a palette's codes from Adobe Color or Coolors (for example #264653 #2A9D8F #E9C46A #F4A261 #E76F51).<br>2. ＋ Make your own, paste into the box, Save. | The swatches take the pasted colours in order. Any other text around the codes is ignored. |
 | D8 | Edit and delete your palette | 1. Choose a Mine card. Tap Edit this palette, change a colour, Save.<br>2. Tap Delete, then tap again. | Edit changes that card and the picture. Delete removes the card and goes back to Mosaic. Your palettes survive closing and reopening Halves. |
+| D9 | Tiles | 1. ⚙ → Shape → Tiles.<br>2. Under Inside each tile, try Circle, Square, Diamond and Mixed.<br>3. Split some shapes. | Every shape becomes a square tile with a circle, square or diamond inside it in a second palette colour (Mixed varies it per tile). Splits make smaller tiles, and each tile keeps its colours when the picture redraws. |
+| D10 | Nested | 1. ⚙ → Shape → Nested.<br>2. Switch Squares and Circles, then Two deep and Three deep. | Every shape is drawn as two or three squares (or circles) one inside the other, in different palette colours. The line under the options explains the idea. |
 
 ## Palette from a photo
 

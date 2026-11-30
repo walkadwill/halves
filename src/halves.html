@@ -74,7 +74,7 @@ button.t:disabled { opacity: 0.35; cursor: default; }
 .card[aria-pressed="true"] { border-color: var(--ink); box-shadow: 0 0 0 1px var(--ink); }
 .card.add { place-items: center; align-content: center; min-height: 96px; color: var(--muted); border-style: dashed; text-align: center; }
 .card.add b { font-size: 26px; font-weight: 400; color: var(--ink); }
-.tiles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+.tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .tiles .card { text-align: center; }
 .tiles .card canvas { aspect-ratio: 1; }
 .sw.own { position: relative; overflow: hidden; cursor: pointer; box-shadow: inset 0 0 0 1px rgba(255,255,255,0.18); }
@@ -194,6 +194,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <h2>Spacing</h2>
     <div class="row" id="spacing"></div>
     <p class="small" id="spacingHint"></p>
+    <div id="tileOpts" class="sub" hidden>
+      <h2>Inside each tile</h2>
+      <div class="row" id="tInner"></div>
+    </div>
+    <div id="nestOpts" class="sub" hidden>
+      <h2>Nested</h2>
+      <div class="row" id="nForm"></div>
+      <div class="row" id="nDepth"></div>
+      <p class="small">The same colour looks different on each ground it sits in.</p>
+    </div>
     <div id="quiltOpts" class="sub" hidden>
       <h2>Quilt block</h2>
       <div class="row" id="qBlock"></div>
@@ -336,7 +346,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "22.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "23.0.0";                           // bump with every published release; build.ts writes version.json from this
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
@@ -362,6 +372,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     { name: "Reef",    c: ["#0f7c8c", "#5cc1c4", "#f28f6b", "#f6d6a8", "#1d4e6b"] },
     { name: "Ink",     c: ["#f1f1ef", "#a9abae", "#5d6066", "#2f3237", "#d64933"] },
     { name: "Greyscale", c: ["#f0f0f0", "#bdbdbd", "#8c8c8c", "#5e5e5e", "#343434"] },
+    { name: "Shōwa", c: ["#6a5550", "#3f7553", "#bf4418", "#eeb83f", "#a8835c"] },
+    { name: "Op", c: ["#6c4fc8", "#1fae5b", "#ff6b1c", "#2456d8", "#e23a7c"] },
   ];
   const BGS = [
     { name: "Night", c: "#0b0c0e", light: false },
@@ -491,7 +503,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   let spacing = 0;
   const radiusFor = half => spacing ? half * 0.94 : Math.max(half * 0.55, half - GAP / 2);
   const GAP = 4;                         // screen pixels between neighbouring shapes, the same for big discs and dust (tiny ones keep at least half their size)
-  const SHAPES = ["Circle", "Square", "Rounded", "Quilt"];
+  const SHAPES = ["Circle", "Square", "Rounded", "Quilt", "Tiles", "Nested"];
+  const T_INNER = ["Circle", "Square", "Diamond", "Mixed"], N_FORM = ["Squares", "Circles"], N_DEPTH = ["Two", "Three"];
+  let tInner = 3, nForm = 0, nDepth = 1;
   let shape = 0;
   function shapePath(g, x, y, r) {
     g.beginPath();
@@ -583,10 +597,37 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     let cx = n.fx + (tx - n.fx) * easeOut(k), cy = n.fy + (ty - n.fy) * easeOut(k);
     if (land) [cx, cy] = [cy, cx];
     const grow = k >= 1 ? 1 : Math.max(0, easeBack(k));
-    if (shape === 3) { drawBlock(g, ox + cx * scale, oy + cy * scale, (n.s / 2) * scale * grow, n); return; }
-    const half = (n.s / 2) * scale * grow;
-    shapePath(g, ox + cx * scale, oy + cy * scale, Math.max(0.35, radiusFor(half)));
-    g.fillStyle = n.c; g.fill();
+    paintShape(g, ox + cx * scale, oy + cy * scale, (n.s / 2) * scale * grow, n, n.c);
+  }
+  // Tiles and Nested take their second and third colours from the palette, chosen per shape so they stay put
+  function otherColours(n, k) {
+    const cols = colours(), r = seeded((n.q || 1) ^ 0x2c1b3c6d), out = []; let ci = n.ci ?? 0;
+    for (let i = 0; i < k; i++) { ci = (ci + 1 + Math.floor(r() * (cols.length - 1))) % cols.length; out.push(shade(cols[ci], n.v || { h: 0, l: 0 })); }
+    return out;
+  }
+  function paintShape(g, x, y, half, n, colour) {
+    if (shape === 3) { drawBlock(g, x, y, half, n); return; }
+    const r = Math.max(0.35, radiusFor(half));
+    if (shape === 4) {                                   // a square tile with a shape set inside it (after Vasarely)
+      g.beginPath(); g.rect(x - r, y - r, 2 * r, 2 * r); g.fillStyle = colour; g.fill();
+      if (r < 1.2) return;
+      const kind = tInner < 3 ? tInner : Math.floor(seeded((n.q || 1) ^ 0x51ed27)() * 3), [c2] = otherColours(n, 1);
+      g.beginPath();
+      if (kind === 0) g.arc(x, y, r * 0.64, 0, Math.PI * 2);
+      else if (kind === 1) g.rect(x - r * 0.56, y - r * 0.56, r * 1.12, r * 1.12);
+      else { const d = r * 0.8; g.moveTo(x, y - d); g.lineTo(x + d, y); g.lineTo(x, y + d); g.lineTo(x - d, y); g.closePath(); }
+      g.fillStyle = c2; g.fill(); return;
+    }
+    if (shape === 5) {                                   // shapes set inside each other (after Itten): one colour seen against different grounds
+      const rings = nDepth ? 3 : 2, cs = [colour, ...otherColours(n, rings - 1)], steps = rings === 3 ? [1, 0.66, 0.34] : [1, 0.52];
+      for (let i = 0; i < rings; i++) {
+        const rr = r * steps[i]; if (rr < 0.5) break;
+        g.beginPath(); if (nForm) g.arc(x, y, rr, 0, Math.PI * 2); else g.rect(x - rr, y - rr, 2 * rr, 2 * rr);
+        g.fillStyle = cs[i]; g.fill();
+      }
+      return;
+    }
+    shapePath(g, x, y, r); g.fillStyle = colour; g.fill();
   }
   function drawNode(g, n, now, scale, ox, oy) {
     if (n.kids) { for (const k of n.kids) drawNode(g, k, now, scale, ox, oy); return; }
@@ -1215,13 +1256,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     };
     chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
     chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
+    function shapeOpts() { $("quiltOpts").hidden = shape !== 3; $("tileOpts").hidden = shape !== 4; $("nestOpts").hidden = shape !== 5; }
     const sb = $("shapes"); sb.textContent = "";
     SHAPES.forEach((nm, i) => {                          // shapes as picture tiles in the current palette
       const b = document.createElement("button");
       b.className = "card"; b.type = "button"; b.setAttribute("aria-pressed", String(i === shape));
       const cv2 = document.createElement("canvas"); cv2.dataset.shape = i; cv2.setAttribute("aria-hidden", "true");
       b.append(cv2, nm);
-      b.onclick = () => { shape = i; [...sb.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); $("quiltOpts").hidden = shape !== 3; rebuildBase(); draw(); drawPreview(); };
+      b.onclick = () => { shape = i; [...sb.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); shapeOpts(); rebuildBase(); draw(); drawPreview(); };
       sb.append(b);
     });
     const qset = fn => i => { fn(i); rebuildBase(); draw(); drawPreview(); };
@@ -1231,7 +1273,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("qLines", Q_LINES, () => qLines, qset(i => { qLines = i; }));
     chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, i => { qBind = i - 1; draw(); drawPreview(); });
     [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
-    $("quiltOpts").hidden = shape !== 3;
+    chips("tInner", T_INNER, () => tInner, qset(i => { tInner = i; }));
+    chips("nForm", N_FORM, () => nForm, qset(i => { nForm = i; }));
+    chips("nDepth", N_DEPTH.map(d => d + " deep"), () => nDepth, qset(i => { nDepth = i; }));
+    shapeOpts();
     chips("impSpeeds", IMP.map(s => s.name), () => impSpeed, i => { impSpeed = i; lastFold = 0; $("impAbout").textContent = IMP[i].about; weather(); });
     $("impAbout").textContent = IMP[impSpeed].about;
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
@@ -1286,9 +1331,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       const amp = SHADES[shading], cols = colours();
       comp.forEach(([x, y, s, ci], i) => {
         const v = { h: (rnd() * 2 - 1) * amp.h, l: (rnd() * 2 - 1) * amp.l };
-        if (shape === 3) { drawBlock(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }); return; }
-        const hs = s / 2 * u; shapePath(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, Math.max(0.6, radiusFor(hs)));
-        g.fillStyle = shade(cols[ci % cols.length], v); g.fill();
+        paintShape(g, ox + (x + s / 2) * u, oy + (y + s / 2) * u, s / 2 * u, { q: 977 * (i + 1), ci, v }, shade(cols[ci % cols.length], v));
       });
     } finally { pal = keepPal; shape = keepShape; }
   }
@@ -1299,7 +1342,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // ---------- reset: a first tap arms the button, a second within 3 s resets; the picture is never touched ----------
   function resetLook() {
     pal = 0; sw = -1; bg = 0; shading = 1; shape = 0; spacing = 0;
-    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qBind = -1;
+    qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qBind = -1; tInner = 3; nForm = 0; nDepth = 1;
     eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
   }
@@ -1331,7 +1374,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     pal = pick(pals); sw = -1;
     bg = Math.random() < 0.7 ? pick(3) : 3 + pick(2);               // mostly dark grounds, sometimes paper-light
     shading = pick(SHADES.length);
-    shape = Math.random() < 0.3 ? 3 : pick(3);
+    shape = Math.random() < 0.3 ? 3 + pick(3) : pick(3); tInner = pick(T_INNER.length); nForm = pick(2); nDepth = pick(2);
     if (shape === 3) { qBlock = pick(Q_BLOCKS.length); qMix = pick(Q_MIX.length); qValue = pick(Q_VALUE.length); qLines = pick(Q_LINES.length); qBind = Math.random() < 0.5 ? -1 : pick(colours().length); }
     scale = pick(SCALES.length); voice = pick(VOICES.length); harmonic = Math.random() < 0.85;
     groove = Math.random() < 0.5; beatSeed = Math.random() < 0.5 ? 0 : 1 + pick(9998); setBeat(groove ? pick(BEATS.length) : 0);
@@ -1895,12 +1938,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       pal = Math.min(data.pal | 0, PALETTES.length - 1); if (data.palKey) { const k = PALETTES.findIndex(p => palKey(p) === data.palKey); if (k >= 0) pal = k; } sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = Math.min(BGS.length, data.bg | 0); if (data.bgCustom) bgCustom = data.bgCustom; hold = !!data.hold;
       soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; spacing = data.spacing ? 1 : 0; octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qBind = -1 } = data.quilt);
+      if (data.motif) ({ tInner = 3, nForm = 0, nDepth = 1 } = data.motif);
+      shape = Math.min(SHAPES.length - 1, shape);
       eachLeaf(n => { n.c = colourOf(n); });
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
     if (guideWanted()) openGuide();
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";

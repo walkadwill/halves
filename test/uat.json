@@ -1,5 +1,5 @@
 {
-  "version": "22.0.0",
+  "version": "23.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -227,7 +227,7 @@
           "steps": [
             "Look at the palette cards, then tap a few: Mosaic, Celadon, Dusk, Paper, Reef, Ink, Greyscale."
           ],
-          "expect": "Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline."
+          "expect": "Each card shows a little Halves picture in its palette. Tapping one repaints your real picture straight away and keeps its pattern. The chosen card has a white outline. There are nine palettes, including Shōwa (muted earth colours) and Op (bright op-art colours)."
         },
         {
           "id": "D3",
@@ -283,6 +283,25 @@
             "Tap Delete, then tap again."
           ],
           "expect": "Edit changes that card and the picture. Delete removes the card and goes back to Mosaic. Your palettes survive closing and reopening Halves."
+        },
+        {
+          "id": "D9",
+          "title": "Tiles",
+          "steps": [
+            "⚙ → Shape → Tiles.",
+            "Under Inside each tile, try Circle, Square, Diamond and Mixed.",
+            "Split some shapes."
+          ],
+          "expect": "Every shape becomes a square tile with a circle, square or diamond inside it in a second palette colour (Mixed varies it per tile). Splits make smaller tiles, and each tile keeps its colours when the picture redraws."
+        },
+        {
+          "id": "D10",
+          "title": "Nested",
+          "steps": [
+            "⚙ → Shape → Nested.",
+            "Switch Squares and Circles, then Two deep and Three deep."
+          ],
+          "expect": "Every shape is drawn as two or three squares (or circles) one inside the other, in different palette colours. The line under the options explains the idea."
         }
       ]
     },
