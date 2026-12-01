@@ -1,5 +1,5 @@
 {
-  "version": "25.3.0",
+  "version": "26.0.0",
   "areas": [
     {
       "name": "Install and update",
@@ -726,6 +726,46 @@
             "Close Halves fully and reopen."
           ],
           "expect": "Holes, the Carve mode and the Impermanence setting all come back."
+        }
+      ]
+    },
+    {
+      "name": "Languages",
+      "cases": [
+        {
+          "id": "L1",
+          "title": "Opens in the phone language",
+          "steps": [
+            "Set your phone language to Korean, Japanese or French (or open Halves on a phone that already uses one).",
+            "Open Halves."
+          ],
+          "expect": "The guide, the TAP ANYWHERE prompt and every settings label are in that language. Phones in any other language get English."
+        },
+        {
+          "id": "L2",
+          "title": "Choose a language",
+          "steps": [
+            "Open ⚙︎ → Draw tab → Language.",
+            "Tap 한국어, then 日本語, then Français, then English."
+          ],
+          "expect": "Each tap switches every label, hint and button at once, with no English left over (beat names such as Liquid DnB stay as they are). Your picture and settings are unchanged."
+        },
+        {
+          "id": "L3",
+          "title": "Language is remembered",
+          "steps": [
+            "Choose 日本語 under Draw → Language.",
+            "Close Halves fully and open it again."
+          ],
+          "expect": "Halves opens in Japanese. Choosing Phone's language goes back to following the phone."
+        },
+        {
+          "id": "L4",
+          "title": "Nothing spills over",
+          "steps": [
+            "In each language, open every settings tab, the guide (ⓘ → Show the guide), and Share or keep."
+          ],
+          "expect": "No text is cut off, overlaps a button, or runs off the screen. Korean breaks lines between words, not mid-word."
         }
       ]
     }

@@ -5,10 +5,33 @@ const head = await Bun.file("src/head.html").text();
 const foot = await Bun.file("src/foot.html").text();
 const tester = await Bun.file("src/tester.html").text();
 
+const i18n = JSON.parse(await Bun.file("src/i18n.json").text());
+
+// Languages: every English phrase a player can see must have a translation in every language, or the build stops.
+{
+  const langs = Object.keys(i18n.langs).filter(l => l !== "en"), keep = new Set<string>(i18n.keep), have = i18n.strings;
+  const missing: string[] = [];
+  for (const [k, v] of Object.entries<any>(have)) for (const l of langs) if (!v[l] || !String(v[l]).trim()) missing.push(`${l}: ${k}`);
+  const script = src.slice(src.indexOf("<script>")).replace(/^\s*\/\/.*$/gm, "").replace(/\/\/ [^\n"]*$/gm, "");
+  const markup = src.slice(src.indexOf("</style>"), src.indexOf("<script>")).replace(/<svg[\s\S]*?<\/svg>/g, "");
+  const want = new Set<string>();
+  // every quoted phrase in the code that reads like words (starts with a capital or a symbol, has a space), plus single-word labels in the label lists
+  const notUi = /^(Arpeggio|Pluck|Pad|Bells)$|^(Halves \d|no sound engine)/;
+  for (const m of script.matchAll(/"((?:[^"\\]|\\.)*)"/g)) { const s = JSON.parse(`"${m[1]}"`); if (/^[^a-z#.\d:(\[{<\/ -]/.test(s) && /[a-z]{2}/.test(s) && (/ /.test(s) || /^[A-Z][a-zō]+$/.test(s)) && !notUi.test(s) && !/[=;]|=>/.test(s)) want.add(s); }
+  for (const m of script.matchAll(/N_DEPTH = \[([^\]]*)\]/g)) for (const s of m[1].matchAll(/"([^"]*)"/g)) want.add(s[1] + " deep");
+  for (const m of markup.matchAll(/>([^<>]+)</g)) { const s = m[1].trim(); if (s) want.add(s); }
+  for (const m of markup.matchAll(/\b(?:aria-label|placeholder|title)="([^"]+)"/g)) want.add(m[1]);
+  const ignore = new Set<string>(i18n.ignore || []);
+  for (const s of want) if (!have[s] && !keep.has(s) && !ignore.has(s)) missing.push(`no entry: ${s}`);
+  if (missing.length) throw new Error(`build: translations missing (${missing.length}):\n  ` + missing.join("\n  "));
+  console.log(`languages: ${Object.values(i18n.langs).join(", ")} · ${Object.keys(have).length} phrases, ${want.size} checked in the page`);
+}
+
 const styleEnd = src.indexOf("</style>") + "</style>".length;
 const top = src.slice(0, styleEnd).replace(/<meta name="claude:[^>]*>\n?/, "");
 const body = src.slice(styleEnd).replace(/^\s+/, "");
-const html = head.replace("</head>", top + "\n</head>") + body + "\n" + tester + "\n" + foot;
+const i18nTag = `<script>window.HALVES_I18N = ${JSON.stringify({ langs: i18n.langs, strings: i18n.strings }).replace(/</g, "\\u003c")};</script>`;
+const html = head.replace("</head>", top + "\n" + i18nTag + "\n</head>") + body + "\n" + tester + "\n" + foot;
 
 if (!html.includes("<title>Halves</title>") || !html.includes('id="c"')) throw new Error("build: page structure not found");
 await Bun.write("index.html", html);

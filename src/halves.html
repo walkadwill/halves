@@ -148,6 +148,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 #keep p { margin: 0; font-size: 13px; color: var(--muted); text-align: center; }
 @media (prefers-reduced-motion: reduce) { .prompt { transition: none; } }
+/* Korean and Japanese: wide letter-spacing suits Latin capitals, not hangul or kana; Korean wraps between words */
+:lang(ko) .sheet h2, :lang(ja) .sheet h2, :lang(ko) .prompt, :lang(ja) .prompt { letter-spacing: 0.06em; }
+:lang(ko) .sheet, :lang(ko) #guide, :lang(ko) #keep, :lang(ko) #demoTip, :lang(ko) #update { word-break: keep-all; }
 </style>
 
 <div class="app">
@@ -248,6 +251,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       <button class="t" id="clear" type="button">Clear</button>
       <button class="t" id="demoBtn" type="button">▶ Play by itself</button>
     </div>
+    <h2>Language</h2>
+    <div class="row" id="langs"></div>
     <h2>Settings</h2>
     <div class="row"><button class="t reset" id="resetAll" type="button">Reset all settings</button><span class="small">Look, sound and drawing back to how Halves starts. Your picture stays.</span></div>
   </div>
@@ -275,7 +280,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <h2>Halves</h2>
   <p class="small"><i>Variations on a colour theme visualisation toy – an homage to <a href="https://github.com/sroske/saturation" target="_blank" rel="noopener">Saturation</a></i></p>
   <p>Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Twelve sizes, from big discs down to dust; pinch to zoom in. Drag a finger across to split everything it touches.</p>
-  <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Keep picture gives you an image to press and save.</p>
+  <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Share or keep turns your picture into an image, a time-lapse, a video or a sound clip.</p>
   <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB, Prog Breaks or Trap beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small" id="verLabel"></p>
@@ -355,13 +360,58 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "25.3.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.0.0";                           // bump with every published release; build.ts writes version.json from this
+  // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
+  // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
+  const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
+  const LANG_KEY = "halves.lang";
+  let langPref = "auto";
+  try { langPref = localStorage.getItem(LANG_KEY) || "auto"; } catch {}
+  function pickLang() {
+    if (langPref !== "auto" && I18N.langs[langPref]) return langPref;
+    for (const l of (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"])) { const p = String(l).toLowerCase().split("-")[0]; if (I18N.langs[p]) return p; }
+    return "en";
+  }
+  let LANG = pickLang();
+  const T = (s, v) => {
+    let o = (LANG !== "en" && I18N.strings[s] && I18N.strings[s][LANG]) || s;
+    if (v) o = o.replace(/\{(\w+)\}/g, (m, k) => v[k] ?? m);
+    return o;
+  };
+  // The page's own markup is written in English; each text and label is swapped for the chosen language.
+  // A text already shown in another language is traced back to its English key, so switching twice never strands a word.
+  const enOfNode = new WeakMap(), enOfAttr = new WeakMap(), rev = {};
+  function backToEn(s, from) {
+    if (from === "en") return s;
+    if (!rev[from]) { const m = new Map(); for (const [k, v] of Object.entries(I18N.strings)) if (v[from] && !m.has(v[from])) m.set(v[from], k); rev[from] = m; }
+    return rev[from].get(s) ?? s;
+  }
+  function translateDom(from) {
+    document.documentElement.lang = LANG;
+    const skip = "script,style,svg,#tcard,#fault,#kOut";
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement && !n.parentElement.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT });
+    for (let n; (n = w.nextNode());) {
+      const raw = n.nodeValue, core = raw.trim(); if (!core) continue;
+      let en = enOfNode.get(n); if (en == null) { en = backToEn(core, from); enOfNode.set(n, en); }
+      const out = raw.slice(0, raw.length - raw.trimStart().length) + T(en) + raw.slice(raw.trimEnd().length);
+      if (out !== raw) n.nodeValue = out;
+    }
+    document.body.querySelectorAll("[aria-label],[placeholder],[title]").forEach(el => {
+      if (el.closest(skip)) return;
+      let rec = enOfAttr.get(el); if (!rec) { rec = {}; enOfAttr.set(el, rec); }
+      for (const a of ["aria-label", "placeholder", "title"]) {
+        const cur = el.getAttribute(a); if (cur == null) continue;
+        const en = rec[a] && rec[a].shown === cur ? rec[a].en : backToEn(cur, from), shown = T(en);
+        rec[a] = { en, shown }; if (shown !== cur) el.setAttribute(a, shown);
+      }
+    });
+  }
   // A fault on a device we cannot test shows as a small note (with the version) so a screenshot tells us what broke.
   function report(err) {
     const m = (err && (err.message || err.reason || err)) + "";
     let el = document.getElementById("fault");
     if (!el) { el = document.createElement("div"); el.id = "fault"; el.setAttribute("role", "status"); document.body.append(el); }
-    el.textContent = "Halves " + APP_VERSION + " hit a snag: " + m.slice(0, 140);
+    el.textContent = T("Halves {v} hit a snag: {m}", { v: APP_VERSION, m: m.slice(0, 140) });
     el.hidden = false; clearTimeout(report.t); report.t = setTimeout(() => { el.hidden = true; }, 8000);
   }
   addEventListener("error", e => report(e.error || (e.message + " @" + e.lineno)));
@@ -517,7 +567,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function fitSpacing() {
     spacing = SHAPE_SPACING[shape] ?? 0;
     const box = document.getElementById("spacing"); if (box) [...box.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === spacing)));
-    const h = document.getElementById("spacingHint"); if (h) h.textContent = SPACING[spacing].hint;
+    const h = document.getElementById("spacingHint"); if (h) h.textContent = T(SPACING[spacing].hint);
   }
   const radiusFor = half => spacing === 1 ? half * 0.94 : Math.max(half * 0.55, half - gapPx() / 2);
   const GAP = 4;                         // screen pixels between neighbouring shapes, the same for big discs and dust (tiny ones keep at least half their size)
@@ -1285,31 +1335,33 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("scrim").onclick = closeSheets;
   addEventListener("keydown", e => { if (e.key === "Escape") { closeSheets(); if (!$("keep").hidden) kQuiet(); $("keep").hidden = true; } });
 
+  // palette names are stored in English (your own are "Mine 1", "Mine 2"...) and shown in the chosen language
+  const palName = p => p.mine ? T("Mine {n}", { n: (String(p.name).match(/\d+/) || [""])[0] }) : p.photo ? T("Photo") : T(p.name);
   function buildPickers() {
     const pb = $("palettes"); pb.textContent = "";
     PALETTES.forEach((p, i) => {                         // each palette is a card with a little Halves picture painted in it
       const b = document.createElement("button");
-      b.className = "card"; b.type = "button"; b.setAttribute("aria-label", `${p.name} palette`);
+      b.className = "card"; b.type = "button"; b.setAttribute("aria-label", T("{name} palette", { name: palName(p) }));
       const cv2 = document.createElement("canvas"); cv2.dataset.pal = i; cv2.setAttribute("aria-hidden", "true");
-      b.append(cv2, p.name);
+      b.append(cv2, palName(p));
       b.setAttribute("aria-pressed", String(i === pal));
       b.onclick = () => setPalette(i);
       pb.append(b);
     });
     const add = document.createElement("button");
-    add.className = "card add"; add.type = "button"; add.innerHTML = "<b>＋</b>Make your own";
+    add.className = "card add"; add.type = "button"; add.innerHTML = "<b>＋</b>"; add.append(T("Make your own"));
     add.onclick = () => openMaker(-1);
     pb.append(add);
     $("palMine").hidden = !PALETTES[pal].mine;
     const box = $("swatches"); box.textContent = "";
     const mix = document.createElement("button");
-    mix.className = "sw"; mix.type = "button"; mix.setAttribute("aria-label", "Mixed colours");
+    mix.className = "sw"; mix.type = "button"; mix.setAttribute("aria-label", T("Mixed colours"));
     mix.style.background = `conic-gradient(${colours().map((c, i, a) => `${c} ${i / a.length * 100}% ${(i + 1) / a.length * 100}%`).join(",")})`;
     mix.onclick = () => { sw = -1; syncUi(); };
     box.append(mix);
     colours().forEach((c, i) => {
       const b = document.createElement("button");
-      b.className = "sw"; b.type = "button"; b.style.background = c; b.setAttribute("aria-label", `Colour ${i + 1}`);
+      b.className = "sw"; b.type = "button"; b.style.background = c; b.setAttribute("aria-label", T("Colour {n}", { n: i + 1 }));
       b.onclick = () => { sw = i; syncUi(); };
       box.append(b);
     });
@@ -1317,7 +1369,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       const box2 = $(boxId); box2.textContent = "";
       names.forEach((nm, i) => {
         const b = document.createElement("button");
-        b.className = "t"; b.type = "button"; b.textContent = nm;
+        b.className = "t"; b.type = "button"; b.textContent = T(nm);
         b.setAttribute("aria-pressed", String(i === get()));
         b.onclick = () => { set(i); [...box2.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); };
         box2.append(b);
@@ -1331,7 +1383,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       const b = document.createElement("button");
       b.className = "card"; b.type = "button"; b.setAttribute("aria-pressed", String(i === shape));
       const cv2 = document.createElement("canvas"); cv2.dataset.shape = i; cv2.setAttribute("aria-hidden", "true");
-      b.append(cv2, nm);
+      b.append(cv2, T(nm));
       b.onclick = () => { shape = i; fitSpacing(); [...sb.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i))); shapeOpts(); rebuildBase(); draw(); drawPreview(); };
       sb.append(b);
     });
@@ -1341,18 +1393,21 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("qValue", Q_VALUE, () => qValue, qset(i => { qValue = i; }));
     chips("qLines", Q_LINES, () => qLines, qset(i => { qLines = i; }));
     chips("qBind", ["None", ...colours().map((_, i) => "●")], () => qBind + 1, i => { qBind = i - 1; draw(); drawPreview(); });
-    [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", `Binding colour ${i}`); b.style.fontSize = "18px"; } });
+    [...$("qBind").children].forEach((b, i) => { if (i) { b.style.color = colours()[i - 1]; b.setAttribute("aria-label", T("Binding colour {n}", { n: i })); b.style.fontSize = "18px"; } });
     chips("tInner", T_INNER, () => tInner, qset(i => { tInner = i; }));
     chips("bLines", B_EDGE, () => bLines, qset(i => { bLines = i; }));
     chips("bCut", B_CUT, () => bCut, i => { bCut = i; });
     chips("nForm", N_FORM, () => nForm, qset(i => { nForm = i; }));
     chips("nDepth", N_DEPTH.map(d => d + " deep"), () => nDepth, qset(i => { nDepth = i; }));
     shapeOpts();
-    chips("impSpeeds", IMP.map(s => s.name), () => impSpeed, i => { impSpeed = i; lastFold = 0; $("impAbout").textContent = IMP[i].about; weather(); });
-    $("impAbout").textContent = IMP[impSpeed].about;
+    chips("impSpeeds", IMP.map(s => s.name), () => impSpeed, i => { impSpeed = i; lastFold = 0; $("impAbout").textContent = T(IMP[i].about); weather(); });
+    $("impAbout").textContent = T(IMP[impSpeed].about);
     chips("shades", SHADES.map(s => s.name), () => shading, i => { shading = i; drawPreview(); });
-    chips("spacing", SPACING.map(s => s.name), () => spacing, i => { spacing = i; $("spacingHint").textContent = SPACING[i].hint; rebuildBase(); draw(); drawPreview(); saveSoon(); });
-    $("spacingHint").textContent = SPACING[spacing].hint;
+    chips("spacing", SPACING.map(s => s.name), () => spacing, i => { spacing = i; $("spacingHint").textContent = T(SPACING[i].hint); rebuildBase(); draw(); drawPreview(); saveSoon(); });
+    $("spacingHint").textContent = T(SPACING[spacing].hint);
+    const LCODES = ["auto", ...Object.keys(I18N.langs)];   // language names are shown in their own script, so anyone can find theirs
+    chips("langs", LCODES.map(c => c === "auto" ? "Phone's language" : I18N.langs[c]), () => Math.max(0, LCODES.indexOf(langPref)), i => { langPref = LCODES[i]; try { localStorage.setItem(LANG_KEY, langPref); } catch {} relang(); });
+    [...$("langs").children].forEach((b, i) => { if (i) b.lang = LCODES[i]; });
     chips("beats", BEATS, () => beat, i => { beatSeed = 0; setBeat(i); if (i && !groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); beatUi(); });
     beatUi();
     chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
@@ -1360,15 +1415,15 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     BGS.forEach((x, i) => {
       const b = document.createElement("button");
       b.className = "sw"; b.type = "button"; b.style.background = x.c; b.style.boxShadow = "inset 0 0 0 1px rgba(255,255,255,0.18)";
-      b.setAttribute("aria-label", `${x.name} background`);
+      b.setAttribute("aria-label", T("{name} background", { name: T(x.name) }));
       b.onclick = () => { bg = i; applyBg(); };
       bb.append(b);
     });
     const own = document.createElement("label");            // your own colour: the phone's colour picker
-    own.className = "sw own"; own.setAttribute("aria-label", "Pick your own background colour"); own.title = "Your own colour";
+    own.className = "sw own"; own.setAttribute("aria-label", T("Pick your own background colour")); own.title = T("Your own colour");
     own.style.background = bg === BGS.length ? bgCustom : "conic-gradient(#e83c2b, #e9b730, #748a3b, #5cc1c4, #2b63c1, #7a68b0, #e83c2b)";
-    own.innerHTML = '<input type="color" aria-label="Background colour">';
-    const inp = own.querySelector("input"); inp.value = bgCustom;
+    own.innerHTML = '<input type="color">';
+    const inp = own.querySelector("input"); inp.value = bgCustom; inp.setAttribute("aria-label", T("Background colour"));
     inp.oninput = () => { bgCustom = inp.value; bg = BGS.length; own.style.background = bgCustom; applyBg(); saveSoon(); };
     bb.append(own);
     applyBg();
@@ -1430,12 +1485,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const b = $(id);
     b.onclick = () => {
       if (b.dataset.armed) {
-        delete b.dataset.armed; clearTimeout(b._t); b.textContent = label;
+        delete b.dataset.armed; clearTimeout(b._t); b.textContent = T(label);
         run(); buildPickers(); syncUi(); layout(); saveNow();
-        b.textContent = "Done ✓"; b._t = setTimeout(() => { b.textContent = label; }, 1500);
+        b.textContent = T("Done ✓"); b._t = setTimeout(() => { b.textContent = T(label); }, 1500);
       } else {
-        b.dataset.armed = "1"; b.textContent = "Tap again to reset";
-        clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = label; }, 3000);
+        b.dataset.armed = "1"; b.textContent = T("Tap again to reset");
+        clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = T(label); }, 3000);
       }
     };
   };
@@ -1457,7 +1512,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
     buildPickers(); syncUi(); setChord(chordRoot); rebuildBase(); draw();
-    $("surpriseNote").textContent = [PALETTES[pal].name, SHAPES[shape] === "Quilt" ? "Quilt · " + Q_BLOCKS[qBlock] : SHAPES[shape], SCALES[scale].name + " " + VOICES[voice].toLowerCase(), groove ? (beat ? BEATS[beat] : "groove") : "no groove"].join(" · ");
+    $("surpriseNote").textContent = [palName(PALETTES[pal]), SHAPES[shape] === "Quilt" ? T("Quilt") + " · " + T(Q_BLOCKS[qBlock]) : T(SHAPES[shape]), T(SCALES[scale].name), T(VOICES[voice]), groove ? (beat ? BEATS[beat] : T("groove")) : T("no groove")].join(" · ");
     if (soundOn) { try { ensureAudio(); previewScale(); } catch (err) { report(err); } }
     saveSoon();
   }
@@ -1553,8 +1608,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function beatUi() {
     const nm = BEATS[beat];
     $("beatRow").hidden = !beat; $("beatNote").hidden = !beat;
-    $("beatGen").textContent = `🎲 New ${nm} pattern`; $("beatClassic").textContent = `↺ Original ${nm}`; $("beatClassic").disabled = !beatSeed;
-    $("beatNote").textContent = !beat ? "" : beatSeed ? `Playing a new ${nm} pattern (no. ${beatSeed}). ↺ Original brings back the standard ${nm} beat.` : `Playing the original ${nm} beat. 🎲 writes a fresh pattern in the same style.`;
+    $("beatGen").textContent = T("🎲 New {beat} pattern", { beat: nm }); $("beatClassic").textContent = T("↺ Original {beat}", { beat: nm }); $("beatClassic").disabled = !beatSeed;
+    $("beatNote").textContent = !beat ? "" : beatSeed ? T("Playing a new {beat} pattern (no. {n}). ↺ Original brings back the standard {beat} beat.", { beat: nm, n: beatSeed }) : T("Playing the original {beat} beat. 🎲 writes a fresh pattern in the same style.", { beat: nm });
   }
   $("beatGen").onclick = () => { if (!beat) return; beatSeed = 1 + Math.floor(Math.random() * 9998); PAT = null; if (!groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); beatUi(); saveSoon(); };
   $("beatClassic").onclick = () => { beatSeed = 0; PAT = null; beatUi(); saveSoon(); };
@@ -1564,16 +1619,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
     $("mPaint").setAttribute("aria-pressed", String(mode === "paint"));
     $("mCarve").setAttribute("aria-pressed", String(mode === "carve"));
-    $("modeHint").textContent = (mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : mode === "carve" ? "Carve: a tap or swipe removes shapes and leaves holes. Back in Split, tap a hole to fill it." : "Split: a tap or swipe divides shapes into four.") + " Press and hold to gather a group back into one.";
+    $("modeHint").textContent = T(mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : mode === "carve" ? "Carve: a tap or swipe removes shapes and leaves holes. Back in Split, tap a hole to fill it." : "Split: a tap or swipe divides shapes into four.") + T(" Press and hold to gather a group back into one.");
     $("impBtn").setAttribute("aria-pressed", String(impOn)); $("impSpeeds").hidden = !impOn;
     $("undo").disabled = undoStack.length === 0;
     $("hold").setAttribute("aria-pressed", String(hold));
     $("edgeBtn").setAttribute("aria-pressed", String(edgeGuard));
     $("soundBtn").setAttribute("aria-pressed", String(soundOn));
-    $("soundBtn").textContent = soundOn ? "Sound on" : "Sound off";
+    $("soundBtn").textContent = T(soundOn ? "Sound on" : "Sound off");
     $("grooveBtn").setAttribute("aria-pressed", String(groove));
     $("grooveBtn").disabled = !soundOn;
-    $("harmBtn").textContent = harmonic ? "Harmonic" : "Free"; $("harmBtn").setAttribute("aria-pressed", String(harmonic)); $("harmBtn").disabled = !soundOn;
+    $("harmBtn").textContent = T(harmonic ? "Harmonic" : "Free"); $("harmBtn").setAttribute("aria-pressed", String(harmonic)); $("harmBtn").disabled = !soundOn;
     $("bgBtn").setAttribute("aria-pressed", String(bgPlay)); $("bgBtn").disabled = !soundOn;
     hidePrompt();
   }
@@ -1736,7 +1791,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   async function makeVideo(onProgress, stage) {
     const type = pickType(["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"]);
-    if (!type) throw new Error("This browser can't record video.");
+    if (!type) throw new Error(T("This browser can't record video."));
     const total = lapseSteps(), w = 540, h = Math.round(H * w / W) & ~1, cvs = document.createElement("canvas");
     cvs.width = w; cvs.height = h; stage(cvs);
     const g = cvs.getContext("2d"); lapseFrame(g, w, h, 0);
@@ -1759,7 +1814,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     kFile = file; if (kUrl) URL.revokeObjectURL(kUrl); kUrl = URL.createObjectURL(file);
     const out = $("kOut"); out.textContent = "";
     let el;
-    if (file.type.startsWith("image/")) { el = document.createElement("img"); el.alt = "Your Halves picture"; }
+    if (file.type.startsWith("image/")) { el = document.createElement("img"); el.alt = T("Your Halves picture"); }
     else if (file.type.startsWith("video/")) { el = document.createElement("video"); el.controls = true; el.playsInline = true; el.loop = true; el.setAttribute("playsinline", ""); }
     else { el = document.createElement("audio"); el.controls = true; }
     if (el.tagName !== "IMG") { el.onplay = () => hush(true); el.onpause = el.onended = () => hush(false); }
@@ -1768,7 +1823,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("kShare").hidden = !canShare;
     $("kSave").hidden = false;
     const mb = file.size / 1048576;
-    $("kMsg").textContent = (file.type.startsWith("image/png") ? "Press and hold the picture to save it, or " + (canShare ? "share it straight to an app." : "tap Save.") : canShare ? "Share it straight to an app, or save it." : "Tap Save to keep it on your device.") + ` ${file.name} \u00B7 ${mb < 1 ? Math.round(file.size / 1024) + " KB" : mb.toFixed(1) + " MB"}`;
+    $("kMsg").textContent = T(file.type.startsWith("image/png") ? (canShare ? "Press and hold the picture to save it, or share it straight to an app." : "Press and hold the picture to save it, or tap Save.") : canShare ? "Share it straight to an app, or save it." : "Tap Save to keep it on your device.") + ` ${file.name} \u00B7 ${mb < 1 ? Math.round(file.size / 1024) + " KB" : mb.toFixed(1) + " MB"}`;
   }
   function kQuiet() { $("kOut").querySelectorAll("video, audio").forEach(m => m.pause()); hush(false); }
   async function kMake(kind) {
@@ -1778,14 +1833,14 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const msg = t => { $("kMsg").textContent = t; };
     try {
       if (kind === "png") kShow(await makePng());
-      else if (kind === "gif") { msg("Making your time-lapse\u2026"); kShow(await makeGif(p => msg(`Making your time-lapse\u2026 ${Math.round(p * 100)}%`))); }
-      else if (kind === "sound") { const t0 = Date.now(); msg("Recording 20 seconds of your groove\u2026"); kShow(await makeSound(20, () => msg(`Recording your groove\u2026 ${Math.max(0, 20 - Math.floor((Date.now() - t0) / 1000))} s`))); }
-      else { msg("Recording your time-lapse with sound\u2026"); kShow(await makeVideo(p => msg(`Recording your time-lapse with sound\u2026 ${Math.max(0, Math.ceil(11.5 * (1 - p)))} s`), c => { $("kOut").textContent = ""; $("kOut").append(c); })); }
-    } catch (err) { msg("Sorry, that didn't work on this device: " + (err && err.message || err)); report(err); }
+      else if (kind === "gif") { msg(T("Making your time-lapse\u2026")); kShow(await makeGif(p => msg(T("Making your time-lapse\u2026 {p}%", { p: Math.round(p * 100) })))); }
+      else if (kind === "sound") { const t0 = Date.now(); msg(T("Recording 20 seconds of your groove\u2026")); kShow(await makeSound(20, () => msg(T("Recording your groove\u2026 {s} s", { s: Math.max(0, 20 - Math.floor((Date.now() - t0) / 1000)) })))); }
+      else { msg(T("Recording your time-lapse with sound\u2026")); kShow(await makeVideo(p => msg(T("Recording your time-lapse with sound\u2026 {s} s", { s: Math.max(0, Math.ceil(11.5 * (1 - p))) })), c => { $("kOut").textContent = ""; $("kOut").append(c); })); }
+    } catch (err) { msg(T("Sorry, that didn't work on this device: {e}", { e: err && err.message || err })); report(err); }
     finally { kBusy = false; document.querySelectorAll("#kOpts button").forEach(b => { b.disabled = false; }); }
   }
   $("kOpts").onclick = e => { const b = e.target.closest("[data-k]"); if (b) kMake(b.dataset.k); };
-  $("kShare").onclick = async () => { if (!kFile) return; try { await navigator.share({ files: [kFile], title: "Halves" }); } catch (err) { if (err && err.name !== "AbortError") $("kMsg").textContent = "Sharing didn't work here; use Save instead."; } };
+  $("kShare").onclick = async () => { if (!kFile) return; try { await navigator.share({ files: [kFile], title: "Halves" }); } catch (err) { if (err && err.name !== "AbortError") $("kMsg").textContent = T("Sharing didn't work here; use Save instead."); } };
   $("kSave").onclick = () => { if (!kFile) return; const a = document.createElement("a"); a.href = kUrl; a.download = kFile.name; document.body.append(a); a.click(); a.remove(); };
   $("keepBtn").onclick = () => {
     if (!roots.size) return;
@@ -1800,7 +1855,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     { name: "Seasons", age: 30 * 60e3, every: 90e3, frac: 0, about: "Changes over a day: detail left alone for half an hour folds back one group at a time. Come back later." },
   ];
   let impOn = false, impSpeed = 1, lastFold = 0;
-  const ago = ms => ms < 60e3 ? Math.ceil(ms / 1e3) + " s" : ms < 36e5 ? Math.ceil(ms / 60e3) + " min" : (ms / 36e5).toFixed(1).replace(/\.0$/, "") + " h";
+  const ago = ms => ms < 60e3 ? T("{n} s", { n: Math.ceil(ms / 1e3) }) : ms < 36e5 ? T("{n} min", { n: Math.ceil(ms / 60e3) }) : T("{n} h", { n: (ms / 36e5).toFixed(1).replace(/\.0$/, "") });
   function impLine(text) { const el = $("impNote"); if (el && el.textContent !== text) el.textContent = text; }
   function weather(force) {
     if (!impOn) { impLine(""); return 0; }
@@ -1814,8 +1869,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       if (leafy) { if (now - t > sp.age) fam.push([n, now - t]); else soonest = Math.min(soonest, sp.age - (now - t)); }
     };
     roots.forEach(walk);
-    if (!fam.length) { impLine(soonest < Infinity ? `${sp.name}: next fold in ${ago(soonest)}` : `${sp.name}: nothing split to fold back yet`); return 0; }
-    impLine(`${sp.name}: folding back now, ${fam.length} group${fam.length > 1 ? "s" : ""} ready`);
+    const pace = T(sp.name);
+    if (!fam.length) { impLine(soonest < Infinity ? T("{pace}: next fold in {t}", { pace, t: ago(soonest) }) : T("{pace}: nothing split to fold back yet", { pace })); return 0; }
+    impLine(T(fam.length > 1 ? "{pace}: folding back now, {n} groups ready" : "{pace}: folding back now, {n} group ready", { pace, n: fam.length }));
     if (!force && now - lastFold < sp.every) return 0;
     lastFold = now;
     fam.sort((a, b) => b[0].d - a[0].d || b[1] - a[1]);
@@ -1832,7 +1888,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
   // ---------- click-through guide, shown at start until the tickbox is cleared ----------
   const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;
-  const gPal = () => `<span class="gcards">${PALETTES.map((p, i) => `<button type="button" class="card" data-gpal="${i}" aria-pressed="${i === pal}"><canvas data-gcard="${i}"></canvas>${p.name.replace(/[<&]/g, "")}</button>`).join("")}</span>`;
+  const gPal = () => `<span class="gcards">${PALETTES.map((p, i) => `<button type="button" class="card" data-gpal="${i}" aria-pressed="${i === pal}"><canvas data-gcard="${i}"></canvas>${palName(p).replace(/[<&]/g, "")}</button>`).join("")}</span>`;
   const GUIDE = [
     { t: "Pick your colours", b: "Everything in Halves starts with colour. Tap a palette and your picture changes straight away. Under the gear you can make your own on a colour wheel, paste colour codes, or take colours from a photo.", a: gPal },
     { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.", a: () => dot(colours()[0], 64) + dot(colours()[3], 64) },
@@ -1840,7 +1896,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
     { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
     { t: "Settings live under the gear", b: "Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: the look of every shape and the spacing between them. Sound: beat, scale and voice. Draw: split, recolour, carve and more. Stuck for ideas? 🎲 Surprise me at the top picks a whole new look and sound.", a: () => "⚙︎" },
-    { t: "Seven shapes", b: "Circle, Square, Rounded, Quilt, Tiles (a shape set in each square), Nested (shapes inside shapes) and Blocks (each tap cuts a block in two, Mondrian style). Each picks its best spacing, from an even gap to a hairline to none. Swap any time; your picture redraws.", a: () => `<span class="gcards" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[0, 4, 5, 6].map(i => `<span class="card"><canvas style="aspect-ratio:1" data-gshape="${i}"></canvas>${SHAPES[i]}</span>`).join("")}</span>` },
+    { t: "Seven shapes", b: "Circle, Square, Rounded, Quilt, Tiles (a shape set in each square), Nested (shapes inside shapes) and Blocks (each tap cuts a block in two, Mondrian style). Each picks its best spacing, from an even gap to a hairline to none. Swap any time; your picture redraws.", a: () => `<span class="gcards" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[0, 4, 5, 6].map(i => `<span class="card"><canvas style="aspect-ratio:1" data-gshape="${i}"></canvas>${T(SHAPES[i])}</span>`).join("")}</span>` },
     { t: "Recolour instead of split", b: "Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
       a: () => dot(colours()[1], 56) + "→" + dot(colours()[4], 56) },
     { t: "Take away as well as add", b: "Carve (in Tap and swipe behaviour) cuts shapes away so the background shows through. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.", a: () => dot(colours()[2], 56) + "⌫" },
@@ -1852,11 +1908,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function guideWanted() { try { return localStorage.getItem(gShowKey) !== "off"; } catch { return true; } }
   function renderGuide() {
     const s = GUIDE[gi];
-    $("gTitle").textContent = s.t; $("gBody").textContent = s.b; $("gArt").innerHTML = s.a();
+    $("gTitle").textContent = T(s.t); $("gBody").textContent = T(s.b); $("gArt").innerHTML = s.a();
     requestAnimationFrame(() => { document.querySelectorAll("#gArt canvas[data-gcard]").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.gcard, shape)); document.querySelectorAll("#gArt canvas[data-gshape]").forEach(c => paintSample(c, +c.dataset.gshape === 6 ? BTILE : TILE, 2, 2, pal, +c.dataset.gshape)); });
     $("gDots").innerHTML = GUIDE.map((_, i) => `<span class="${i === gi ? "on" : ""}"></span>`).join("");
     $("gBack").disabled = gi === 0;
-    $("gNext").textContent = gi === GUIDE.length - 1 ? "Start" : "Next";
+    $("gNext").textContent = T(gi === GUIDE.length - 1 ? "Start" : "Next");
   }
   function openGuide() { gi = 0; $("gShow").checked = guideWanted(); closeSheets(); renderGuide(); $("guide").hidden = false; $("gNext").focus(); }
   function closeGuide() { $("guide").hidden = true; }
@@ -1910,7 +1966,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const box = $("mkSw"); box.textContent = "";
     mk.c.forEach((c, i) => {
       const b = document.createElement("button"); b.className = "sw"; b.type = "button"; b.style.background = c;
-      b.setAttribute("aria-label", `Colour ${i + 1}`); b.setAttribute("aria-pressed", String(i === mk.sel));
+      b.setAttribute("aria-label", T("Colour {n}", { n: i + 1 })); b.setAttribute("aria-pressed", String(i === mk.sel));
       b.onclick = () => { mk.sel = i; $("mkL").value = Math.round(hexToHsl(mk.c[i])[2] * 100); mkRender(); };
       box.append(b);
     });
@@ -1960,8 +2016,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("palEditBtn").onclick = () => { if (PALETTES[pal].mine) openMaker(pal); };
   $("palDel").onclick = () => {
     const b = $("palDel");
-    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = "Tap again to delete"; clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = "Delete"; }, 3000); return; }
-    delete b.dataset.armed; b.textContent = "Delete";
+    if (!b.dataset.armed) { b.dataset.armed = "1"; b.textContent = T("Tap again to delete"); clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = T("Delete"); }, 3000); return; }
+    delete b.dataset.armed; b.textContent = T("Delete");
     if (!PALETTES[pal].mine) return;
     PALETTES.splice(pal, 1); saveMine();
     pal = -1; setPalette(0); saveSoon();
@@ -2000,12 +2056,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const box = $("pSw"); box.textContent = "";
     picks.forEach((p, i) => {
       const b = document.createElement("button"); b.className = "sw"; b.type = "button"; b.style.background = p.c;
-      b.setAttribute("aria-label", `Remove colour ${i + 1}`);
+      b.setAttribute("aria-label", T("Remove colour {n}", { n: i + 1 }));
       b.onclick = () => { picks.splice(i, 1); renderPicks(); drawPicker(); };
       box.append(b);
     });
     $("pUse").disabled = picks.length < 2;
-    $("pHint").textContent = picks.length >= 5 ? "Five colours picked. Tap a swatch to remove one." : `Tap the photo to pick up to five colours (${picks.length} of 5).`;
+    $("pHint").textContent = picks.length >= 5 ? T("Five colours picked. Tap a swatch to remove one.") : T("Tap the photo to pick up to five colours ({n} of 5).", { n: picks.length });
   }
   function openPicker() { closeSheets(); picks = []; $("picker").hidden = false; drawPicker(); renderPicks(); }
   // camera viewfinder, and a strip of the last five photos used in Halves (kept as small thumbnails on this device)
@@ -2022,7 +2078,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const list = recentList(), box = $("recent"); box.textContent = "";
     $("recentH").hidden = !list.length;
     list.forEach((u, i) => {
-      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", `Recent photo ${i + 1}`);
+      const b = document.createElement("button"); b.type = "button"; b.setAttribute("aria-label", T("Recent photo {n}", { n: i + 1 }));
       const im = document.createElement("img"); im.src = u; im.alt = ""; b.append(im);
       b.onclick = () => { const x = new Image(); x.onload = () => { src = document.createElement("canvas"); src.width = x.naturalWidth; src.height = x.naturalHeight; src.getContext("2d").drawImage(x, 0, 0); usePhoto(); }; x.src = u; };
       box.append(b);
@@ -2035,7 +2091,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no camera");
       stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1440 } }, audio: false });
     } catch {
-      $("camMsg").textContent = "The camera isn't available here. Choose a photo instead, or allow camera access for this app in your settings.";
+      $("camMsg").textContent = T("The camera isn't available here. Choose a photo instead, or allow camera access for this app in your settings.");
       return;
     }
     closeSheets();
@@ -2098,7 +2154,18 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("pCancel").onclick = closePicker;
   addEventListener("keydown", e => { if (e.key === "Escape" && !$("picker").hidden) closePicker(); });
 
+  // switching language redraws every text in place; the picture and settings are untouched
+  function relang() {
+    const from = LANG; LANG = pickLang();
+    translateDom(from);
+    buildPickers(); syncUi(); weather();
+    $("surpriseNote").textContent = T("A random look and sound. Your picture stays.");
+    $("verLabel").textContent = T("Version {v}", { v: APP_VERSION });
+    if (!$("guide").hidden) renderGuide();
+  }
+  window.__halvesLang = { set: code => { langPref = code; relang(); }, now: () => LANG, pref: () => langPref };
   function start(data) {
+    translateDom("en");
     loadPhotoPalette(); loadMine();
     applyState(data);
     if (guideWanted()) openGuide();
@@ -2148,7 +2215,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   document.addEventListener("visibilitychange", () => { if (!document.hidden) checkForUpdate(); });
   setInterval(checkForUpdate, 30 * 60 * 1000);
   setTimeout(checkForUpdate, 4000);
-  $("verLabel").textContent = "Version " + APP_VERSION;
+  $("verLabel").textContent = T("Version {v}", { v: APP_VERSION });
 
   window.claude?.hot?.snapshot?.(snapshot);
   window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? savedState() ?? {});

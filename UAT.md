@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 25.3.0)
+# Halves · user acceptance test (version 26.0.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 25.3.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.0.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -131,3 +131,12 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | S5 | Impermanence | 1. ⚙︎ → Draw → Impermanence on, speed Breath.<br>2. Make a detailed picture and leave part of it alone for a minute. | Untouched detail folds back into bigger shapes, smallest first, with soft low notes. Areas you keep tapping stay detailed. Shapes never fold below the first big ones. |
 | S6 | Impermanence speeds | 1. ⚙ → Draw → Impermanence on. Try Breath, then Tide, then Seasons, reading the lines under the buttons.<br>2. Draw something, leave it alone, and watch. | Each pace explains itself. A live line says when the next fold comes or that folding is under way. Breath calms most of the picture within about a minute; Tide folds a little every few seconds after a minute's wait; Seasons waits half an hour and then folds one group every minute and a half. |
 | S7 | Subtract survives | 1. Carve some holes and turn Impermanence on.<br>2. Close Halves fully and reopen. | Holes, the Carve mode and the Impermanence setting all come back. |
+
+## Languages
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| L1 | Opens in the phone language | 1. Set your phone language to Korean, Japanese or French (or open Halves on a phone that already uses one).<br>2. Open Halves. | The guide, the TAP ANYWHERE prompt and every settings label are in that language. Phones in any other language get English. |
+| L2 | Choose a language | 1. Open ⚙︎ → Draw tab → Language.<br>2. Tap 한국어, then 日本語, then Français, then English. | Each tap switches every label, hint and button at once, with no English left over (beat names such as Liquid DnB stay as they are). Your picture and settings are unchanged. |
+| L3 | Language is remembered | 1. Choose 日本語 under Draw → Language.<br>2. Close Halves fully and open it again. | Halves opens in Japanese. Choosing Phone's language goes back to following the phone. |
+| L4 | Nothing spills over | 1. In each language, open every settings tab, the guide (ⓘ → Show the guide), and Share or keep. | No text is cut off, overlaps a button, or runs off the screen. Korean breaks lines between words, not mid-word. |
