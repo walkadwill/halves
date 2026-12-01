@@ -10,6 +10,8 @@ Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank
 
 **▶ [Play Halves](https://walkadwill.github.io/halves/)** on your phone or tablet. No install, no account, works offline. Not sure where to start? Open ⚙︎ and tap **🎲 Surprise me**.
 
+Halves speaks English, 한국어, 日本語 and Français. It follows your phone's language, or pick one under ⚙︎ → Draw → Language.
+
 ## Made in Halves
 
 Pictures players made on their phones.
