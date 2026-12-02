@@ -1,5 +1,5 @@
 {
-  "version": "26.0.0",
+  "version": "26.1.0",
   "areas": [
     {
       "name": "Install and update",
@@ -206,7 +206,7 @@
             "⚙ → Draw → Clear.",
             "Tap the ↩ arrow."
           ],
-          "expect": "Clear empties the screen. Undo brings the whole picture back."
+          "expect": "Clear empties the screen and the draw mode goes back to Split, even if Recolour or Carve was on, so the first tap splits. Undo brings the whole picture back."
         },
         {
           "id": "C9",

@@ -360,7 +360,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.0.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.1.0";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -1660,7 +1660,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("clear").onclick = () => {
     if (!roots.size) return;
     undoStack = [{ t: "clear", prev: roots, grown, WR }];    // one step back only, by design
-    roots = new Map(); grown = 0; WR = 0; const f = fitCam(); setCam(f.z, f.x, f.y); syncUi(); rebuildBase(); draw(); closeSheets();
+    roots = new Map(); grown = 0; WR = 0; mode = "split";   // a blank picture has nothing to recolour or carve, so tapping always splits again
+    const f = fitCam(); setCam(f.z, f.x, f.y); syncUi(); rebuildBase(); draw(); closeSheets();
   };
   // ---------- share or keep: a picture, a time-lapse GIF, a video with sound, or a sound clip ----------
   // The time-lapse replays the picture in the order it was made: every placed shape and every split is one step.
