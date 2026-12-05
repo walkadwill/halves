@@ -1876,7 +1876,19 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     finally { kBusy = false; document.querySelectorAll("#kOpts button").forEach(b => { b.disabled = false; }); }
   }
   $("kOpts").onclick = e => { const b = e.target.closest("[data-k]"); if (b) kMake(b.dataset.k); };
-  $("kShare").onclick = async () => { if (!kFile) return; try { await navigator.share({ files: [kFile], title: "Halves" }); } catch (err) { if (err && err.name !== "AbortError") $("kMsg").textContent = T("Sharing didn't work here; use Save instead."); } };
+  // Share: if the phone never opens its share sheet (seen on Android with the WAV sound clip), say so after 3 seconds
+  // rather than leave a dead button. For sound clips a small readout shows what the phone answered, to pin down the cause.
+  $("kShare").onclick = async () => {
+    if (!kFile) return;
+    const audio = kFile.type.startsWith("audio/"), base = $("kMsg").textContent.split(" \u00B7 share: ")[0];
+    const note = (msg, why) => { $("kMsg").textContent = (msg ? T(msg) : base) + (audio ? " \u00B7 share: " + why : ""); };
+    let done = false, left = false; const away = () => { left = true; };
+    window.addEventListener("blur", away, { once: true }); document.addEventListener("visibilitychange", away, { once: true });
+    const wait = setTimeout(() => { if (!done && !left) note("Sharing didn't work here; use Save instead.", "no answer after 3 s (" + kFile.type + ", " + Math.round(kFile.size / 1024) + " KB)"); }, 3000);
+    try { await navigator.share({ files: [kFile], title: "Halves" }); done = true; note("", "opened and finished"); }
+    catch (err) { done = true; if (err && err.name !== "AbortError") note("Sharing didn't work here; use Save instead.", (err.name || "error") + (err.message ? " - " + err.message.slice(0, 80) : "")); else note("", left ? "closed" : "cancelled without opening"); }
+    finally { clearTimeout(wait); window.removeEventListener("blur", away); document.removeEventListener("visibilitychange", away); }
+  };
   $("kSave").onclick = () => { if (!kFile) return; const a = document.createElement("a"); a.href = kUrl; a.download = kFile.name; document.body.append(a); a.click(); a.remove(); };
   $("keepBtn").onclick = () => {
     if (!roots.size) return;
