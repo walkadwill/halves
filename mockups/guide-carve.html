@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Halves mockups</title>
+<style>
+:root{--bg:#0e0e13;--ink:#ecebf2;--mute:#9a98a8;--card:#17171f;--line:#2a2a36;--acc:#ffd93d}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f3ec;--ink:#1d1c22;--mute:#6b6875;--card:#fffdf8;--line:#e3ddd0}}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1100px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0}h2{font-size:1.2rem;margin:2.2em 0 .3em}p.lead{color:var(--mute);margin:.2em 0 1em;max-width:60ch}
+.grid{display:grid;align-items:start;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 10px 12px}
+.card canvas{width:100%;display:block;border-radius:10px}
+.card b{display:block;margin:8px 2px 2px}.card span{display:block;color:var(--mute);font-size:.88rem;margin:0 2px}
+.tag{display:inline-block;background:var(--acc);color:#1d1c22;border-radius:6px;padding:0 7px;font-weight:700;margin-right:6px;font-size:.85rem}
+.tabs{display:flex;gap:8px;margin:6px 0 12px;flex-wrap:wrap}.tabs button{font:inherit;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:20px;padding:5px 14px}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+.phone{max-width:190px;margin:0 auto}
+</style></head><body><main>
+<h1>Halves: guide and Carve mockups</h1>
+<p class="lead">Moving sketches only, not the real app. Pick a letter for each part, or mix them.</p>
+
+<h2>1 · Three ways the guide could move</h2>
+<p class="lead">All three show the same tip, "Tap a shape to split it".</p>
+<div class="grid">
+ <div class="card"><canvas data-scene="split" data-w="280" data-h="200"></canvas><b><i class="tag">A</i>Ghost finger</b><span>A soft fingertip acts out each tip on its card, on a loop.</span></div>
+ <div class="card"><canvas data-scene="before" data-w="280" data-h="200"></canvas><b><i class="tag">B</i>Before and after</b><span>A calm still pair with a pulsing tap mark. Barely moves.</span></div>
+ <div class="card"><div class="phone"><canvas data-scene="coach" data-w="200" data-h="356"></canvas></div><b><i class="tag">C</i>Coach on your picture</b><span>No cards. Tips appear on the real canvas and move on as you do each one.</span></div>
+</div>
+
+<h2>2 · Style A across the whole guide</h2>
+<p class="lead">How the ghost finger would look on six cards.</p>
+<div class="grid">
+ <div class="card"><canvas data-scene="tap" data-w="280" data-h="200"></canvas><b>Tap anywhere</b><span>Each tap on empty space places a big shape.</span></div>
+ <div class="card"><canvas data-scene="split" data-w="280" data-h="200"></canvas><b>Tap a shape to split it</b><span>It becomes four, each half as wide.</span></div>
+ <div class="card"><canvas data-scene="drag" data-w="280" data-h="200"></canvas><b>Drag across</b><span>Splits everything your finger touches.</span></div>
+ <div class="card"><canvas data-scene="recolour" data-w="280" data-h="200"></canvas><b>Recolour</b><span>A swipe changes colours and leaves shapes whole.</span></div>
+ <div class="card"><canvas data-scene="carve" data-w="280" data-h="200" data-look="0"></canvas><b>Carve</b><span>A swipe cuts shapes away.</span></div>
+ <div class="card"><canvas data-scene="gather" data-w="280" data-h="200"></canvas><b>Press and hold</b><span>Gathers a group back into the shape it came from.</span></div>
+</div>
+
+<h2>3 · Five looks for a carved shape</h2>
+<p class="lead">Same picture, same swipe. Try both backgrounds, since some looks change a lot on a light one.</p>
+<div class="tabs" id="bgTabs"><button type="button" id="bgDark" aria-pressed="true" data-bg="#101015">Dark background</button><button type="button" aria-pressed="false" data-bg="#f3eee3">Light background</button></div>
+<div class="grid">
+ <div class="card"><canvas data-scene="carvepic" data-look="0" data-w="280" data-h="200"></canvas><b><i class="tag">1</i>Hole (today)</b><span>The shape shrinks away and the background shows through.</span></div>
+ <div class="card"><canvas data-scene="carvepic" data-look="1" data-w="280" data-h="200"></canvas><b><i class="tag">2</i>Dimmed</b><span>The shape stays, faded to about a quarter. Your idea.</span></div>
+ <div class="card"><canvas data-scene="carvepic" data-look="2" data-w="280" data-h="200"></canvas><b><i class="tag">3</i>Ghost ring</b><span>Only a fine outline is left where the shape was.</span></div>
+ <div class="card"><canvas data-scene="carvepic" data-look="3" data-w="280" data-h="200"></canvas><b><i class="tag">4</i>Cut paper</b><span>A real hole with a soft shadow on its edge, like paper cut-outs.</span></div>
+ <div class="card"><canvas data-scene="carvepic" data-look="4" data-w="280" data-h="200"></canvas><b><i class="tag">5</i>Grey memory</b><span>The shape keeps its place but loses its colour.</span></div>
+</div>
+</main>
+<script>
+const PAL=["#ff6b6b","#ffd93d","#6bcb77","#4d96ff","#c77dff","#ff9f68","#5ee0d6","#f78fb3"];
+let BG=new URLSearchParams(location.search).has("light")?"#f3eee3":"#101015";const FREEZE=+(new URLSearchParams(location.search).get("t")??-1);
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)), lerp=(a,b,p)=>a+(b-a)*p;
+const ease=p=>1-Math.pow(1-clamp(p),3), back=p=>{p=clamp(p);const c=1.7;return 1+(c+1)*Math.pow(p-1,3)+c*Math.pow(p-1,2)};
+const seg=(t,a,b)=>clamp((t-a)/(b-a));
+function hex(c){const n=parseInt(c.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function mix(c1,c2,p){const a=hex(c1),b=hex(c2);return`rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],p))).join(",")})`}
+function grey(c,p){const a=hex(c),g=Math.round(.3*a[0]+.59*a[1]+.11*a[2]);const l=hex(BG)[0]>128;const tg=l?Math.round(lerp(g,235,.35)):Math.round(g*.55);return`rgb(${a.map(v=>Math.round(lerp(v,tg,p))).join(",")})`}
+function dot(x,y,r,c,a=1){if(r<=.3)return;X.globalAlpha=a;X.fillStyle=c;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.globalAlpha=1}
+function finger(x,y,a=1,press=0){X.globalAlpha=.55*a;X.fillStyle="#fff";X.beginPath();X.arc(x,y,13-press*3,0,7);X.fill();X.globalAlpha=.9*a;X.strokeStyle="rgba(0,0,0,.35)";X.lineWidth=1;X.stroke();X.globalAlpha=1}
+function ripple(x,y,p){if(p<=0||p>=1)return;X.globalAlpha=(1-p)*.8;X.strokeStyle="#fff";X.lineWidth=2;X.beginPath();X.arc(x,y,12+p*30,0,7);X.stroke();X.globalAlpha=1}
+// a circle that splits into four; p = split progress
+function splitDot(x,y,R,c,p,kidCols){const e=ease(p);if(p<=0){dot(x,y,R*.92,c);return}
+ [[-1,-1],[1,-1],[-1,1],[1,1]].forEach((d,i)=>dot(x+d[0]*R/2*e,y+d[1]*R/2*e,lerp(R*.92,R/2*.92,e),p<.15?c:kidCols[i]))}
+let X;
+const SC={
+ tap(t,W,H){const R=58,pts=[[W*.28,H*.5],[W*.72,H*.5]],taps=[.18,.48];
+  pts.forEach((q,i)=>dot(q[0],q[1],R*back(seg(t,taps[i],taps[i]+.12)),PAL[i*3]));
+  const f=t<taps[0]?[lerp(W*.5,pts[0][0],ease(seg(t,0,taps[0]))),lerp(H*.9,pts[0][1],ease(seg(t,0,taps[0])))]:t<taps[1]?[lerp(pts[0][0],pts[1][0],ease(seg(t,taps[0]+.08,taps[1]))),pts[0][1]]:pts[1];
+  taps.forEach((s,i)=>ripple(pts[i][0],pts[i][1],seg(t,s,s+.15)));finger(f[0],f[1],1-seg(t,.8,.95),taps.some(s=>t>s-.02&&t<s+.04)?1:0)},
+ split(t,W,H){const R=82,cx=W/2,cy=H/2,t1=.2,t2=.55,kids=[PAL[1],PAL[3],PAL[4],PAL[2]],k2=[PAL[0],PAL[5],PAL[6],PAL[7]];
+  const p1=seg(t,t1,t1+.14),p2=seg(t,t2,t2+.14);
+  if(p2<=0)splitDot(cx,cy,R,PAL[0],p1,kids);else{[[-1,-1],[1,-1],[-1,1],[1,1]].forEach((d,i)=>{if(i===1)splitDot(cx+R/2,cy-R/2,R/2,kids[1],p2,k2);else dot(cx+d[0]*R/2,cy+d[1]*R/2,R/2*.92,kids[i])})}
+  const a=[cx,cy+10],b=[cx+R/2+4,cy-R/2+6];const f=t<t1?[lerp(W*.8,a[0],ease(seg(t,0,t1))),lerp(H,a[1],ease(seg(t,0,t1)))]:t<t2?[lerp(a[0],b[0],ease(seg(t,t1+.12,t2))),lerp(a[1],b[1],ease(seg(t,t1+.12,t2)))]:b;
+  ripple(a[0],a[1],seg(t,t1,t1+.15));ripple(b[0],b[1],seg(t,t2,t2+.15));finger(f[0],f[1],1-seg(t,.82,.95),(Math.abs(t-t1)<.03||Math.abs(t-t2)<.03)?1:0)},
+ drag(t,W,H){const R=44,cs=[[W*.3,H*.28],[W*.7,H*.28],[W*.3,H*.72],[W*.7,H*.72]],y=H*.28+8,x0=W*.08,x1=W*.92,ds=.2,de=.6;
+  const fx=lerp(x0,x1,ease(seg(t,ds,de)));
+  cs.forEach((c,i)=>{const hit=i<2;const pass=hit?ds+(de-ds)*((c[0]-x0)/(x1-x0)):9;splitDot(c[0],c[1],R,PAL[i],hit?seg(t,pass-.03,pass+.1):0,[PAL[(i+2)%8],PAL[(i+4)%8],PAL[(i+5)%8],PAL[(i+6)%8]])});
+  if(t>ds&&t<de+.05){X.globalAlpha=.25;X.strokeStyle="#fff";X.lineWidth=6;X.lineCap="round";X.beginPath();X.moveTo(x0,y);X.lineTo(fx,y);X.stroke();X.globalAlpha=1}
+  const f=t<ds?[lerp(W*.5,x0,ease(seg(t,0,ds))),lerp(H,y,ease(seg(t,0,ds)))]:[fx,y];finger(f[0],f[1],1-seg(t,.8,.95),t>ds&&t<de?1:0)},
+ recolour(t,W,H){const R=44,cs=[[W*.3,H*.28],[W*.7,H*.28],[W*.3,H*.72],[W*.7,H*.72]],ds=.2,de=.6;
+  const p0=[W*.15,H*.15],p1=[W*.85,H*.85];const fp=ease(seg(t,ds,de)),f=[lerp(p0[0],p1[0],fp),lerp(p0[1],p1[1],fp)];
+  cs.forEach((c,i)=>{const on=i===0||i===3;const pass=ds+(de-ds)*(i===0?.3:.7);dot(c[0],c[1],R*.92,on?mix(PAL[i],PAL[(i+4)%8],seg(t,pass,pass+.08)):PAL[i])});
+  const g=t<ds?[lerp(W*.5,p0[0],ease(seg(t,0,ds))),lerp(H,p0[1],ease(seg(t,0,ds)))]:f;finger(g[0],g[1],1-seg(t,.8,.95),t>ds&&t<de?1:0)},
+ carve(t,W,H,look){carveScene(t,W,H,+look,false)},
+ carvepic(t,W,H,look){carveScene(t,W,H,+look,true)},
+ gather(t,W,H){const n=4,s=Math.min(W,H)*.86/n,ox=W/2-s*n/2,oy=H/2-s*n/2,cx=W/2,cy=H/2,R=s*n/2,hs=.2,he=.5,p=ease(seg(t,he,he+.15));
+  for(let j=0;j<n;j++)for(let i=0;i<n;i++){const x=ox+(i+.5)*s,y=oy+(j+.5)*s;dot(lerp(x,cx,p),lerp(y,cy,p),lerp(s/2*.9,R*.92,p),p>.85?PAL[3]:PAL[(i+j*3)%8])}
+  const hp=seg(t,hs,he);if(hp>0&&hp<1){X.strokeStyle="rgba(255,255,255,.85)";X.lineWidth=3;X.beginPath();X.arc(cx+s/2,cy+s/2,22,-Math.PI/2,-Math.PI/2+hp*Math.PI*2);X.stroke()}
+  const f=t<hs?[lerp(W*.8,cx+s/2,ease(seg(t,0,hs))),lerp(H,cy+s/2,ease(seg(t,0,hs)))]:[cx+s/2,cy+s/2];finger(f[0],f[1],1-seg(t,.75,.9),t>hs&&t<he?1:0)},
+ before(t,W,H){const R=46,lx=W*.24,rx=W*.76,cy=H/2;dot(lx,cy,R*.92,PAL[0]);[[-1,-1],[1,-1],[-1,1],[1,1]].forEach((d,i)=>dot(rx+d[0]*R/2,cy+d[1]*R/2,R/2*.92,[PAL[1],PAL[3],PAL[4],PAL[2]][i]));
+  X.fillStyle="rgba(255,255,255,.6)";X.font="28px system-ui";X.textAlign="center";X.textBaseline="middle";X.fillText("→",W/2,cy);
+  const p=(t*2)%1;ripple(lx,cy,p);finger(lx,cy,.9,p<.1?1:0)},
+ coach(t,W,H){const tips=[["Tap a shape to split it",[.5,.36],"split"],["Drag across to split many",[.5,.62],"drag"],["Press and hold to gather",[.5,.36],"hold"]];
+  const k=Math.floor(t*3),lt=(t*3)%1,[txt,[ax,ay]]=tips[k];
+  const cols=2,rows=4,L=Math.min(W/cols,(H-22)/rows),OXc=(W-cols*L)/2,OYc=(H-22-rows*L)/2;
+  for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=OXc+(i+.5)*L,y=OYc+(j+.5)*L;const c=PAL[(i+j*2)%8];const R=L/2;
+   let p=0;if(k===0&&i===0&&j===1)p=seg(lt,.45,.6);if(k>=1&&i===0&&j===1)p=k===2?1-seg(lt,.45,.6):1;if(k===1&&j===2)p=seg(lt,.35+i*.15,.45+i*.15);if(k===2&&j===2)p=1;
+   splitDot(x,y,R,c,p,[PAL[(i+j+3)%8],PAL[(i+j+5)%8],PAL[(i+j+6)%8],PAL[(i+j+1)%8]])}
+  const a=Math.min(seg(lt,0,.12),1-seg(lt,.86,1));X.globalAlpha=a;X.fillStyle="rgba(20,20,26,.88)";const bw=W*.86,bh=34,bx=(W-bw)/2,by=OYc+(k===1?2:1)*L-bh/2;X.beginPath();X.roundRect(bx,by,bw,bh,10);X.fill();
+  X.fillStyle="#fff";X.font="600 13px system-ui";X.textAlign="center";X.textBaseline="middle";X.fillText(txt,W/2,by+bh/2);
+  X.fillStyle="rgba(255,255,255,.5)";X.font="10px system-ui";X.fillText((k+1)+" of 3",W/2,H-10);X.globalAlpha=1;
+  const tx=OXc+L*.5,ty=OYc+1.5*L;if(k!==1){ripple(tx,ty,seg(lt,.2,.45));}else{const fx=lerp(W*.05,W*.95,ease(seg(lt,.3,.7)));if(lt>.25&&lt<.75)finger(fx,OYc+2.5*L,.8,1)}}
+};
+// a fixed little picture: big shapes, some split, carved by one swipe
+function carveScene(t,W,H,look,rich){
+ const n=rich?6:4,s=Math.min(W/n,H/Math.ceil(n*H/W)),cols=Math.floor(W/s),rows=Math.floor(H/s),ox=(W-cols*s)/2,oy=(H-rows*s)/2;
+ const ds=.2,de=.55,y0=oy+s*(rows/2),x0=W*.05,x1=W*.95,fx=lerp(x0,x1,ease(seg(t,ds,de)));
+ const wave=x=>y0+Math.sin(x/W*Math.PI*2)*s*.6;
+ for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const x=ox+(i+.5)*s,y=oy+(j+.5)*s,c=PAL[(i*3+j*5)%8],r=s/2*.9;
+  const hit=Math.abs(wave(x)-y)<s*.55;const pass=ds+(de-ds)*((x-x0)/(x1-x0));const p=hit?ease(seg(t,pass,pass+.12)):0;
+  if(p<=0){dot(x,y,r,c);continue}
+  if(look===0)dot(x,y,r*(1-p),c);
+  else if(look===1)dot(x,y,r,c,lerp(1,.24,p));
+  else if(look===2){dot(x,y,r,c,1-p);X.globalAlpha=.55*p;X.strokeStyle=hex(BG)[0]>128?"#000":"#fff";X.lineWidth=1;X.beginPath();X.arc(x,y,r-.5,0,7);X.stroke();X.globalAlpha=1}
+  else if(look===3){dot(x,y,r*(1-p),c);if(p>.05){const g=X.createRadialGradient(x,y,r*.55,x,y,r);const lt=hex(BG)[0]>128;g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,lt?`rgba(60,40,20,${.35*p})`:`rgba(0,0,0,${.75*p})`);X.globalAlpha=1;X.fillStyle=g;X.beginPath();X.arc(x,y,r,0,7);X.fill();X.strokeStyle=lt?`rgba(255,255,255,${.9*p})`:`rgba(255,255,255,${.12*p})`;X.lineWidth=1;X.beginPath();X.arc(x,y+1,r-1,.15*Math.PI,.85*Math.PI);X.stroke()}}
+  else if(look===4)dot(x,y,r,grey(c,p))}
+ if(t>ds&&t<de+.05){finger(fx,wave(fx),1,1)}else if(t<=ds){finger(lerp(W*.5,x0,ease(seg(t,0,ds))),lerp(H,wave(x0),ease(seg(t,0,ds))),1,0)}
+}
+const cvs=[...document.querySelectorAll("canvas[data-scene]")];
+function size(c){const w=+c.dataset.w,h=+c.dataset.h,d=Math.min(2,devicePixelRatio||1);c.width=w*d;c.height=h*d;c.style.aspectRatio=w+"/"+h;c._d=d}
+cvs.forEach(size);
+const LOOP={coach:9000,before:2400};
+function frame(now){cvs.forEach(c=>{X=c.getContext("2d");const w=+c.dataset.w,h=+c.dataset.h;X.setTransform(c._d,0,0,c._d,0,0);
+ X.fillStyle=BG;X.fillRect(0,0,w,h);const L=LOOP[c.dataset.scene]||4200;SC[c.dataset.scene](FREEZE>=0?FREEZE:(now%L)/L,w,h,c.dataset.look)});requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+document.getElementById("bgTabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;BG=b.dataset.bg;[...e.currentTarget.children].forEach(x=>x.setAttribute("aria-pressed",String(x===b)))};
+</script></body></html>
