@@ -384,7 +384,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.4.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.5.0";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -1839,14 +1839,15 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   async function makeSound(sec, onProgress) {
     return withGroove(async () => {
       const m4a = pickType(["audio/mp4;codecs=mp4a.40.2"]);       // only a real AAC m4a; Opus inside .m4a won't play everywhere
+      const webm = m4a ? "" : pickType(["audio/webm;codecs=opus", "audio/webm"]);   // Android Chrome: records WebM and shares it, but refuses to share WAV (Permission denied, seen 2026-12-05)
       const ticker = setInterval(() => onProgress(), 250), t0 = performance.now(), until = () => new Promise(r => { const f = () => (performance.now() - t0 > sec * 1000 ? r() : setTimeout(f, 100)); f(); });
       try {
-        if (m4a) {                                       // iPhone (and any browser that writes AAC): a real m4a
+        if (m4a || webm) {                               // iPhone and Mac: a real m4a. Android: WebM audio
           const dest = ac.createMediaStreamDestination(); outNode.connect(dest);
-          const rec = new MediaRecorder(dest.stream, { mimeType: m4a }), parts = [];
+          const rec = new MediaRecorder(dest.stream, { mimeType: m4a || webm }), parts = [];
           rec.ondataavailable = e => e.data.size && parts.push(e.data);
           const stopped = new Promise(r => rec.onstop = r); rec.start(500); await until(); rec.stop(); await stopped; outNode.disconnect(dest);
-          return new File(parts, "halves-sound.m4a", { type: "audio/mp4" });
+          return m4a ? new File(parts, "halves-sound.m4a", { type: "audio/mp4" }) : new File(parts, "halves-sound.webm", { type: "audio/webm" });
         }
         const sp = ac.createScriptProcessor(4096, 2, 2), mute = ac.createGain(); mute.gain.value = 0;   // elsewhere: plain WAV, which every app plays
         const L0 = [], R0 = [];

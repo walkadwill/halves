@@ -1,5 +1,5 @@
 {
-  "version": "26.4.0",
+  "version": "26.5.0",
   "areas": [
     {
       "name": "Install and update",
@@ -195,9 +195,9 @@
           "title": "Sound clip",
           "steps": [
             "On the Share screen, tap 🎵 Sound clip and wait 20 seconds.",
-            "Play it, then share or save it."
+            "Play it, then tap Share… and pick an app (or Save)."
           ],
-          "expect": "A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone, a WAV on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk). Playing it on the Share screen fades the live groove out, so only the clip is heard; pausing it brings the groove back."
+          "expect": "A countdown runs from 20. The clip is 20 seconds of your groove: an m4a on iPhone and Mac, a WebM on Android. It plays in the share target (Messages, WhatsApp, KakaoTalk). Playing it on the Share screen fades the live groove out, so only the clip is heard; pausing it brings the groove back. On Android, Share… opens the phone's share sheet."
         },
         {
           "id": "C5",
