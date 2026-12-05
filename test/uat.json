@@ -1,5 +1,5 @@
 {
-  "version": "26.2.0",
+  "version": "26.3.0",
   "areas": [
     {
       "name": "Install and update",
@@ -429,6 +429,15 @@
             "Switch to the Sound tab, then back to Shape."
           ],
           "expect": "The quilt options (block, fabric mix, value, lines, binding) are still shown under Shape."
+        },
+        {
+          "id": "F7",
+          "title": "Quilt keeps up",
+          "steps": [
+            "⚙ → Shape → Quilt → Half-square triangles, Grid lines, with a groove playing.",
+            "Split quickly with taps and swipes, and try ▶ Play by itself for a minute."
+          ],
+          "expect": "New blocks grow smoothly in time with the music, with no stutter. Stitch lines appear as each block finishes growing."
         }
       ]
     },
@@ -523,6 +532,16 @@
             "On a detailed picture, drag fast across the screen several times."
           ],
           "expect": "Notes follow your finger closely, with no crackle, distortion or growing delay. A very fast drag thins the notes rather than stacking them up."
+        },
+        {
+          "id": "G11",
+          "title": "Other music pauses (Android)",
+          "steps": [
+            "Start music in Spotify or YouTube Music.",
+            "Open Halves with sound on and tap once.",
+            "Then turn Halves sound off (⚙ → Sound), start the music again and tap in Halves."
+          ],
+          "expect": "With Halves sound on, your music pauses on the first tap. With Halves sound off, the music keeps playing while you draw."
         }
       ]
     },
