@@ -364,7 +364,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.5.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.6.0";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -542,6 +542,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     };
     requestAnimationFrame(step);
   }
+  let layoutGen = 0, layoutKey = "";                                       // bumps whenever the screen is laid out again (rotation, folding)
   function layout() {
     const r = cv.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) return false;           // Android can report a zero-sized screen while switching apps; keep the last good layout
@@ -556,6 +557,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     cols = land ? lrows : 2; rows = land ? 2 : lrows;
     L = Math.min(W / cols, H / rows);
     OX = (W - cols * L) / 2; OY = (H - rows * L) / 2;
+    const shapeKey = Math.round(W) + "x" + Math.round(H); if (shapeKey !== layoutKey) { layoutKey = shapeKey; layoutGen++; }   // only a real change of screen shape counts
     const f = fitCam(); setCam(f.z, f.x, f.y);
     rebuildBase(); draw();
   }
@@ -1567,12 +1569,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("surprise").onclick = surprise;
 
   // ---------- Play by itself: Halves draws on its own, a fresh picture each cycle; any touch hands it back ----------
-  let demo = false, demoRun = 0, demoKeep = null, demoUndo = null, demoLock = null;
+  let demo = false, demoRun = 0, demoKeep = null, demoUndo = null, demoLock = null, demoLayout = 0;
   const sleep = ms => new Promise(r => setTimeout(r, ms));
   async function demoWait(ms, run) {                         // pauses while the app is hidden; stops at once when the demo ends
     const end = performance.now() + ms;
     while (performance.now() < end || document.hidden) { if (run !== demoRun) throw 0; await sleep(document.hidden ? 400 : Math.min(120, Math.max(10, end - performance.now()))); }
     if (run !== demoRun) throw 0;
+    if (demoLayout !== layoutGen) throw 1;                  // the phone turned: start a fresh picture laid out for the new shape
   }
   const fake = (type, id, x, y) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: id, pointerType: "touch", isPrimary: true, clientX: x, clientY: y, buttons: type === "pointerup" ? 0 : 1 }));
   async function demoTap(x, y, run, hold = 0) { fake("pointerdown", 901, x, y); await demoWait(hold || 40, run); fake("pointerup", 901, x, y); }
@@ -1587,10 +1590,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const f = fitCam(); setCam(f.z, f.x, f.y); syncUi(); rebuildBase(); draw(); closeSheets();
   }
   async function demoLoop(run) {
-    const r = cv.getBoundingClientRect(), rnd = Math.random, gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
-    const cx = i => r.left + OX + (i + 0.5) * L, cy = j => r.top + OY + (j + 0.5) * L;
+    const rnd = Math.random, gauss = () => (rnd() + rnd() + rnd() - 1.5) / 1.5;
     while (run === demoRun) {
-      demoCycleSetup();
+      demoCycleSetup(); demoLayout = layoutGen;
+      const r = cv.getBoundingClientRect(), cx = i => r.left + OX + (i + 0.5) * L, cy = j => r.top + OY + (j + 0.5) * L;
+      try {
       await demoWait(900, run);
       const cells = []; for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) cells.push([cx(i), cy(j)]);
       for (const c of cells) { await demoTap(...c, run); await demoWait(260, run); }          // lay the big shapes
@@ -1624,6 +1628,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
         }
       }
       await demoWait(9000, run);                              // let it play and be looked at
+      } catch (e) { if (e !== 1) throw e; mode = "split"; }    // a rotation mid-cycle: go round again with the new layout
     }
   }
   function demoTip() { const t = $("demoTip"); t.hidden = false; t.style.opacity = "1"; setTimeout(() => { t.style.opacity = "0"; }, 3500); setTimeout(() => { t.hidden = true; }, 5000); }
