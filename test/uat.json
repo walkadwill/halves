@@ -575,9 +575,10 @@
             "Step through the guide with Next and Back.",
             "Untick Show this guide when Halves opens, tap Start.",
             "Close and reopen Halves.",
-            "Tap ⓘ → Show the guide."
+            "Tap ⓘ → Show the guide.",
+            "Step through the cards after the palettes."
           ],
-          "expect": "The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. After unticking, the guide no longer opens at start, but Show the guide brings it back."
+          "expect": "The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. After unticking, the guide no longer opens at start, but Show the guide brings it back. From the second card on, each card shows a little moving picture: a soft fingertip acting out the tip (tap, split and drag, undo, the gear, recolour, carve and gather, notes, Play by itself), on a loop, in your palette and background."
         },
         {
           "id": "H2",
@@ -714,7 +715,7 @@
             "⚙︎ → Draw → Carve.",
             "Tap a shape, then drag across several."
           ],
-          "expect": "Each shape you touch disappears and the background shows through. Each removal plays a soft low note."
+          "expect": "Each shape you touch fades to a faint shadow of itself, about a quarter as bright, and stays in place. Each one plays a soft low note."
         },
         {
           "id": "S2",
@@ -726,12 +727,12 @@
         },
         {
           "id": "S3",
-          "title": "Fill a hole",
+          "title": "Bring a carved shape back",
           "steps": [
             "Switch back to Split.",
-            "Tap a carved hole."
+            "Tap a carved faded shape."
           ],
-          "expect": "A shape grows back into the hole."
+          "expect": "The faded shape comes back to full colour."
         },
         {
           "id": "S4",
@@ -766,7 +767,7 @@
             "Carve some holes and turn Impermanence on.",
             "Close Halves fully and reopen."
           ],
-          "expect": "Holes, the Carve mode and the Impermanence setting all come back."
+          "expect": "Faded (carved) shapes, the Carve mode and the Impermanence setting all come back."
         }
       ]
     },

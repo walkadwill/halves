@@ -118,6 +118,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gcard p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
 .gart { min-height: 92px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink); font-size: 30px; }
 .gart i { display: block; border-radius: 50%; }
+.gart canvas.ganim { width: 260px; max-width: 100%; height: auto; aspect-ratio: 260 / 150; border-radius: 12px; display: block; }
 .gcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; width: 100%; }
 .gcards .card { padding: 4px 4px 6px; gap: 4px; font: 600 11px/1.2 var(--ui); border-radius: 11px; text-align: center; }
 .gcards .card canvas { border-radius: 7px; }
@@ -673,7 +674,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
 
   function drawLeaf(g, n, now, scale, ox, oy) {
-    if (n.hole) return;                                       // carved away: the background shows through
+    if (n.hole && !n.__dim) { g.save(); g.globalAlpha *= 0.24; drawLeaf(g, { ...n, hole: false, __dim: 1 }, now, scale, ox, oy); g.restore(); return; }   // carved: a faint shadow of the shape stays
     const k = DUR && now !== Infinity ? Math.min(1, Math.max(0, (now - n.born) / DUR)) : 1;
     const tx = n.x + nw(n) / 2, ty = n.y + nh(n) / 2;
     let cx = n.fx + (tx - n.fx) * easeOut(k), cy = n.fy + (ty - n.fy) * easeOut(k);
@@ -865,6 +866,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (n.hole) return null;
     n.hole = true;
     if (!live.delete(n)) eraseOnBase(n);
+    drawLeaf(bctx, n, Infinity, BS, BX, BY);                 // its faint shadow stays in the picture
     return { t: "carve", n };
   }
   function refill(n, now) {
@@ -1672,7 +1674,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
     $("mPaint").setAttribute("aria-pressed", String(mode === "paint"));
     $("mCarve").setAttribute("aria-pressed", String(mode === "carve"));
-    $("modeHint").textContent = T(mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : mode === "carve" ? "Carve: a tap or swipe removes shapes and leaves holes. Back in Split, tap a hole to fill it." : "Split: a tap or swipe divides shapes into four.") + T(" Press and hold to gather a group back into one.");
+    $("modeHint").textContent = T(mode === "paint" ? "Recolour: a tap or swipe changes colours and leaves shapes whole." : mode === "carve" ? "Carve: a tap or swipe dims shapes to a faint shadow. Back in Split, tap a dimmed shape to bring it back." : "Split: a tap or swipe divides shapes into four.") + T(" Press and hold to gather a group back into one.");
     $("impBtn").setAttribute("aria-pressed", String(impOn)); $("impSpeeds").hidden = !impOn;
     $("undo").disabled = undoStack.length === 0;
     $("hold").setAttribute("aria-pressed", String(hold));
@@ -1964,18 +1966,97 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const gPal = () => `<span class="gcards">${PALETTES.map((p, i) => `<button type="button" class="card" data-gpal="${i}" aria-pressed="${i === pal}"><canvas data-gcard="${i}"></canvas>${palName(p).replace(/[<&]/g, "")}</button>`).join("")}</span>`;
   const GUIDE = [
     { t: "Pick your colours", b: "Everything in Halves starts with colour. Tap a palette and your picture changes straight away. Under the gear you can make your own on a colour wheel, paste colour codes, or take colours from a photo.", a: gPal },
-    { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.", a: () => dot(colours()[0], 64) + dot(colours()[3], 64) },
+    { t: "Tap anywhere", b: "Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.", a: () => gCanvas("tap") },
     { t: "Tap a shape to split it", b: "It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches, or tap with two fingers to split two at once. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.",
-      a: () => `<span style="display:grid;grid-template-columns:repeat(2,30px);gap:4px">${[0, 1, 2, 3].map(i => dot(colours()[i], 30)).join("")}</span>` },
-    { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => "↩︎" },
-    { t: "Settings live under the gear", b: "Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: the look of every shape and the spacing between them. Sound: beat, scale and voice. Draw: split, recolour, carve and more. Stuck for ideas? 🎲 Surprise me at the top picks a whole new look and sound.", a: () => "⚙︎" },
+      a: () => gCanvas("split", "drag") },
+    { t: "Undo your last move", b: "The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.", a: () => gCanvas("undo") },
+    { t: "Settings live under the gear", b: "Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: the look of every shape and the spacing between them. Sound: beat, scale and voice. Draw: split, recolour, carve and more. Stuck for ideas? 🎲 Surprise me at the top picks a whole new look and sound.", a: () => gCanvas("gear") },
     { t: "Seven shapes", b: "Circle, Square, Rounded, Quilt, Tiles (a shape set in each square), Nested (shapes inside shapes) and Blocks (each tap cuts a block in two, Mondrian style). Each picks its best spacing, from an even gap to a hairline to none. Swap any time; your picture redraws.", a: () => `<span class="gcards" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[0, 4, 5, 6].map(i => `<span class="card"><canvas style="aspect-ratio:1" data-gshape="${i}"></canvas>${T(SHAPES[i])}</span>`).join("")}</span>` },
     { t: "Recolour instead of split", b: "Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
-      a: () => dot(colours()[1], 56) + "→" + dot(colours()[4], 56) },
-    { t: "Take away as well as add", b: "Carve (in Tap and swipe behaviour) cuts shapes away so the background shows through. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.", a: () => dot(colours()[2], 56) + "⌫" },
-    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.", a: () => "♪" },
-    { t: "Share it, or let it play", b: "In the Draw tab, Share or keep sends your picture as a still, a time-lapse GIF of it building, a video with your groove, or a sound clip. ▶ Play by itself lets Halves draw on its own, a new look every cycle; touch the screen and your picture comes back.", a: () => "▶" },
+      a: () => gCanvas("recolour") },
+    { t: "Take away as well as add", b: "Carve (in Tap and swipe behaviour) dims shapes to a faint shadow of themselves. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.", a: () => gCanvas("carve", "gather") },
+    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.", a: () => gCanvas("notes") },
+    { t: "Share it, or let it play", b: "In the Draw tab, Share or keep sends your picture as a still, a time-lapse GIF of it building, a video with your groove, or a sound clip. ▶ Play by itself lets Halves draw on its own, a new look every cycle; touch the screen and your picture comes back.", a: () => gCanvas("play") },
   ];
+  // ---------- guide animations: a soft fingertip acts out each card, on a loop ----------
+  const GA_W = 260, GA_H = 150;
+  let gaRaf = 0;
+  const gCanvas = (...scenes) => `<canvas class="ganim" data-ga="${scenes.join(",")}" width="${GA_W * 2}" height="${GA_H * 2}"></canvas>`;
+  function gaRun() {
+    cancelAnimationFrame(gaRaf);
+    const c = document.querySelector("#gArt canvas.ganim"); if (!c || $("guide").hidden) return;
+    const X = c.getContext("2d"), scenes = c.dataset.ga.split(","), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const P = colours(), B = bgNow(), lightBg = B.light, W = GA_W, H = GA_H, LOOP = 4200;
+    const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), lp = (a, b, p) => a + (b - a) * p;
+    const ez = p => 1 - Math.pow(1 - cl(p), 3), bk = p => { p = cl(p); return 1 + 2.7 * Math.pow(p - 1, 3) + 1.7 * Math.pow(p - 1, 2); };
+    const sg = (t, a, b) => cl((t - a) / (b - a)), col = i => P[((i % P.length) + P.length) % P.length];
+    const D4 = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+    const dot = (x, y, r, cc, a = 1) => { if (r <= 0.3) return; X.globalAlpha = a; X.fillStyle = cc; X.beginPath(); X.arc(x, y, r, 0, 7); X.fill(); X.globalAlpha = 1; };
+    const ink = lightBg ? "40,40,48" : "255,255,255";
+    const finger = (x, y, a = 1, press = 0) => { X.globalAlpha = 0.55 * a; X.fillStyle = `rgb(${ink})`; X.beginPath(); X.arc(x, y, 12 - press * 3, 0, 7); X.fill(); X.globalAlpha = 0.6 * a; X.strokeStyle = lightBg ? "rgba(255,255,255,.7)" : "rgba(0,0,0,.35)"; X.lineWidth = 1; X.stroke(); X.globalAlpha = 1; };
+    const ripple = (x, y, p) => { if (p <= 0 || p >= 1) return; X.globalAlpha = (1 - p) * 0.8; X.strokeStyle = `rgb(${ink})`; X.lineWidth = 2; X.beginPath(); X.arc(x, y, 12 + p * 28, 0, 7); X.stroke(); X.globalAlpha = 1; };
+    const split = (x, y, R, cc, p, kc) => { const e = ez(p); if (p <= 0) { dot(x, y, R * 0.92, cc); return; } D4.forEach((d, i) => dot(x + d[0] * R / 2 * e, y + d[1] * R / 2 * e, lp(R * 0.92, R / 2 * 0.92, e), p < 0.15 ? cc : kc[i])); };
+    const press = (t, ...at) => at.some(s => t > s - 0.02 && t < s + 0.04) ? 1 : 0;
+    const move = (t, path) => { for (let i = path.length - 1; i > 0; i--) { const [t0, x0, y0] = path[i - 1], [t1, x1, y1] = path[i]; if (t >= t0) { const p = ez(sg(t, t0, t1)); return [lp(x0, x1, p), lp(y0, y1, p)]; } } return [path[0][1], path[0][2]]; };
+    const btn = (x, y, label, on) => { X.globalAlpha = on ? 0.95 : 0.6; X.fillStyle = `rgba(${ink},${on ? 0.28 : 0.14})`; X.beginPath(); X.arc(x, y, 14, 0, 7); X.fill(); X.fillStyle = `rgb(${ink})`; X.font = "15px system-ui"; X.textAlign = "center"; X.textBaseline = "middle"; X.fillText(label, x, y + 1); X.globalAlpha = 1; };
+    const SC = {
+      tap(t) { const R = 52, pts = [[W * 0.29, H / 2], [W * 0.71, H / 2]], taps = [0.18, 0.48];
+        pts.forEach((q, i) => dot(q[0], q[1], R * bk(sg(t, taps[i], taps[i] + 0.12)), col(i * 3)));
+        const f = move(t, [[0, W / 2, H + 10], [taps[0], ...pts[0]], [taps[0] + 0.1, ...pts[0]], [taps[1], ...pts[1]]]);
+        taps.forEach((s, i) => ripple(...pts[i], sg(t, s, s + 0.15))); finger(...f, 1 - sg(t, 0.8, 0.95), press(t, ...taps)); },
+      split(t) { const R = 64, cx = W / 2, cy = H / 2, t1 = 0.2, t2 = 0.55, k1 = [col(1), col(3), col(4), col(2)], k2 = [col(0), col(5), col(6), col(7)];
+        const p1 = sg(t, t1, t1 + 0.14), p2 = sg(t, t2, t2 + 0.14);
+        if (p2 <= 0) split(cx, cy, R, col(0), p1, k1); else D4.forEach((d, i) => i === 1 ? split(cx + R / 2, cy - R / 2, R / 2, k1[1], p2, k2) : dot(cx + d[0] * R / 2, cy + d[1] * R / 2, R / 2 * 0.92, k1[i]));
+        const a = [cx, cy + 8], b = [cx + R / 2 + 3, cy - R / 2 + 5];
+        ripple(...a, sg(t, t1, t1 + 0.15)); ripple(...b, sg(t, t2, t2 + 0.15));
+        finger(...move(t, [[0, W * 0.8, H + 10], [t1, ...a], [t1 + 0.12, ...a], [t2, ...b]]), 1 - sg(t, 0.82, 0.95), press(t, t1, t2)); },
+      drag(t) { const R = 34, cs = [[W * 0.3, H * 0.28], [W * 0.7, H * 0.28], [W * 0.3, H * 0.72], [W * 0.7, H * 0.72]], y = H * 0.28 + 6, x0 = W * 0.08, x1 = W * 0.92, ds = 0.2, de = 0.6;
+        const fx = lp(x0, x1, ez(sg(t, ds, de)));
+        cs.forEach((c, i) => { const hit = i < 2, pass = ds + (de - ds) * ((c[0] - x0) / (x1 - x0)); split(c[0], c[1], R, col(i), hit ? sg(t, pass - 0.03, pass + 0.1) : 0, [col(i + 2), col(i + 4), col(i + 5), col(i + 6)]); });
+        if (t > ds && t < de + 0.05) { X.globalAlpha = 0.25; X.strokeStyle = `rgb(${ink})`; X.lineWidth = 6; X.lineCap = "round"; X.beginPath(); X.moveTo(x0, y); X.lineTo(fx, y); X.stroke(); X.globalAlpha = 1; }
+        finger(...(t < ds ? move(t, [[0, W / 2, H + 10], [ds, x0, y]]) : [fx, y]), 1 - sg(t, 0.8, 0.95), t > ds && t < de ? 1 : 0); },
+      undo(t) { const R = 46, cx = W / 2, cy = H * 0.42, t1 = 0.2, t2 = 0.6, k = [col(1), col(3), col(4), col(2)], u = [W / 2, H - 18];
+        const p = t < t2 ? sg(t, t1, t1 + 0.14) : 1 - sg(t, t2, t2 + 0.14);
+        split(cx, cy, R, col(0), p, k); btn(...u, "↩︎", t > t1 + 0.1 && t < t2 + 0.05);
+        ripple(cx, cy, sg(t, t1, t1 + 0.15)); ripple(...u, sg(t, t2, t2 + 0.15));
+        finger(...move(t, [[0, W * 0.85, H + 10], [t1, cx, cy + 6], [t1 + 0.15, cx, cy + 6], [t2, ...u]]), 1 - sg(t, 0.82, 0.95), press(t, t1, t2)); },
+      gear(t) { const g = [22, H - 18], t1 = 0.25, open = ez(sg(t, t1 + 0.03, t1 + 0.2)) * (1 - ez(sg(t, 0.85, 0.97)));
+        for (let i = 0; i < 4; i++) dot(W * (0.2 + i * 0.2), H * 0.36, 22, col(i));
+        btn(...g, "⚙︎", open > 0.1);
+        if (open > 0) { const sy = lp(H, H * 0.5, open); X.fillStyle = lightBg ? "rgba(255,255,255,.92)" : "rgba(30,30,38,.94)"; X.beginPath(); X.roundRect ? X.roundRect(10, sy, W - 20, H, 12) : X.rect(10, sy, W - 20, H); X.fill();
+          [T("Colour"), T("Shape"), T("Sound"), T("Draw")].forEach((n, i) => { const x = 22 + i * ((W - 44) / 4), w = (W - 44) / 4 - 6; X.fillStyle = `rgba(${ink},${i === 0 ? 0.22 : 0.09})`; X.beginPath(); X.roundRect ? X.roundRect(x, sy + 12, w, 22, 11) : X.rect(x, sy + 12, w, 22); X.fill(); X.fillStyle = `rgb(${ink})`; X.font = "11px system-ui"; X.textAlign = "center"; X.textBaseline = "middle"; X.fillText(n, x + w / 2, sy + 23); });
+          for (let i = 0; i < 6; i++) dot(30 + i * 22, sy + 52, 8, col(i)); }
+        ripple(...g, sg(t, t1, t1 + 0.15)); finger(...move(t, [[0, W * 0.6, H + 10], [t1, ...g]]), 1 - sg(t, 0.55, 0.7), press(t, t1)); },
+      recolour(t) { const R = 34, cs = [[W * 0.3, H * 0.28], [W * 0.7, H * 0.28], [W * 0.3, H * 0.72], [W * 0.7, H * 0.72]], ds = 0.2, de = 0.6, p0 = [W * 0.15, H * 0.12], p1 = [W * 0.85, H * 0.88];
+        cs.forEach((c, i) => { const on = i === 0 || i === 3, pass = ds + (de - ds) * (i === 0 ? 0.3 : 0.7), q = on ? sg(t, pass, pass + 0.08) : 0; dot(c[0], c[1], R * 0.92, col(i)); if (q > 0) dot(c[0], c[1], R * 0.92, col(i + 4), q); });
+        finger(...(t < ds ? move(t, [[0, W / 2, H + 10], [ds, ...p0]]) : move(t, [[ds, ...p0], [de, ...p1]])), 1 - sg(t, 0.8, 0.95), t > ds && t < de ? 1 : 0); },
+      carve(t) { const n = 6, s = Math.min(W / n, H / 4), cols = Math.floor(W / s), rows = Math.floor(H / s), ox = (W - cols * s) / 2, oy = (H - rows * s) / 2, ds = 0.2, de = 0.55, x0 = W * 0.05, x1 = W * 0.95, y0 = oy + s * rows / 2;
+        const wave = x => y0 + Math.sin(x / W * Math.PI * 2) * s * 0.6, fx = lp(x0, x1, ez(sg(t, ds, de)));
+        for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) { const x = ox + (i + 0.5) * s, y = oy + (j + 0.5) * s, hit = Math.abs(wave(x) - y) < s * 0.55, pass = ds + (de - ds) * ((x - x0) / (x1 - x0)), p = hit ? ez(sg(t, pass, pass + 0.12)) : 0; dot(x, y, s / 2 * 0.9, col(i * 3 + j * 5), lp(1, 0.24, p)); }
+        finger(...(t < ds ? move(t, [[0, W / 2, H + 10], [ds, x0, wave(x0)]]) : [fx, wave(fx)]), 1 - sg(t, 0.8, 0.95), t > ds && t < de ? 1 : 0); },
+      gather(t) { const n = 4, s = H * 0.86 / n, ox = W / 2 - s * n / 2, oy = H / 2 - s * n / 2, cx = W / 2, cy = H / 2, R = s * n / 2, hs = 0.2, he = 0.5, p = ez(sg(t, he, he + 0.15)), h = [cx + s / 2, cy + s / 2];
+        for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const x = ox + (i + 0.5) * s, y = oy + (j + 0.5) * s; dot(lp(x, cx, p), lp(y, cy, p), lp(s / 2 * 0.9, R * 0.92, p), p > 0.85 ? col(3) : col(i + j * 3)); }
+        const hp = sg(t, hs, he); if (hp > 0 && hp < 1) { X.strokeStyle = `rgba(${ink},.85)`; X.lineWidth = 3; X.beginPath(); X.arc(...h, 20, -Math.PI / 2, -Math.PI / 2 + hp * Math.PI * 2); X.stroke(); }
+        finger(...move(t, [[0, W * 0.8, H + 10], [hs, ...h]]), 1 - sg(t, 0.75, 0.9), t > hs && t < he ? 1 : 0); },
+      notes(t) { const big = [W * 0.3, H / 2], R = 48, sm = D4.map(d => [W * 0.72 + d[0] * 18, H / 2 + d[1] * 18]);
+        const beat = [[0.05, -1], [0.25, 0], [0.35, 1], [0.45, 2], [0.55, 3], [0.75, -1]];
+        dot(...big, R * (1 + 0.05 * Math.max(...beat.filter(b => b[1] < 0).map(b => 1 - sg(t, b[0], b[0] + 0.15)).map(v => v === 1 ? 0 : v))), col(0));
+        sm.forEach((q, i) => { const b = beat.find(x => x[1] === i); const k = 1 - sg(t, b[0], b[0] + 0.12); dot(...q, 16 * 0.92 * (1 + 0.15 * (k < 1 ? k : 0)), col(i + 1)); });
+        beat.forEach(([s, i]) => { const p = sg(t, s, s + 0.35); if (p <= 0 || p >= 1) return; const q = i < 0 ? big : sm[i]; X.globalAlpha = 1 - p; X.fillStyle = `rgb(${ink})`; X.font = (i < 0 ? 20 : 13) + "px system-ui"; X.textAlign = "center"; X.fillText("♪", q[0] + (i < 0 ? 30 : 10), q[1] - (i < 0 ? 30 : 14) - p * 22); X.globalAlpha = 1; }); },
+      play(t) { const R = 36, cs = [[W * 0.3, H * 0.4], [W * 0.7, H * 0.4]], pb = [W - 24, H - 18], t1 = 0.12;
+        const sp = [sg(t, 0.3, 0.42), sg(t, 0.5, 0.62)];
+        cs.forEach((c, i) => split(...c, R, col(i * 2), sp[i], [col(i + 3), col(i + 5), col(i + 1), col(i + 6)]));
+        btn(...pb, "▶", t > t1 && t < 0.85); ripple(...pb, sg(t, t1, t1 + 0.15));
+        if (t > 0.25 && t < 0.85) { X.globalAlpha = 0.7; X.fillStyle = `rgb(${ink})`; X.font = "11px system-ui"; X.textAlign = "center"; X.fillText(T("Playing by itself · touch to take over"), W / 2, H - 6); X.globalAlpha = 1; }
+        finger(...move(t, [[0, W * 0.6, H + 10], [t1, ...pb], [t1 + 0.1, pb[0] + 20, H + 30]]), 1 - sg(t, 0.2, 0.3), press(t, t1)); },
+    };
+    X.setTransform(2, 0, 0, 2, 0, 0);
+    const paint = now => { if (!c.isConnected || $("guide").hidden) return;
+      const n = Math.floor(now / LOOP), sc = SC[scenes[n % scenes.length]] || SC.tap;
+      X.fillStyle = B.c; X.fillRect(0, 0, W, H); sc(still ? 0.75 : (now % LOOP) / LOOP);
+      if (!still) gaRaf = requestAnimationFrame(paint); };
+    paint(still ? 0 : performance.now());
+  }
   let gi = 0;
   const gShowKey = "halves.guide";
   function guideWanted() { try { return localStorage.getItem(gShowKey) !== "off"; } catch { return true; } }
@@ -1983,6 +2064,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const s = GUIDE[gi];
     $("gTitle").textContent = T(s.t); $("gBody").textContent = T(s.b); $("gArt").innerHTML = s.a();
     requestAnimationFrame(() => { document.querySelectorAll("#gArt canvas[data-gcard]").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.gcard, shape)); document.querySelectorAll("#gArt canvas[data-gshape]").forEach(c => paintSample(c, +c.dataset.gshape === 6 ? BTILE : TILE, 2, 2, pal, +c.dataset.gshape)); });
+    requestAnimationFrame(gaRun);
     $("gDots").innerHTML = GUIDE.map((_, i) => `<span class="${i === gi ? "on" : ""}"></span>`).join("");
     $("gBack").disabled = gi === 0;
     $("gNext").textContent = T(gi === GUIDE.length - 1 ? "Start" : "Next");

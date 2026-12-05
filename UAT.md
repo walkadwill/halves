@@ -99,7 +99,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide. | The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. After unticking, the guide no longer opens at start, but Show the guide brings it back. |
+| H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide.<br>5. Step through the cards after the palettes. | The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. After unticking, the guide no longer opens at start, but Show the guide brings it back. From the second card on, each card shows a little moving picture: a soft fingertip acting out the tip (tap, split and drag, undo, the gear, recolour, carve and gather, notes, Play by itself), on a loop, in your palette and background. |
 | H2 | Autosave | 1. Draw something and change a few settings.<br>2. Close Halves completely (swipe it away), then reopen. | The picture and your settings are exactly as you left them. |
 | H3 | Update banner (next release) | 1. When Adam publishes a newer version, open Halves with internet. | A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number. |
 
@@ -128,13 +128,13 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| S1 | Carve | 1. ⚙︎ → Draw → Carve.<br>2. Tap a shape, then drag across several. | Each shape you touch disappears and the background shows through. Each removal plays a soft low note. |
+| S1 | Carve | 1. ⚙︎ → Draw → Carve.<br>2. Tap a shape, then drag across several. | Each shape you touch fades to a faint shadow of itself, about a quarter as bright, and stays in place. Each one plays a soft low note. |
 | S2 | Undo a carve | 1. Carve a shape, then tap ↩︎. | The shape comes back. |
-| S3 | Fill a hole | 1. Switch back to Split.<br>2. Tap a carved hole. | A shape grows back into the hole. |
+| S3 | Bring a carved shape back | 1. Switch back to Split.<br>2. Tap a carved faded shape. | The faded shape comes back to full colour. |
 | S4 | Gather | 1. On a split area, press and hold a small shape for about half a second without moving. | Its group folds back into the bigger shape it came from, with a soft note (and a small buzz on phones that support it). Keep holding and drag to gather more. Undo brings the group back. |
 | S5 | Impermanence | 1. ⚙︎ → Draw → Impermanence on, speed Breath.<br>2. Make a detailed picture and leave part of it alone for a minute. | Untouched detail folds back into bigger shapes, smallest first, with soft low notes. Areas you keep tapping stay detailed. Shapes never fold below the first big ones. |
 | S6 | Impermanence speeds | 1. ⚙ → Draw → Impermanence on. Try Breath, then Tide, then Seasons, reading the lines under the buttons.<br>2. Draw something, leave it alone, and watch. | Each pace explains itself. A live line says when the next fold comes or that folding is under way. Breath calms most of the picture within about a minute; Tide folds a little every few seconds after a minute's wait; Seasons waits half an hour and then folds one group every minute and a half. |
-| S7 | Subtract survives | 1. Carve some holes and turn Impermanence on.<br>2. Close Halves fully and reopen. | Holes, the Carve mode and the Impermanence setting all come back. |
+| S7 | Subtract survives | 1. Carve some holes and turn Impermanence on.<br>2. Close Halves fully and reopen. | Faded (carved) shapes, the Carve mode and the Impermanence setting all come back. |
 
 ## Languages
 
