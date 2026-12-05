@@ -551,6 +551,16 @@
             "Then turn Halves sound off (⚙ → Sound), start the music again and tap in Halves."
           ],
           "expect": "With Halves sound on, your music pauses on the first tap. With Halves sound off, the music keeps playing while you draw."
+        },
+        {
+          "id": "G12",
+          "title": "FX",
+          "steps": [
+            "⚙ → Sound → FX: tap Echo, Space, Gate and Dry in turn, tapping shapes after each.",
+            "With Gate on, turn on Groove and a Beat.",
+            "Close Halves and reopen it."
+          ],
+          "expect": "Echo is the original sound with soft repeats; Space is a bigger room with no repeats; Gate makes notes pulse in time with the beat (and in time with the groove when it plays); Dry is just the notes. The note under the buttons describes each. Your FX choice is kept after reopening, and Reset sound puts it back to Echo."
         }
       ]
     },

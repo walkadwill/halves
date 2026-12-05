@@ -265,6 +265,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     </div>
     <h2>Pitch</h2>
     <div class="row" id="octs"></div>
+    <h2>FX</h2>
+    <div class="row" id="fxs"></div>
+    <p class="small" id="fxNote"></p>
     <h2>Beat</h2>
     <div class="row" id="beats"></div>
     <div class="row" id="beatRow"><button class="t" id="beatGen" type="button">🎲 New pattern</button><button class="t" id="beatClassic" type="button">↺ Original</button></div>
@@ -908,6 +911,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const hstep = () => beat === 1 ? STEP * 2 : STEP;       // over drum and bass the pads move at half time
   let soundOn = true, groove = false, harmonic = true, scale = 4, voice = 2, octShift = 0;
   let ac = null, master = null, wet = null, winStart = 0, winCount = 0;
+  // FX: Echo (the room plus soft repeats, the original sound), Space (a bigger room, no repeats), Gate (notes pulse in time), Dry (just the notes)
+  const FX = ["Echo", "Space", "Gate", "Dry"], FX_NOTE = ["Echo: a soft room with gentle repeats after each note.", "Space: a big soft room, no repeats.", "Gate: the sound pulses in time with the beat.", "Dry: just the notes, no room or repeats."];
+  const GATE_PAT = [1, 0, 1, 1, 1, 0, 1, 0, 1, 0, 1, 1, 1, 0, 0, 1];
+  let fx = 0, revSend = null, dlySend = null, synthBus = null, gateNode = null, gateT = 0, gateStep = 0;
 
   // iPhone: web sound is muted by the ring/silent switch unless the page asks for "playback" audio.
   // Newer iOS has navigator.audioSession; older iOS switches when a media element plays, so a silent
@@ -949,8 +956,22 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const fb = ac.createGain(); fb.gain.value = 0.2;
     const dlp = ac.createBiquadFilter(); dlp.type = "lowpass"; dlp.frequency.value = 2400;
     wet = ac.createGain(); wet.gain.value = 0.8;
-    wet.connect(rev); rev.connect(master);
-    wet.connect(delay); delay.connect(dlp); dlp.connect(fb); fb.connect(delay); dlp.connect(master);
+    revSend = ac.createGain(); dlySend = ac.createGain();
+    wet.connect(revSend); revSend.connect(rev); rev.connect(master);
+    wet.connect(dlySend); dlySend.connect(delay); delay.connect(dlp); dlp.connect(fb); fb.connect(delay); dlp.connect(master);
+    synthBus = ac.createGain(); gateNode = ac.createGain(); synthBus.connect(gateNode); gateNode.connect(master);   // notes pass the gate; drums go straight to master
+    applyFx();
+  }
+  function applyFx() {
+    if (!ac || !revSend) return;
+    const t = ac.currentTime, [r, d] = [[1, 1], [1.5, 0], [0.7, 0.35], [0, 0]][fx];
+    revSend.gain.setTargetAtTime(r, t, 0.08); dlySend.gain.setTargetAtTime(d, t, 0.08);
+    if (fx !== 2) { gateNode.gain.cancelScheduledValues(t); gateNode.gain.setTargetAtTime(1, t, 0.02); gateT = 0; }
+  }
+  function gateAt(t, s) {                                // one sixteenth of the gate: open on the pattern's beats, nearly shut between
+    const g = gateNode.gain, open = GATE_PAT[s % 16];
+    g.setTargetAtTime(open ? 1 : 0.06, t, 0.004);
+    if (open) g.setTargetAtTime(0.06, t + STEP * 0.62, 0.012);
   }
   const mtof = m => 440 * Math.pow(2, (m - 69) / 12);
   const degreeOf = n => n.ci ?? 0;
@@ -971,7 +992,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (voiceEnds.length >= MAXV) return;
     vel *= 1 / Math.sqrt(Math.max(1, voiceEnds.length / 4));
     const f = mtof(midi), out = ac.createGain(), send = ac.createGain(), oscs = [];
-    out.connect(master); out.connect(send); send.connect(wet);
+    out.connect(synthBus || master); out.connect(send); send.connect(wet);
     let a, d, peak, wetAmt;
     if (kind === "Pad") {
       a = 0.35; d = dur ?? 2.2; peak = 0.1; wetAmt = 0.6;
@@ -1199,8 +1220,15 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       if (beat !== 1) scheduleStep(tick % 16, nextT);
       else if (tick % 2 === 0) scheduleStep((tick / 2) % 16, nextT);      // half-time harmony over drum and bass
       if (beat) drumStep(tick, nextT);
+      if (fx === 2 && gateNode) { gateAt(nextT, tick); gateT = nextT + STEP; }
       nextT += STEP; tick++;
     }
+  }, 25);
+  setInterval(() => {                                    // without the groove the gate keeps its own steady sixteenths
+    if (fx !== 2 || !gateNode || !ac || ac.state !== "running" || (groove && roots.size && soundOn && !hushed)) return;
+    if (document.hidden && !bgPlay) return;
+    if (!gateT || gateT < ac.currentTime) { gateT = ac.currentTime + 0.03; gateStep = 0; }
+    while (gateT < ac.currentTime + 0.15) { gateAt(gateT, gateStep++); gateT += STEP; }
   }, 25);
   window.__halvesAudio = () => ({ drums: typeof drumLog === "undefined" ? [] : drumLog.slice(), beat, step: STEP, notes: noteLog.slice(), state: ac ? ac.state : "none", soundOn, groove, scale: SCALES[scale].name, voice: VOICES[voice], gain: master ? master.gain.value : null, hushed });
 
@@ -1426,6 +1454,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     chips("beats", BEATS, () => beat, i => { beatSeed = 0; setBeat(i); if (i && !groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); beatUi(); });
     beatUi();
     chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
+    chips("fxs", FX, () => fx, i => { fx = i; applyFx(); $("fxNote").textContent = T(FX_NOTE[fx]); if (soundOn) { ensureAudio(); previewScale(); } });
+    $("fxNote").textContent = T(FX_NOTE[fx]);
     const bb = $("bgs"); bb.textContent = "";
     BGS.forEach((x, i) => {
       const b = document.createElement("button");
@@ -1492,7 +1522,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
   }
   function resetSound() {
-    soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false; beatSeed = 0;
+    soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false; beatSeed = 0; fx = 0; applyFx();
     setBeat(0); setChord(chordRoot);
   }
   function resetDraw() { mode = "split"; hold = false; edgeGuard = true; impOn = false; impSpeed = 1; }
@@ -2207,7 +2237,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }).concat(data.roots.filter(([k]) => k.includes(":")).map(([k, o]) => [k, de(o)])));
       grown = Math.min(8, (data.world && data.world.grown) | 0); WR = grown ? ((data.world && data.world.WR) | 0) || 4 : 0;
       pal = Math.min(data.pal | 0, PALETTES.length - 1); if (data.palKey) { const k = PALETTES.findIndex(p => palKey(p) === data.palKey); if (k >= 0) pal = k; } sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = Math.min(BGS.length, data.bg | 0); if (data.bgCustom) bgCustom = data.bgCustom; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; spacing = Math.min(SPACING.length - 1, data.spacing | 0); octShift = data.octShift | 0; edgeGuard = data.edgeGuard ?? true;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; spacing = Math.min(SPACING.length - 1, data.spacing | 0); octShift = data.octShift | 0; fx = Math.min(FX.length - 1, data.fx | 0); edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qBind = -1 } = data.quilt);
       if (data.motif) ({ tInner = 3, nForm = 0, nDepth = 1, bLines = 0, bCut = 0 } = data.motif);
       shape = Math.min(SHAPES.length - 1, shape);
@@ -2215,7 +2245,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth, bLines, bCut }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, fx, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth, bLines, bCut }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";

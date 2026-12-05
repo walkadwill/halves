@@ -93,6 +93,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | G9 | iPhone with the silent switch on | 1. On an iPhone, flip the ring/silent switch to silent (orange showing).<br>2. Turn the volume up, open Halves and tap a few shapes.<br>3. Try it in Safari and in Chrome. | You hear the notes even on silent. Turning Sound off in ⚙︎ stops them. |
 | G10 | Busy drawing stays clean | 1. Sound tab: Bells, Japanese, groove on, beat Prog Breaks.<br>2. On a detailed picture, drag fast across the screen several times. | Notes follow your finger closely, with no crackle, distortion or growing delay. A very fast drag thins the notes rather than stacking them up. |
 | G11 | Other music pauses (Android) | 1. Start music in Spotify or YouTube Music.<br>2. Open Halves with sound on and tap once.<br>3. Then turn Halves sound off (⚙ → Sound), start the music again and tap in Halves. | With Halves sound on, your music pauses on the first tap. With Halves sound off, the music keeps playing while you draw. |
+| G12 | FX | 1. ⚙ → Sound → FX: tap Echo, Space, Gate and Dry in turn, tapping shapes after each.<br>2. With Gate on, turn on Groove and a Beat.<br>3. Close Halves and reopen it. | Echo is the original sound with soft repeats; Space is a bigger room with no repeats; Gate makes notes pulse in time with the beat (and in time with the groove when it plays); Dry is just the notes. The note under the buttons describes each. Your FX choice is kept after reopening, and Reset sound puts it back to Echo. |
 
 ## Guide, autosave and updates
 
