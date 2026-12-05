@@ -30,6 +30,7 @@
   --muted: #8e959e;
   --rule: #2b2f36;
   --glyph: rgba(236, 238, 241, 0.32);
+  --halo: drop-shadow(0 0 0.6px rgba(0, 0, 0, 0.9)) drop-shadow(0 0 2px rgba(0, 0, 0, 0.6));   /* hairline shadow on the icon lines, so they show over white shapes */
   --focus: #8fb3ea;
   --ui: "Manrope", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   color-scheme: dark;
@@ -52,7 +53,7 @@ body {
   width: 40px; height: 40px; border-radius: 50%; border: 0; padding: 0; cursor: pointer;
   background: transparent; color: var(--glyph); display: grid; place-items: center;
 }
-.corner svg { width: 26px; height: 26px; }
+.corner svg { width: 26px; height: 26px; filter: var(--halo); }
 #gear { left: max(14px, env(safe-area-inset-left, 0px)); }
 #info { right: max(14px, env(safe-area-inset-right, 0px)); }
 #undo { left: 50%; transform: translateX(-50%); transition: opacity 200ms ease; }
@@ -380,7 +381,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.3.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.4.0";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -462,12 +463,13 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     { name: "White", c: "#ffffff", light: true },
   ];
   let bg = 0, bgCustom = "#3a2f4a";                   // bg === BGS.length is your own colour
-  const bgNow = () => bg < BGS.length ? BGS[bg] : { name: "Your colour", c: bgCustom, light: hexToHsl(bgCustom)[2] > 62 };
+  const bgNow = () => bg < BGS.length ? BGS[bg] : { name: "Your colour", c: bgCustom, light: hexToHsl(bgCustom)[2] > 0.62 };
   function applyBg() {
     setTimeout(drawPreview, 0);
     const b = bgNow(), s = document.documentElement.style;
     document.body.style.background = b.c;
     s.setProperty("--glyph", b.light ? "rgba(20, 22, 26, 0.42)" : "rgba(236, 238, 241, 0.32)");
+    s.setProperty("--halo", b.light ? "drop-shadow(0 0 0.6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 2px rgba(255, 255, 255, 0.6))" : "");   // empty falls back to the dark halo in :root
     $("prompt").style.color = b.light ? "#5b6068" : "";
     [...$("bgs").children].forEach((x, i) => { x.setAttribute("aria-pressed", String(i === bg)); x.classList.toggle("on", i === bg); });
   }

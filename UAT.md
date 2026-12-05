@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 26.3.0)
+# Halves · user acceptance test (version 26.4.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.3.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.4.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -54,6 +54,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | D9 | Tiles | 1. ⚙ → Shape → Tiles.<br>2. Under Inside each tile, try Circle, Square, Diamond and Mixed.<br>3. Split some shapes. | Every shape becomes a square tile with a circle, square or diamond inside it in a second palette colour (Mixed varies it per tile). Splits make smaller tiles, and each tile keeps its colours when the picture redraws. |
 | D10 | Nested | 1. ⚙ → Shape → Nested.<br>2. Switch Squares and Circles, then Two deep and Three deep. | Every shape is drawn as two or three squares (or circles) one inside the other, in different palette colours. The line under the options explains the idea. |
 | D11 | Blocks | 1. ⚙ → Shape → Blocks, then tap and drag across shapes.<br>2. Switch Edges to Black lines, then back to Gaps.<br>3. Switch Cut to Where you tap and cut a block near its edge.<br>4. Undo, zoom in on small blocks, carve one, and reopen Halves. | Each tap cuts a block into two rectangles across its longer side, at a third, a half or two thirds, so cuts alternate across and down. Black lines give a Mondrian look with blocks meeting at thin black lines. Where you tap puts the cut under your finger. Undo, zoom, carve, sound and Impermanence all work, and the blocks are still there after reopening. Switching to another shape keeps blocks as rectangles. |
+| D12 | Buttons over white shapes | 1. Night background, Greyscale palette, pick the white swatch.<br>2. Fill the bottom row with white shapes. | The ⚙, ↩ and ⓘ buttons stay visible over the white shapes, with a fine shadow on their lines and no disc or background behind them. On plain black they look the same as before. |
 
 ## Palette from a photo
 
