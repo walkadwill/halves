@@ -1839,15 +1839,21 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   async function makeSound(sec, onProgress) {
     return withGroove(async () => {
       const m4a = pickType(["audio/mp4;codecs=mp4a.40.2"]);       // only a real AAC m4a; Opus inside .m4a won't play everywhere
-      const webm = m4a ? "" : pickType(["audio/webm;codecs=opus", "audio/webm"]);   // Android Chrome: records WebM and shares it, but refuses to share WAV (Permission denied, seen 2026-12-05)
-      const ticker = setInterval(() => onProgress(), 250), t0 = performance.now(), until = () => new Promise(r => { const f = () => (performance.now() - t0 > sec * 1000 ? r() : setTimeout(f, 100)); f(); });
+      // Android Chrome refuses to share WAV (Permission denied, seen 2026-12-05) but records mp4 for video, so an audio-only
+      // mp4 recording makes a real m4a there too; WebM audio is the next choice, WAV only where nothing can record
+      const mp4v = m4a ? "" : pickType(["video/mp4;codecs=mp4a.40.2"]);   // AAC only: a bare "video/mp4" records Opus, which some players can't open as .m4a
+      const webm = m4a ? "" : pickType(["audio/webm;codecs=opus", "audio/webm"]);
+      const ticker = setInterval(() => onProgress(), 250), t0 = performance.now(), until = () => { const s0 = performance.now(); return new Promise(r => { const f = () => (performance.now() - s0 > sec * 1000 ? r() : setTimeout(f, 100)); f(); }); };   // each attempt records the full length
       try {
-        if (m4a || webm) {                               // iPhone and Mac: a real m4a. Android: WebM audio
+        for (const type of [m4a, mp4v, webm].filter(Boolean)) {   // iPhone and Mac: m4a. Android: m4a from the mp4 recorder, else WebM
           const dest = ac.createMediaStreamDestination(); outNode.connect(dest);
-          const rec = new MediaRecorder(dest.stream, { mimeType: m4a || webm }), parts = [];
-          rec.ondataavailable = e => e.data.size && parts.push(e.data);
-          const stopped = new Promise(r => rec.onstop = r); rec.start(500); await until(); rec.stop(); await stopped; outNode.disconnect(dest);
-          return m4a ? new File(parts, "halves-sound.m4a", { type: "audio/mp4" }) : new File(parts, "halves-sound.webm", { type: "audio/webm" });
+          let rec; try { rec = new MediaRecorder(dest.stream, { mimeType: type }); } catch { outNode.disconnect(dest); continue; }
+          const parts = []; rec.ondataavailable = e => e.data.size && parts.push(e.data);
+          const stopped = new Promise(r => rec.onstop = r);
+          try { rec.start(500); } catch { outNode.disconnect(dest); continue; }
+          await until(); rec.stop(); await stopped; outNode.disconnect(dest);
+          if (!parts.length) continue;
+          return type.includes("webm") ? new File(parts, "halves-sound.webm", { type: "audio/webm" }) : new File(parts, "halves-sound.m4a", { type: "audio/mp4" });
         }
         const sp = ac.createScriptProcessor(4096, 2, 2), mute = ac.createGain(); mute.gain.value = 0;   // elsewhere: plain WAV, which every app plays
         const L0 = [], R0 = [];
