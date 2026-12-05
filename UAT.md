@@ -108,7 +108,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | R1 | Reset look | 1. Change the palette, shape (try Quilt) and background.<br>2. Colour tab → tap Reset look, then tap again. | The first tap asks you to tap again; the second puts palette, shading, shape, quilt options and background back to the start. The picture stays. |
 | R2 | Reset sound | 1. Change scale, voice and switch the groove on.<br>2. Sound tab → tap Reset sound twice. | Sound returns to Bells, Japanese scale, groove and beat off, normal pitch. |
-| R3 | Reset all settings | 1. Change a few settings in every tab.<br>2. Draw tab → tap Reset all settings twice. | Every setting returns to how Halves starts; the picture you drew is still there. |
+| R3 | Reset all settings | 1. Draw something, and change a few settings in every tab.<br>2. Draw tab → tap Reset all settings once and read the button and the note beside it.<br>3. Tap it again.<br>4. Tap the ↩ arrow. | The first tap changes the button to "Tap again to reset and clear", and the note says your picture will be cleared, so share or save it first. The second tap returns every setting to how Halves starts and clears the picture. ↩ brings the picture back. |
 | R4 | Surprise me | 1. Open ⚙︎ and tap 🎲 Surprise me a few times. | Each tap gives a new palette, background, shading, shape (sometimes a quilt) and sound, named under the button; a short scale plays; your picture stays and takes on the new look. |
 
 ## Zoom and grow

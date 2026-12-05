@@ -612,10 +612,12 @@
           "id": "R3",
           "title": "Reset all settings",
           "steps": [
-            "Change a few settings in every tab.",
-            "Draw tab → tap Reset all settings twice."
+            "Draw something, and change a few settings in every tab.",
+            "Draw tab → tap Reset all settings once and read the button and the note beside it.",
+            "Tap it again.",
+            "Tap the ↩ arrow."
           ],
-          "expect": "Every setting returns to how Halves starts; the picture you drew is still there."
+          "expect": "The first tap changes the button to \"Tap again to reset and clear\", and the note says your picture will be cleared, so share or save it first. The second tap returns every setting to how Halves starts and clears the picture. ↩ brings the picture back."
         },
         {
           "id": "R4",

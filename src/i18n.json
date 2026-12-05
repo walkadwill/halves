@@ -85,6 +85,8 @@
     "Clear": { "ko": "지우기", "ja": "消去", "fr": "Effacer" },
     "▶ Play by itself": { "ko": "▶ 저절로 그리기", "ja": "▶ 自動で描く", "fr": "▶ Dessiner tout seul" },
     "Reset all settings": { "ko": "모든 설정 초기화", "ja": "すべての設定をリセット", "fr": "Réinitialiser tous les réglages" },
+    "Look, sound and drawing back to how Halves starts, and your picture is cleared. Share or save it first.": { "ko": "모양, 소리, 그리기를 처음 상태로 돌리고 그림도 지워요. 먼저 공유하거나 저장하세요.", "ja": "見た目・音・描き方を最初の状態に戻し、絵も消えます。先に共有か保存をしてください。", "fr": "Look, son et dessin reviennent à l’état de départ, et votre image est effacée. Partagez-la ou enregistrez-la d’abord." },
+    "Tap again to reset and clear": { "ko": "한 번 더 누르면 초기화하고 지워요", "ja": "もう一度タップでリセットして消去", "fr": "Touchez encore pour tout réinitialiser et effacer" },
     "Look, sound and drawing back to how Halves starts. Your picture stays.": { "ko": "모양, 소리, 그리기를 처음 상태로 돌려요. 그림은 그대로예요.", "ja": "見た目・音・描き方を最初の状態に戻します。絵はそのままです。", "fr": "Look, son et dessin reviennent à l’état de départ. Votre image reste." },
     "Language": { "ko": "언어", "ja": "言語", "fr": "Langue" },
     "Phone's language": { "ko": "휴대폰 언어", "ja": "端末の言語", "fr": "Langue du téléphone" },

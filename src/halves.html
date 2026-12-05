@@ -255,7 +255,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <h2>Language</h2>
     <div class="row" id="langs"></div>
     <h2>Settings</h2>
-    <div class="row"><button class="t reset" id="resetAll" type="button">Reset all settings</button><span class="small">Look, sound and drawing back to how Halves starts. Your picture stays.</span></div>
+    <div class="row"><button class="t reset" id="resetAll" type="button">Reset all settings</button><span class="small">Look, sound and drawing back to how Halves starts, and your picture is cleared. Share or save it first.</span></div>
   </div>
   <div class="pane" data-pane="sound" role="tabpanel" hidden>
     <div class="row">
@@ -1496,7 +1496,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     setBeat(0); setChord(chordRoot);
   }
   function resetDraw() { mode = "split"; hold = false; edgeGuard = true; impOn = false; impSpeed = 1; }
-  const armReset = (id, label, run) => {
+  const armReset = (id, label, run, armedLabel) => {
     const b = $(id);
     b.onclick = () => {
       if (b.dataset.armed) {
@@ -1504,14 +1504,17 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
         run(); buildPickers(); syncUi(); layout(); saveNow();
         b.textContent = T("Done ✓"); b._t = setTimeout(() => { b.textContent = T(label); }, 1500);
       } else {
-        b.dataset.armed = "1"; b.textContent = T("Tap again to reset");
+        b.dataset.armed = "1"; b.textContent = T(armedLabel || "Tap again to reset");
         clearTimeout(b._t); b._t = setTimeout(() => { delete b.dataset.armed; b.textContent = T(label); }, 3000);
       }
     };
   };
   armReset("resetLook", "Reset look", resetLook);
   armReset("resetSound", "Reset sound", resetSound);
-  armReset("resetAll", "Reset all settings", () => { resetLook(); resetSound(); resetDraw(); });
+  armReset("resetAll", "Reset all settings", () => {      // a fresh start: settings back to the beginning and the picture cleared (↩ brings the picture back)
+    resetLook(); resetSound(); resetDraw();
+    if (roots.size) { undoStack = [{ t: "clear", prev: roots, grown, WR }]; roots = new Map(); grown = 0; WR = 0; const f = fitCam(); setCam(f.z, f.x, f.y); }
+  }, "Tap again to reset and clear");
   // ---------- surprise me: one tap picks a whole look and sound, for diving straight in ----------
   const pick = n => Math.floor(Math.random() * n);
   function surprise() {
