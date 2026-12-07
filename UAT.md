@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 26.6.0)
+# Halves · user acceptance test (version 26.7.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -6,9 +6,9 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 
 | ID | Case | Steps | Expected |
 |---|---|---|---|
-| A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top. |
+| A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left, a speaker next to it, and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.6.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.7.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -94,6 +94,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | G10 | Busy drawing stays clean | 1. Sound tab: Bells, Japanese, groove on, beat Prog Breaks.<br>2. On a detailed picture, drag fast across the screen several times. | Notes follow your finger closely, with no crackle, distortion or growing delay. A very fast drag thins the notes rather than stacking them up. |
 | G11 | Other music pauses (Android) | 1. Start music in Spotify or YouTube Music.<br>2. Open Halves with sound on and tap once.<br>3. Then turn Halves sound off (⚙ → Sound), start the music again and tap in Halves. | With Halves sound on, your music pauses on the first tap. With Halves sound off, the music keeps playing while you draw. |
 | G12 | FX | 1. ⚙ → Sound → FX: tap Echo, Space, Gate and Dry in turn, tapping shapes after each.<br>2. With Gate on, turn on Groove and a Beat.<br>3. Close Halves and reopen it. | Echo is the original sound with soft repeats; Space is a bigger room with no repeats; Gate makes notes pulse in time with the beat (and in time with the groove when it plays); Dry is just the notes. The note under the buttons describes each. Your FX choice is kept after reopening, and Reset sound puts it back to Echo. |
+| G13 | Mute button | 1. Turn Groove on (⚙ → Sound) and tap a few circles so music plays.<br>2. Tap the speaker next to the gear (bottom row).<br>3. Tap it again.<br>4. Mute, then close Halves and open it again. | The four bottom icons are evenly spaced. Mute fades the sound out smoothly with no click or sputter, and the speaker shows a cross. Tapping again fades the sound back in. ⚙ → Sound agrees with the button. Halves remembers mute after reopening. |
 
 ## Guide, autosave and updates
 

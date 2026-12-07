@@ -1,5 +1,5 @@
 {
-  "version": "26.6.0",
+  "version": "26.7.0",
   "areas": [
     {
       "name": "Install and update",
@@ -10,7 +10,7 @@
           "steps": [
             "Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android)."
           ],
-          "expect": "A black screen says TAP ANYWHERE, with a gear bottom left and ⓘ bottom right. The guide opens on top."
+          "expect": "A black screen says TAP ANYWHERE, with a gear bottom left, a speaker next to it, and ⓘ bottom right. The guide opens on top."
         },
         {
           "id": "A2",
@@ -562,6 +562,17 @@
             "Close Halves and reopen it."
           ],
           "expect": "Echo is the original sound with soft repeats; Space is a bigger room with no repeats; Gate makes notes pulse in time with the beat (and in time with the groove when it plays); Dry is just the notes. The note under the buttons describes each. Your FX choice is kept after reopening, and Reset sound puts it back to Echo."
+        },
+        {
+          "id": "G13",
+          "title": "Mute button",
+          "steps": [
+            "Turn Groove on (⚙ → Sound) and tap a few circles so music plays.",
+            "Tap the speaker next to the gear (bottom row).",
+            "Tap it again.",
+            "Mute, then close Halves and open it again."
+          ],
+          "expect": "The four bottom icons are evenly spaced. Mute fades the sound out smoothly with no click or sputter, and the speaker shows a cross. Tapping again fades the sound back in. ⚙ → Sound agrees with the button. Halves remembers mute after reopening."
         }
       ]
     },

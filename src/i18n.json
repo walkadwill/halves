@@ -104,6 +104,8 @@
     "Free": { "ko": "자유", "ja": "フリー", "fr": "Libre" },
     "Sound on": { "ko": "소리 켜짐", "ja": "音オン", "fr": "Son activé" },
     "Sound off": { "ko": "소리 꺼짐", "ja": "音オフ", "fr": "Son coupé" },
+    "Mute sound": { "ko": "소리 끄기", "ja": "消音", "fr": "Couper le son" },
+    "Turn sound on": { "ko": "소리 켜기", "ja": "音を出す", "fr": "Activer le son" },
     "Pitch": { "ko": "음높이", "ja": "音の高さ", "fr": "Hauteur" },
     "Beat": { "ko": "비트", "ja": "ビート", "fr": "Rythme" },
     "🎲 New pattern": { "ko": "🎲 새 패턴", "ja": "🎲 新しいパターン", "fr": "🎲 Nouveau motif" },

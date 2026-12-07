@@ -38,9 +38,10 @@ body {
 .corner svg { width: 26px; height: 26px; filter: var(--halo); }
 #gear { left: max(14px, env(safe-area-inset-left, 0px)); }
 #info { right: max(14px, env(safe-area-inset-right, 0px)); }
-#undo { left: 50%; transform: translateX(-50%); transition: opacity 200ms ease; }
+#undo { left: calc(14px + 2 * (100% - 68px) / 3); transition: opacity 200ms ease; }
+#mute { left: calc(14px + (100% - 68px) / 3); }
 #undo:disabled { opacity: 0; pointer-events: none; }
-#fitBtn { left: calc(50% + 34px); }
+#fitBtn { left: calc(14px + 2 * (100% - 68px) / 3 + 44px); }
 .corner:hover { color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
@@ -166,6 +167,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   </button>
   <button class="corner" id="fitBtn" type="button" aria-label="Show the whole picture" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>
+  </button>
+  <button class="corner" id="mute" type="button" aria-label="Mute sound" aria-pressed="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5h3.2L12 5.5v13l-4.8-4H4z"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6"/><path d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/></svg>
   </button>
   <button class="corner" id="info" type="button" aria-label="About">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 10.6v6.2"/><circle cx="12" cy="7.4" r="0.6" fill="currentColor"/></svg>
@@ -365,7 +369,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.6.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.7.0";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -1681,6 +1685,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("edgeBtn").setAttribute("aria-pressed", String(edgeGuard));
     $("soundBtn").setAttribute("aria-pressed", String(soundOn));
     $("soundBtn").textContent = T(soundOn ? "Sound on" : "Sound off");
+    { const m = $("mute"); m.setAttribute("aria-pressed", String(!soundOn)); m.setAttribute("aria-label", T(soundOn ? "Mute sound" : "Turn sound on"));
+      m.querySelector("svg").innerHTML = soundOn ? "<path d=\"M4 9.5h3.2L12 5.5v13l-4.8-4H4z\"/><path d=\"M15.5 9a4.2 4.2 0 0 1 0 6\"/><path d=\"M18 6.6a7.6 7.6 0 0 1 0 10.8\"/>" : "<path d=\"M4 9.5h3.2L12 5.5v13l-4.8-4H4z\"/><path d=\"m16 9.5 5 5M21 9.5l-5 5\"/>"; }
     $("grooveBtn").setAttribute("aria-pressed", String(groove));
     $("grooveBtn").disabled = !soundOn;
     $("harmBtn").textContent = T(harmonic ? "Harmonic" : "Free"); $("harmBtn").setAttribute("aria-pressed", String(harmonic)); $("harmBtn").disabled = !soundOn;
@@ -1694,12 +1700,26 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const kind = VOICES[voice] === "Arpeggio" ? "Pluck" : VOICES[voice], t = ac.currentTime + 0.03, p = PROGS[scale] || PROGS[0];
     [p[0], p[1]].forEach((ch, c) => ch.forEach((pc, i) => tone(ROOT + 12 + pc + (pc < ch[0] ? 12 : 0) + 12 * octShift, t + c * 0.7 + i * 0.14, kind, 0.5, kind === "Pad" ? 1.2 : undefined)));   // the scale's first two chords, gently
   }
+  let muteT = 0;
   $("soundBtn").onclick = () => {
     soundOn = !soundOn;
-    if (soundOn) { ensureAudio(); } else { if (ac) ac.suspend(); if (silentEl) silentEl.pause(); }
+    clearTimeout(muteT);
+    if (soundOn) {
+      const wasRunning = !!(ac && ac.state === "running");          // a quick re-tap mid fade-out carries on from where the fade got to
+      ensureAudio();
+      if (ac && master) {
+        const t0 = ac.currentTime; master.gain.cancelScheduledValues(t0); master.gain.setValueAtTime(wasRunning ? Math.max(master.gain.value, 0.0001) : 0.0001, t0);
+        const up = () => master.gain.setTargetAtTime(hushed ? 0.0001 : 0.42, ac.currentTime, 0.12);   // glides up from the floor set just above
+        if (ac.state === "running") up(); else ac.resume().then(up);
+      }
+    } else if (ac && master) {
+      const t = ac.currentTime; master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value, t); master.gain.setTargetAtTime(0.0001, t, 0.06);
+      muteT = setTimeout(() => { if (!soundOn) { ac.suspend(); if (silentEl) silentEl.pause(); } }, 320);
+    } else if (silentEl) silentEl.pause();
     syncUi();
   };
   $("grooveBtn").onclick = () => { groove = !groove; syncUi(); };
+  $("mute").onclick = () => { $("soundBtn").click(); try { saveSoon(); } catch {} };   // the canvas mute button is the same switch as Sound in the settings
   $("harmBtn").onclick = () => { harmonic = !harmonic; syncUi(); };
   $("bgBtn").onclick = () => { bgPlay = !bgPlay; syncUi(); };
   $("mSplit").onclick = () => { mode = "split"; syncUi(); };
