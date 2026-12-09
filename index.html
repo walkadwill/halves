@@ -418,7 +418,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.8.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.8.1";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -621,10 +621,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const easeBack = t => { const c1 = 1.4, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
 
   const SPACING = [{ name: "Even", hint: "The same thin gap between every shape, big or small." }, { name: "In proportion", hint: "Big shapes get wide gaps and small ones narrow gaps, like the original." }, { name: "Hairline", hint: "A one-pixel line between shapes, like grout in a fine mosaic." }, { name: "None", hint: "Shapes touch edge to edge, like one painting. Best with squares, tiles and blocks." }];
-  let spacing = 0;
+  let spacing = 2;
   const gapPx = () => spacing === 2 ? 1 : spacing === 3 ? 0 : GAP;   // Even 4 px, Hairline 1 px, None 0
   // Each shape starts on the spacing that suits it best (tested side by side 2026-11-30); the player can still change it.
-  const SHAPE_SPACING = [0, 0, 0, 0, 3, 2, 2];   // circle, square, rounded, quilt: Even · tiles: None · nested, blocks: Hairline
+  const SHAPE_SPACING = [2, 2, 2, 0, 3, 2, 2];   // circle, square, rounded, quilt: Even · tiles: None · nested, blocks: Hairline
   function fitSpacing() {
     spacing = SHAPE_SPACING[shape] ?? 0;
     const box = document.getElementById("spacing"); if (box) [...box.children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === spacing)));
@@ -1795,7 +1795,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   // ---------- reset: a first tap arms the button, a second within 3 s resets; the picture is never touched ----------
   function resetLook() {
-    pal = 0; sw = -1; bg = 0; shading = 1; shape = 0; spacing = 0;
+    pal = 0; sw = -1; bg = 0; shading = 1; shape = 0; spacing = 2;
     qBlock = 0; qMix = 0; qValue = 2; qLines = 1; qBind = -1; tInner = 3; nForm = 0; nDepth = 1; bLines = 0; bCut = 0;
     eachLeaf(n => { n.c = colourOf(n); });
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
