@@ -59,7 +59,16 @@ body {
 #undo { left: calc(14px + 2 * (100% - 68px) / 3); transition: opacity 200ms ease; }
 #mute { left: calc(14px + (100% - 68px) / 3); }
 #undo:disabled { opacity: 0; pointer-events: none; }
+#mute, #undo, #fitBtn { transition: left 260ms ease, opacity 200ms ease, color 300ms ease; }
+@media (prefers-reduced-motion: reduce) { #mute, #undo, #fitBtn { transition: none; } }
 #fitBtn { left: calc(14px + 2 * (100% - 68px) / 3 + 44px); }
+#fitBtn { transition: color 300ms ease; }
+#fitBtn::before { content: ""; position: absolute; inset: -6px; border-radius: 50%; pointer-events: none; opacity: 0; transition: opacity 400ms ease;
+  background: radial-gradient(circle, rgba(255,255,255,.42) 0%, rgba(255,255,255,.16) 45%, rgba(255,255,255,0) 70%); }
+#fitBtn.glow { color: var(--ink); }
+#fitBtn.glow::before { opacity: 1; animation: fitGlow 1.1s ease-in-out infinite; }
+@keyframes fitGlow { 0%, 100% { transform: scale(.85); } 50% { transform: scale(1.18); } }
+@media (prefers-reduced-motion: reduce) { #fitBtn.glow::before { animation: none; } }
 .corner:hover { color: var(--ink); }
 button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 
@@ -74,6 +83,19 @@ button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 }
 .sheet h2 { margin: 0; font-size: 12px; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--muted); }
 .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.progcards { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; margin-right: -18px; padding-right: 18px; }
+.progcards::-webkit-scrollbar { display: none; }
+#voices button.prog { min-width: 112px; }
+#voices.progcards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; margin-right: 0; padding-right: 0; }
+#voices button.prog { min-width: 0; padding: 9px 9px 10px; font-size: 12.5px; display: flex; flex-direction: column; justify-content: flex-start; }
+#voices button.prog small { font-size: 11px; }
+button.prog { flex: 0 0 auto; scroll-snap-align: start; min-width: 124px; text-align: left; font: 600 13px/1.2 var(--ui); color: var(--ink); background: transparent; border: 1px solid var(--rule); border-radius: 16px; padding: 10px 13px 11px; cursor: pointer; }
+button.prog small { display: block; font-weight: 500; font-size: 11.5px; color: var(--muted); margin-top: 3px; }
+#progs { align-items: flex-start; }
+button.prog[aria-pressed="true"] em { display: block; }
+button.prog em { display: none; font-style: normal; font-weight: 500; font-size: 11.5px; margin-top: 7px; letter-spacing: 0.02em; opacity: 0.85; }
+button.prog[aria-pressed="true"] { background: var(--ink); color: var(--night); border-color: var(--ink); }
+button.prog[aria-pressed="true"] small { color: var(--night); opacity: 0.7; }
 .sw { width: 34px; height: 34px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; }
 .sw[aria-pressed="true"] { outline: 2px solid var(--ink); outline-offset: 3px; }
 button.t {
@@ -173,7 +195,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 :lang(ko) .sheet h2, :lang(ja) .sheet h2, :lang(ko) .prompt, :lang(ja) .prompt { letter-spacing: 0.06em; }
 :lang(ko) .sheet, :lang(ko) #guide, :lang(ko) #keep, :lang(ko) #demoTip, :lang(ko) #update { word-break: keep-all; }
 </style>
-<script>window.HALVES_I18N = {"langs":{"en":"English","ko":"한국어","ja":"日本語","fr":"Français"},"strings":{"Drawing surface. Tap to place a circle, tap a circle to split it into four.":{"ko":"그림판. 누르면 원이 놓이고, 원을 누르면 넷으로 나뉘어요.","ja":"キャンバス。タップで円を置き、円をタップすると4つに分かれます。","fr":"Surface de dessin. Touchez pour poser un cercle, touchez un cercle pour le diviser en quatre."},"Tap anywhere":{"ko":"아무 곳이나 누르세요","ja":"どこでもタップ","fr":"Touchez n’importe où"},"Settings":{"ko":"설정","ja":"設定","fr":"Réglages"},"Undo last tap":{"ko":"마지막 터치 되돌리기","ja":"最後のタップを取り消す","fr":"Annuler le dernier toucher"},"Show the whole picture":{"ko":"그림 전체 보기","ja":"絵の全体を表示","fr":"Voir toute l’image"},"About":{"ko":"정보","ja":"このアプリについて","fr":"À propos"},"🎲 Surprise me":{"ko":"🎲 깜짝 선택","ja":"🎲 おまかせ","fr":"🎲 Surprends-moi"},"A random look and sound. Your picture stays.":{"ko":"모양과 소리를 무작위로 골라요. 그림은 그대로예요.","ja":"見た目と音をランダムに選びます。絵はそのままです。","fr":"Un look et un son au hasard. Votre image reste."},"Settings sections":{"ko":"설정 항목","ja":"設定の項目","fr":"Sections des réglages"},"Colour":{"ko":"색상","ja":"色","fr":"Couleur"},"Shape":{"ko":"모양","ja":"形","fr":"Forme"},"Sound":{"ko":"소리","ja":"音","fr":"Son"},"Draw":{"ko":"그리기","ja":"描く","fr":"Dessin"},"Palette":{"ko":"팔레트","ja":"パレット","fr":"Palette"},"Edit this palette":{"ko":"이 팔레트 편집","ja":"このパレットを編集","fr":"Modifier cette palette"},"Delete":{"ko":"삭제","ja":"削除","fr":"Supprimer"},"Tap again to delete":{"ko":"한 번 더 누르면 삭제","ja":"もう一度タップで削除","fr":"Touchez encore pour supprimer"},"📷 From a photo":{"ko":"📷 사진에서","ja":"📷 写真から","fr":"📷 Depuis une photo"},"＋ Make your own: pick colours on a wheel, or paste colour codes from Adobe Color, Coolors or any palette site.":{"ko":"＋ 나만의 팔레트: 색상환에서 색을 고르거나, Adobe Color, Coolors 같은 팔레트 사이트의 색상 코드를 붙여 넣으세요.","ja":"＋ 自分で作る：カラーホイールで色を選ぶか、Adobe ColorやCoolorsなどのパレットサイトのカラーコードを貼り付けます。","fr":"＋ Créez la vôtre : choisissez des couleurs sur un cercle, ou collez des codes couleur depuis Adobe Color, Coolors ou tout site de palettes."},"Background":{"ko":"배경","ja":"背景","fr":"Fond"},"Shading":{"ko":"음영","ja":"陰影","fr":"Nuances"},"How far each shape's hue and lightness drift from its palette colour.":{"ko":"도형마다 색조와 밝기가 팔레트 색에서 얼마나 벗어날지 정해요.","ja":"図形ごとの色味と明るさが、パレットの色からどれだけずれるか。","fr":"À quel point la teinte et la clarté de chaque forme s’écartent de sa couleur."},"Reset look":{"ko":"모양 초기화","ja":"見た目をリセット","fr":"Réinitialiser le look"},"Palette, shading, shape, quilt and background. Your picture stays.":{"ko":"팔레트, 음영, 모양, 퀼트, 배경. 그림은 그대로예요.","ja":"パレット、陰影、形、キルト、背景。絵はそのままです。","fr":"Palette, nuances, forme, patchwork et fond. Votre image reste."},"Spacing":{"ko":"간격","ja":"間隔","fr":"Espacement"},"Inside each tile":{"ko":"타일 안쪽","ja":"タイルの中","fr":"Dans chaque carreau"},"Blocks":{"ko":"블록","ja":"ブロック","fr":"Blocs"},"A tap cuts a block in two across its longer side. Black lines give it a Mondrian look.":{"ko":"누르면 블록이 긴 쪽을 가로질러 둘로 잘려요. 검은 선을 쓰면 몬드리안 느낌이 나요.","ja":"タップすると、ブロックが長い辺を横切って2つに切れます。黒い線でモンドリアン風に。","fr":"Un toucher coupe un bloc en deux sur son côté le plus long. Les lignes noires lui donnent un air de Mondrian."},"Nested":{"ko":"포개기","ja":"入れ子","fr":"Imbriqué"},"The same colour looks different on each ground it sits in.":{"ko":"같은 색도 어떤 바탕 위에 있느냐에 따라 달라 보여요.","ja":"同じ色でも、置かれた地の色によって違って見えます。","fr":"Une même couleur change d’aspect selon le fond où elle se trouve."},"Quilt block":{"ko":"퀼트 블록","ja":"キルトのブロック","fr":"Bloc de patchwork"},"Fabric mix":{"ko":"천 조합","ja":"布の組み合わせ","fr":"Mélange de tissus"},"Value":{"ko":"명도","ja":"明暗","fr":"Valeur"},"Contrast between circle and background matters more than colour.":{"ko":"색보다 원과 배경의 대비가 더 중요해요.","ja":"色そのものより、円と背景のコントラストが大切です。","fr":"Le contraste entre le cercle et le fond compte plus que la couleur."},"Quilting lines":{"ko":"퀼팅 선","ja":"キルティングの線","fr":"Lignes de matelassage"},"Binding":{"ko":"테두리","ja":"縁取り","fr":"Bordure"},"Tap and swipe behaviour":{"ko":"누르기와 쓸기 동작","ja":"タップとスワイプの動作","fr":"Action du toucher et du glissement"},"Split":{"ko":"나누기","ja":"分ける","fr":"Diviser"},"Recolour":{"ko":"색 바꾸기","ja":"色を変える","fr":"Recolorer"},"Carve":{"ko":"오려내기","ja":"切り抜く","fr":"Découper"},"Split: a tap or swipe divides shapes into four.":{"ko":"나누기: 누르거나 쓸면 도형이 넷으로 나뉘어요.","ja":"分ける：タップやスワイプで図形が4つに分かれます。","fr":"Diviser : un toucher ou un glissement divise les formes en quatre."},"Recolour: a tap or swipe changes colours and leaves shapes whole.":{"ko":"색 바꾸기: 누르거나 쓸면 도형은 그대로 두고 색만 바뀌어요.","ja":"色を変える：タップやスワイプで、図形はそのまま色だけが変わります。","fr":"Recolorer : un toucher ou un glissement change les couleurs sans diviser les formes."},"Carve: a tap or swipe dims shapes to a faint shadow. Back in Split, tap a dimmed shape to bring it back.":{"ko":"오려내기: 누르거나 쓸면 도형이 흐릿한 그림자로 남아요. 나누기로 돌아가 흐릿한 도형을 누르면 다시 살아나요.","ja":"切り抜く：タップやスワイプで図形がうっすらとした影になります。分けるに戻って薄くなった図形をタップすると元に戻ります。","fr":"Découper : un toucher ou un glissement estompe les formes en une ombre légère. En mode Diviser, touchez une forme estompée pour la ramener."}," Press and hold to gather a group back into one.":{"ko":" 길게 누르면 한 묶음이 하나로 다시 모여요.","ja":" 長押しすると、ひとまとまりがひとつに戻ります。","fr":" Maintenez le doigt pour regrouper un ensemble en une seule forme."},"Impermanence":{"ko":"무상","ja":"無常","fr":"Impermanence"},"Untended detail slowly folds back into calm shapes":{"ko":"손대지 않은 부분이 천천히 고요한 모양으로 돌아가요","ja":"手を触れない細部が、ゆっくり静かな形に戻ります","fr":"Les détails laissés de côté se replient lentement en formes calmes"},"Colour of new shapes":{"ko":"새 도형의 색","ja":"新しい図形の色","fr":"Couleur des nouvelles formes"},"Colour hold":{"ko":"색 유지","ja":"色を保つ","fr":"Garder la couleur"},"Splits keep their shape's colour":{"ko":"나눠도 원래 도형의 색이 유지돼요","ja":"分けても元の図形の色のまま","fr":"Les divisions gardent la couleur de leur forme"},"Edge guard":{"ko":"가장자리 보호","ja":"端の誤操作防止","fr":"Protection des bords"},"Catches an accidental back-swipe so it doesn't leave Halves":{"ko":"실수로 뒤로 쓸어도 Halves가 닫히지 않게 막아요","ja":"うっかり戻るスワイプをしても、Halvesが閉じないようにします","fr":"Bloque un retour arrière accidentel pour ne pas quitter Halves"},"Picture":{"ko":"그림","ja":"絵","fr":"Image"},"Share or keep":{"ko":"공유·저장","ja":"共有・保存","fr":"Partager ou garder"},"Clear":{"ko":"지우기","ja":"消去","fr":"Effacer"},"▶ Play by itself":{"ko":"▶ 저절로 그리기","ja":"▶ 自動で描く","fr":"▶ Dessiner tout seul"},"FX":{"ko":"효과","ja":"エフェクト","fr":"Effets"},"Echo":{"ko":"메아리","ja":"エコー","fr":"Écho"},"Space":{"ko":"공간","ja":"空間","fr":"Espace"},"Gate":{"ko":"게이트","ja":"ゲート","fr":"Gate"},"Dry":{"ko":"드라이","ja":"ドライ","fr":"Sec"},"Echo: a soft room with gentle repeats after each note.":{"ko":"에코: 음마다 부드러운 울림과 잔잔한 반복이 이어져요.","ja":"エコー：音ごとにやわらかな響きと穏やかな繰り返しが続きます。","fr":"Écho : une pièce douce, avec de légères répétitions après chaque note."},"Space: a big soft room, no repeats.":{"ko":"공간: 넓고 부드러운 울림, 반복은 없어요.","ja":"空間：広くやわらかな響き、繰り返しなし。","fr":"Espace : une grande pièce douce, sans répétitions."},"Gate: the sound pulses in time with the beat.":{"ko":"게이트: 소리가 박자에 맞춰 끊어지며 고동쳐요.","ja":"ゲート：音がビートに合わせて刻むように脈打ちます。","fr":"Gate : le son pulse en rythme avec le beat."},"Dry: just the notes, no room or repeats.":{"ko":"드라이: 울림도 반복도 없이 음만 들려요.","ja":"ドライ：響きも繰り返しもなく、音だけ。","fr":"Sec : juste les notes, sans pièce ni répétitions."},"Reset all settings":{"ko":"모든 설정 초기화","ja":"すべての設定をリセット","fr":"Réinitialiser tous les réglages"},"Look, sound and drawing back to how Halves starts, and your picture is cleared. Share or save it first.":{"ko":"모양, 소리, 그리기를 처음 상태로 돌리고 그림도 지워요. 먼저 공유하거나 저장하세요.","ja":"見た目・音・描き方を最初の状態に戻し、絵も消えます。先に共有か保存をしてください。","fr":"Look, son et dessin reviennent à l’état de départ, et votre image est effacée. Partagez-la ou enregistrez-la d’abord."},"Tap again to reset and clear":{"ko":"한 번 더 누르면 초기화하고 지워요","ja":"もう一度タップでリセットして消去","fr":"Touchez encore pour tout réinitialiser et effacer"},"Look, sound and drawing back to how Halves starts. Your picture stays.":{"ko":"모양, 소리, 그리기를 처음 상태로 돌려요. 그림은 그대로예요.","ja":"見た目・音・描き方を最初の状態に戻します。絵はそのままです。","fr":"Look, son et dessin reviennent à l’état de départ. Votre image reste."},"Language":{"ko":"언어","ja":"言語","fr":"Langue"},"Phone's language":{"ko":"휴대폰 언어","ja":"端末の言語","fr":"Langue du téléphone"},"Groove":{"ko":"그루브","ja":"グルーヴ","fr":"Groove"},"Harmonic":{"ko":"화음 맞춤","ja":"ハーモニー","fr":"Harmonique"},"Free":{"ko":"자유","ja":"フリー","fr":"Libre"},"Sound on":{"ko":"소리 켜짐","ja":"音オン","fr":"Son activé"},"Sound off":{"ko":"소리 꺼짐","ja":"音オフ","fr":"Son coupé"},"Mute sound":{"ko":"소리 끄기","ja":"消音","fr":"Couper le son"},"Turn sound on":{"ko":"소리 켜기","ja":"音を出す","fr":"Activer le son"},"Pitch":{"ko":"음높이","ja":"音の高さ","fr":"Hauteur"},"Beat":{"ko":"비트","ja":"ビート","fr":"Rythme"},"🎲 New pattern":{"ko":"🎲 새 패턴","ja":"🎲 新しいパターン","fr":"🎲 Nouveau motif"},"↺ Original":{"ko":"↺ 원래대로","ja":"↺ オリジナル","fr":"↺ Original"},"🎲 New {beat} pattern":{"ko":"🎲 새 {beat} 패턴","ja":"🎲 新しい{beat}パターン","fr":"🎲 Nouveau motif {beat}"},"↺ Original {beat}":{"ko":"↺ 원래 {beat}","ja":"↺ オリジナルの{beat}","fr":"↺ {beat} d’origine"},"Playing a new {beat} pattern (no. {n}). ↺ Original brings back the standard {beat} beat.":{"ko":"새 {beat} 패턴(제{n}번)을 연주하고 있어요. ↺ 원래 {beat}를 누르면 기본 비트로 돌아가요.","ja":"新しい{beat}パターン（{n}番）を演奏中。↺ オリジナルで標準の{beat}ビートに戻ります。","fr":"Motif {beat} nouveau (n° {n}). ↺ Original ramène le rythme {beat} standard."},"Playing the original {beat} beat. 🎲 writes a fresh pattern in the same style.":{"ko":"기본 {beat} 비트를 연주하고 있어요. 🎲를 누르면 같은 스타일의 새 패턴을 만들어요.","ja":"オリジナルの{beat}ビートを演奏中。🎲で同じスタイルの新しいパターンを作ります。","fr":"Rythme {beat} d’origine. 🎲 écrit un nouveau motif dans le même style."},"Scale":{"ko":"음계","ja":"音階","fr":"Gamme"},"Voice":{"ko":"음색","ja":"音色","fr":"Voix"},"Play in background":{"ko":"백그라운드 재생","ja":"バックグラウンド再生","fr":"Jouer en arrière-plan"},"Off: music pauses when you leave":{"ko":"끄면: 앱을 나가면 음악이 멈춰요","ja":"オフ：アプリを離れると音楽が止まります","fr":"Désactivé : la musique s’arrête quand vous partez"},"Reset sound":{"ko":"소리 초기화","ja":"音をリセット","fr":"Réinitialiser le son"},"Bells, Japanese scale, no groove or beat.":{"ko":"벨, 일본 음계, 그루브와 비트 없음.","ja":"ベル、都節音階、グルーヴとビートなし。","fr":"Cloches, gamme japonaise, sans groove ni rythme."},"Done ✓":{"ko":"완료 ✓","ja":"完了 ✓","fr":"C’est fait ✓"},"Tap again to reset":{"ko":"한 번 더 누르면 초기화","ja":"もう一度タップでリセット","fr":"Touchez encore pour réinitialiser"},"Variations on a colour theme visualisation toy – an homage to":{"ko":"색을 주제로 한 시각 장난감의 변주. 오마주:","ja":"色をテーマにしたビジュアル玩具の変奏。オマージュ元：","fr":"Variations sur un jouet visuel autour de la couleur – un hommage à"},"Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Twelve sizes, from big discs down to dust; pinch to zoom in. Drag a finger across to split everything it touches.":{"ko":"빈 곳을 누르면 도형이 놓여요. 도형을 누르면 폭이 절반인 네 개로 나뉘어요. 큰 원부터 먼지 같은 점까지 열두 단계가 있고, 두 손가락을 벌리면 확대돼요. 손가락으로 쓸면 닿는 모든 것이 나뉘어요.","ja":"空いている所をタップすると図形が置かれます。図形をタップすると、幅が半分の4つに分かれます。大きな円から塵のような点まで12段階。2本指で広げると拡大します。指でなぞると、触れたものがすべて分かれます。","fr":"Touchez un espace vide pour poser une forme. Touchez une forme et elle se divise en quatre, chacune deux fois moins large. Douze tailles, des grands disques à la poussière ; écartez deux doigts pour zoomer. Glissez un doigt pour diviser tout ce qu’il touche."},"Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Share or keep turns your picture into an image, a time-lapse, a video or a sound clip.":{"ko":"색 바꾸기 모드에서는 도형을 나누지 않고 색을 바꿔요. 설정에서 팔레트, 배경, 모양을 고르세요. 색 유지를 켜면 나눠도 원래 도형의 색이 유지돼요. 공유·저장으로 그림을 이미지, 타임랩스, 영상, 사운드 클립으로 만들 수 있어요.","ja":"色を変えるモードでは、図形を分けずに色を変えます。設定でパレット、背景、形を選べます。色を保つをオンにすると、分けても元の図形の色のままです。共有・保存で、絵を画像、タイムラプス、動画、サウンドクリップにできます。","fr":"Le mode Recolorer change la couleur d’une forme au lieu de la diviser. Choisissez une palette, un fond et une forme dans les réglages. Garder la couleur fait que chaque division garde la couleur de sa forme. Partager ou garder transforme votre image en photo, en accéléré, en vidéo ou en extrait sonore."},"Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB, Prog Breaks or Trap beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.":{"ko":"도형 하나하나가 음표예요. 크기가 옥타브를 정해요. 큰 원은 깊은 베이스, 작은 점은 반짝이는 고음이에요. 색은 음을 골라요. 그루브는 그림의 주요 색에서 가져온 화음을 하나씩 연주하고, 모든 음이 그 화음에 맞아요. 톱니바퀴 아래에서 Liquid DnB, Prog Breaks, Trap 비트를 더할 수 있어요. 백그라운드 재생을 켜지 않으면 Halves가 백그라운드에 있을 때 음악이 멈춰요.","ja":"図形のひとつひとつが音です。大きさがオクターブを決め、大きな円は深いベース、小さな点はきらめく高音。色が音を選びます。グルーヴは絵の主な色から取った和音をひとつずつ奏で、どの音もその和音に合います。歯車の中でLiquid DnB、Prog Breaks、Trapのビートを加えられます。バックグラウンド再生をオンにしない限り、Halvesがバックグラウンドにあるときは音楽が止まります。","fr":"Chaque forme est une note. La taille fixe l’octave, des disques graves aux petites étincelles aiguës ; la couleur choisit la note. Le groove joue un accord à la fois, tiré des couleurs principales de l’image, et chaque note s’accorde avec lui. Ajoutez un rythme Liquid DnB, Prog Breaks ou Trap sous la roue dentée ; la musique se met en pause quand Halves passe en arrière-plan, sauf si vous activez Jouer en arrière-plan."},"Show the guide":{"ko":"안내 다시 보기","ja":"ガイドを表示","fr":"Voir le guide"},"Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank you, Shawn, for the original idea.":{"ko":"Saturation은 Shawn Roske가 만들었고 2013년 무렵 iPad App Store에 나왔어요. 처음 아이디어를 준 Shawn에게 감사드려요.","ja":"SaturationはShawn Roskeが作り、2013年までにiPadのApp Storeに登場しました。元のアイデアをくれたShawnに感謝します。","fr":"Saturation a été créé par Shawn Roske et est arrivé sur l’App Store iPad en 2013. Merci, Shawn, pour l’idée de départ."},"Version {v}":{"ko":"버전 {v}","ja":"バージョン {v}","fr":"Version {v}"},"Halves {v} hit a snag: {m}":{"ko":"Halves {v}에 문제가 생겼어요: {m}","ja":"Halves {v}で問題が起きました：{m}","fr":"Halves {v} a rencontré un souci : {m}"},"Palette from a photo":{"ko":"사진으로 만든 팔레트","ja":"写真からパレット","fr":"Palette depuis une photo"},"Camera":{"ko":"카메라","ja":"カメラ","fr":"Appareil photo"},"Choose a photo":{"ko":"사진 고르기","ja":"写真を選ぶ","fr":"Choisir une photo"},"Recent in Halves":{"ko":"Halves에서 최근 사용","ja":"Halvesで最近使った写真","fr":"Récentes dans Halves"},"Photos stay on this device. Only the colours you pick are kept.":{"ko":"사진은 이 기기 밖으로 나가지 않아요. 고른 색만 저장돼요.","ja":"写真はこの端末から出ません。選んだ色だけが保存されます。","fr":"Les photos restent sur cet appareil. Seules les couleurs choisies sont gardées."},"Cancel":{"ko":"취소","ja":"キャンセル","fr":"Annuler"},"Take photo":{"ko":"사진 찍기","ja":"撮影","fr":"Prendre la photo"},"Your photo. Tap a spot to pick its colour.":{"ko":"내 사진. 한 곳을 누르면 그 색을 골라요.","ja":"あなたの写真。タップした場所の色を選びます。","fr":"Votre photo. Touchez un endroit pour prendre sa couleur."},"Tap the photo to pick up to five colours.":{"ko":"사진을 눌러 색을 다섯 개까지 고르세요.","ja":"写真をタップして、色を5つまで選びます。","fr":"Touchez la photo pour choisir jusqu’à cinq couleurs."},"Tap the photo to pick up to five colours ({n} of 5).":{"ko":"사진을 눌러 색을 다섯 개까지 고르세요 ({n}/5).","ja":"写真をタップして、色を5つまで選びます（{n}/5）。","fr":"Touchez la photo pour choisir jusqu’à cinq couleurs ({n} sur 5)."},"Five colours picked. Tap a swatch to remove one.":{"ko":"다섯 개를 골랐어요. 견본을 누르면 하나가 빠져요.","ja":"5色選びました。見本をタップすると1つ外せます。","fr":"Cinq couleurs choisies. Touchez une pastille pour en retirer une."},"Remove colour {n}":{"ko":"색 {n} 빼기","ja":"色{n}を外す","fr":"Retirer la couleur {n}"},"Recent photo {n}":{"ko":"최근 사진 {n}","ja":"最近の写真 {n}","fr":"Photo récente {n}"},"Auto":{"ko":"자동","ja":"自動","fr":"Auto"},"Use palette":{"ko":"팔레트 사용","ja":"パレットを使う","fr":"Utiliser la palette"},"The camera isn't available here. Choose a photo instead, or allow camera access for this app in your settings.":{"ko":"여기서는 카메라를 쓸 수 없어요. 사진을 고르거나, 설정에서 이 앱의 카메라 접근을 허용해 주세요.","ja":"ここではカメラを使えません。写真を選ぶか、端末の設定でこのアプリのカメラを許可してください。","fr":"L’appareil photo n’est pas disponible ici. Choisissez plutôt une photo, ou autorisez l’accès à l’appareil photo dans vos réglages."},"Make your own palette":{"ko":"나만의 팔레트 만들기","ja":"自分のパレットを作る","fr":"Créer votre palette"},"Make your own":{"ko":"직접 만들기","ja":"自分で作る","fr":"Créer la vôtre"},"Preview of your palette":{"ko":"내 팔레트 미리보기","ja":"パレットのプレビュー","fr":"Aperçu de votre palette"},"Tap a swatch, then pick its colour on the wheel. The slider sets light and dark.":{"ko":"견본을 누른 다음 색상환에서 색을 고르세요. 슬라이더로 밝기를 정해요.","ja":"見本をタップしてから、ホイールで色を選びます。スライダーで明るさを調整します。","fr":"Touchez une pastille, puis choisissez sa couleur sur le cercle. Le curseur règle clair et foncé."},"Colour wheel":{"ko":"색상환","ja":"カラーホイール","fr":"Cercle chromatique"},"Lightness":{"ko":"밝기","ja":"明るさ","fr":"Clarté"},"Or paste colour codes, e.g. #0f7c8c #f28f6b":{"ko":"또는 색상 코드 붙여 넣기, 예: #0f7c8c #f28f6b","ja":"またはカラーコードを貼り付け（例：#0f7c8c #f28f6b）","fr":"Ou collez des codes couleur, ex. #0f7c8c #f28f6b"},"Paste colour codes":{"ko":"색상 코드 붙여 넣기","ja":"カラーコードを貼り付け","fr":"Coller des codes couleur"},"Save palette":{"ko":"팔레트 저장","ja":"パレットを保存","fr":"Enregistrer la palette"},"Mine {n}":{"ko":"내 팔레트 {n}","ja":"マイパレット {n}","fr":"La mienne {n}"},"Photo":{"ko":"사진","ja":"写真","fr":"Photo"},"{name} palette":{"ko":"{name} 팔레트","ja":"{name}パレット","fr":"Palette {name}"},"Mixed colours":{"ko":"여러 색 섞기","ja":"色をミックス","fr":"Couleurs mélangées"},"Colour {n}":{"ko":"색 {n}","ja":"色{n}","fr":"Couleur {n}"},"Binding colour {n}":{"ko":"테두리 색 {n}","ja":"縁取りの色{n}","fr":"Couleur de bordure {n}"},"{name} background":{"ko":"{name} 배경","ja":"背景：{name}","fr":"Fond {name}"},"Pick your own background colour":{"ko":"배경색 직접 고르기","ja":"背景色を自分で選ぶ","fr":"Choisir votre couleur de fond"},"Your own colour":{"ko":"내가 고른 색","ja":"自分の色","fr":"Votre couleur"},"Background colour":{"ko":"배경색","ja":"背景色","fr":"Couleur de fond"},"Back":{"ko":"이전","ja":"戻る","fr":"Retour"},"Next":{"ko":"다음","ja":"次へ","fr":"Suivant"},"Start":{"ko":"시작","ja":"はじめる","fr":"Commencer"},"Show this guide when Halves opens":{"ko":"Halves를 열 때 이 안내 보기","ja":"Halvesを開いたときにこのガイドを表示","fr":"Afficher ce guide à l’ouverture de Halves"},"Playing by itself · touch to take over":{"ko":"저절로 그리는 중 · 만지면 내가 이어받아요","ja":"自動で描いています · 触れると交代します","fr":"Dessine tout seul · touchez pour reprendre la main"},"New version ready · Tap to update":{"ko":"새 버전 준비 완료 · 눌러서 업데이트","ja":"新しいバージョンがあります · タップで更新","fr":"Nouvelle version prête · Touchez pour mettre à jour"},"Share your picture":{"ko":"그림 공유하기","ja":"絵を共有","fr":"Partager votre image"},"🖼 Picture":{"ko":"🖼 그림","ja":"🖼 画像","fr":"🖼 Image"},"A still image":{"ko":"정지 이미지","ja":"静止画","fr":"Une image fixe"},"🎞 Time-lapse GIF":{"ko":"🎞 타임랩스 GIF","ja":"🎞 タイムラプスGIF","fr":"🎞 GIF accéléré"},"Your picture building itself":{"ko":"그림이 그려지는 과정","ja":"絵ができあがっていく様子","fr":"Votre image qui se construit"},"🎬 Video with sound":{"ko":"🎬 소리 있는 영상","ja":"🎬 音付き動画","fr":"🎬 Vidéo avec le son"},"The time-lapse with your groove":{"ko":"그루브가 담긴 타임랩스","ja":"グルーヴ付きのタイムラプス","fr":"L’accéléré avec votre groove"},"🎵 Sound clip":{"ko":"🎵 사운드 클립","ja":"🎵 サウンドクリップ","fr":"🎵 Extrait sonore"},"20 seconds of your groove":{"ko":"내 그루브 20초","ja":"あなたのグルーヴを20秒","fr":"20 secondes de votre groove"},"Share…":{"ko":"공유…","ja":"共有…","fr":"Partager…"},"Save":{"ko":"저장","ja":"保存","fr":"Enregistrer"},"Back to drawing":{"ko":"그리기로 돌아가기","ja":"描くに戻る","fr":"Retour au dessin"},"Your Halves picture":{"ko":"내 Halves 그림","ja":"あなたのHalvesの絵","fr":"Votre image Halves"},"Press and hold the picture to save it, or share it straight to an app.":{"ko":"그림을 길게 눌러 저장하거나, 앱으로 바로 공유하세요.","ja":"絵を長押しして保存するか、アプリに直接共有できます。","fr":"Maintenez le doigt sur l’image pour l’enregistrer, ou partagez-la directement dans une app."},"Press and hold the picture to save it, or tap Save.":{"ko":"그림을 길게 눌러 저장하거나, 저장을 누르세요.","ja":"絵を長押しして保存するか、保存をタップします。","fr":"Maintenez le doigt sur l’image pour l’enregistrer, ou touchez Enregistrer."},"Share it straight to an app, or save it.":{"ko":"앱으로 바로 공유하거나 저장하세요.","ja":"アプリに直接共有するか、保存できます。","fr":"Partagez-la directement dans une app, ou enregistrez-la."},"Tap Save to keep it on your device.":{"ko":"저장을 누르면 기기에 보관돼요.","ja":"保存をタップすると端末に保存されます。","fr":"Touchez Enregistrer pour la garder sur votre appareil."},"Making your time-lapse…":{"ko":"타임랩스를 만드는 중…","ja":"タイムラプスを作成中…","fr":"Création de votre accéléré…"},"Making your time-lapse… {p}%":{"ko":"타임랩스를 만드는 중… {p}%","ja":"タイムラプスを作成中… {p}%","fr":"Création de votre accéléré… {p} %"},"Recording 20 seconds of your groove…":{"ko":"그루브 20초를 녹음하는 중…","ja":"グルーヴを20秒録音中…","fr":"Enregistrement de 20 secondes de votre groove…"},"Recording your groove… {s} s":{"ko":"그루브 녹음 중… {s}초","ja":"グルーヴを録音中… {s}秒","fr":"Enregistrement de votre groove… {s} s"},"Recording your time-lapse with sound…":{"ko":"소리와 함께 타임랩스를 녹화하는 중…","ja":"音付きタイムラプスを録画中…","fr":"Enregistrement de votre accéléré avec le son…"},"Recording your time-lapse with sound… {s} s":{"ko":"소리와 함께 타임랩스를 녹화하는 중… {s}초","ja":"音付きタイムラプスを録画中… {s}秒","fr":"Enregistrement de votre accéléré avec le son… {s} s"},"Sorry, that didn't work on this device: {e}":{"ko":"죄송해요, 이 기기에서는 되지 않았어요: {e}","ja":"すみません、この端末ではうまくいきませんでした：{e}","fr":"Désolé, cela n’a pas marché sur cet appareil : {e}"},"This browser can't record video.":{"ko":"이 브라우저는 영상을 녹화할 수 없어요.","ja":"このブラウザでは動画を録画できません。","fr":"Ce navigateur ne peut pas enregistrer de vidéo."},"Sharing didn't work here; use Save instead.":{"ko":"여기서는 공유가 되지 않았어요. 저장을 사용하세요.","ja":"ここでは共有できませんでした。保存を使ってください。","fr":"Le partage n’a pas marché ici ; utilisez Enregistrer."},"{pace}: next fold in {t}":{"ko":"{pace}: {t} 뒤에 다음으로 접혀요","ja":"{pace}：次に戻るまで{t}","fr":"{pace} : prochain repli dans {t}"},"{pace}: nothing split to fold back yet":{"ko":"{pace}: 아직 접을 나눈 도형이 없어요","ja":"{pace}：まだ戻す分割がありません","fr":"{pace} : rien de divisé à replier pour l’instant"},"{pace}: folding back now, {n} group ready":{"ko":"{pace}: 지금 접는 중, {n}묶음 준비됨","ja":"{pace}：戻っています、{n}グループ準備完了","fr":"{pace} : repli en cours, {n} groupe prêt"},"{pace}: folding back now, {n} groups ready":{"ko":"{pace}: 지금 접는 중, {n}묶음 준비됨","ja":"{pace}：戻っています、{n}グループ準備完了","fr":"{pace} : repli en cours, {n} groupes prêts"},"{n} s":{"ko":"{n}초","ja":"{n}秒","fr":"{n} s"},"{n} min":{"ko":"{n}분","ja":"{n}分","fr":"{n} min"},"{n} h":{"ko":"{n}시간","ja":"{n}時間","fr":"{n} h"},"Breath":{"ko":"숨","ja":"息","fr":"Souffle"},"Tide":{"ko":"물결","ja":"潮","fr":"Marée"},"Seasons":{"ko":"계절","ja":"季節","fr":"Saisons"},"Folds back fast: most pictures are calm again within about a minute.":{"ko":"빨리 접혀요: 대부분의 그림이 1분쯤이면 다시 고요해져요.","ja":"すばやく戻ります：ほとんどの絵が1分ほどで静けさを取り戻します。","fr":"Se replie vite : la plupart des images redeviennent calmes en une minute environ."},"Ebbs slowly: detail left alone for a minute folds back over 10 to 20 minutes.":{"ko":"천천히 빠져요: 1분 동안 손대지 않은 부분이 10~20분에 걸쳐 접혀요.","ja":"ゆっくり引いていきます：1分触れなかった細部が、10〜20分かけて戻ります。","fr":"Reflue lentement : un détail laissé une minute se replie en 10 à 20 minutes."},"Changes over a day: detail left alone for half an hour folds back one group at a time. Come back later.":{"ko":"하루에 걸쳐 변해요: 30분 동안 손대지 않은 부분이 한 묶음씩 접혀요. 나중에 다시 와 보세요.","ja":"1日かけて変わります：30分触れなかった細部が、ひとまとまりずつ戻ります。また後で見に来てください。","fr":"Change au fil de la journée : un détail laissé une demi-heure se replie un groupe à la fois. Revenez plus tard."},"Night":{"ko":"밤","ja":"夜","fr":"Nuit"},"Charcoal":{"ko":"숯","ja":"チャコール","fr":"Charbon"},"Navy":{"ko":"남색","ja":"紺","fr":"Marine"},"Stone":{"ko":"돌","ja":"石","fr":"Pierre"},"White":{"ko":"흰색","ja":"白","fr":"Blanc"},"Your colour":{"ko":"내 색","ja":"自分の色","fr":"Votre couleur"},"Mosaic":{"ko":"모자이크","ja":"モザイク","fr":"Mosaïque"},"Celadon":{"ko":"청자","ja":"青磁","fr":"Céladon"},"Dusk":{"ko":"해질녘","ja":"夕暮れ","fr":"Crépuscule"},"Paper":{"ko":"종이","ja":"紙","fr":"Papier"},"Reef":{"ko":"산호초","ja":"珊瑚礁","fr":"Récif"},"Ink":{"ko":"먹","ja":"墨","fr":"Encre"},"Greyscale":{"ko":"회색조","ja":"グレー","fr":"Gris"},"Shōwa":{"ko":"쇼와","ja":"昭和","fr":"Shōwa"},"Op":{"ko":"옵아트","ja":"オプ・アート","fr":"Op"},"Flat":{"ko":"없음","ja":"フラット","fr":"Uni"},"Subtle":{"ko":"은은하게","ja":"控えめ","fr":"Subtil"},"Rich":{"ko":"풍부하게","ja":"豊か","fr":"Riche"},"Even":{"ko":"고르게","ja":"均等","fr":"Régulier"},"In proportion":{"ko":"비례","ja":"比例","fr":"Proportionnel"},"Hairline":{"ko":"가는 선","ja":"極細","fr":"Filet"},"None":{"ko":"없음","ja":"なし","fr":"Aucun"},"The same thin gap between every shape, big or small.":{"ko":"크든 작든 모든 도형 사이에 같은 얇은 틈.","ja":"大小に関係なく、すべての図形の間に同じ細いすき間。","fr":"Le même petit écart entre toutes les formes, grandes ou petites."},"Big shapes get wide gaps and small ones narrow gaps, like the original.":{"ko":"큰 도형은 넓은 틈, 작은 도형은 좁은 틈. 원작과 같아요.","ja":"大きな図形は広く、小さな図形は狭いすき間。オリジナルと同じです。","fr":"Grands écarts pour les grandes formes, petits pour les petites, comme l’original."},"A one-pixel line between shapes, like grout in a fine mosaic.":{"ko":"섬세한 모자이크의 줄눈처럼 도형 사이에 1픽셀 선.","ja":"細かなモザイクの目地のように、図形の間に1ピクセルの線。","fr":"Une ligne d’un pixel entre les formes, comme les joints d’une fine mosaïque."},"Shapes touch edge to edge, like one painting. Best with squares, tiles and blocks.":{"ko":"도형이 가장자리끼리 맞닿아 한 장의 그림처럼 보여요. 사각형, 타일, 블록에 잘 어울려요.","ja":"図形どうしが接して、一枚の絵のように。四角、タイル、ブロックに最適です。","fr":"Les formes se touchent bord à bord, comme une seule peinture. Idéal avec carrés, carreaux et blocs."},"Circle":{"ko":"원","ja":"円","fr":"Cercle"},"Square":{"ko":"사각형","ja":"四角","fr":"Carré"},"Rounded":{"ko":"둥근 사각형","ja":"角丸","fr":"Arrondi"},"Quilt":{"ko":"퀼트","ja":"キルト","fr":"Patchwork"},"Tiles":{"ko":"타일","ja":"タイル","fr":"Carreaux"},"Gaps":{"ko":"틈","ja":"すき間","fr":"Écarts"},"Black lines":{"ko":"검은 선","ja":"黒い線","fr":"Lignes noires"},"Thirds and halves":{"ko":"3분의 1과 절반","ja":"3分の1と半分","fr":"Tiers et moitiés"},"Where you tap":{"ko":"누른 곳에서","ja":"タップした所で","fr":"Là où vous touchez"},"Diamond":{"ko":"마름모","ja":"ひし形","fr":"Losange"},"Mixed":{"ko":"섞어서","ja":"ミックス","fr":"Mélangé"},"Squares":{"ko":"사각형","ja":"四角","fr":"Carrés"},"Circles":{"ko":"원","ja":"円","fr":"Cercles"},"Two deep":{"ko":"두 겹","ja":"2重","fr":"Deux niveaux"},"Three deep":{"ko":"세 겹","ja":"3重","fr":"Trois niveaux"},"Quartered circle":{"ko":"사등분 원","ja":"四分円","fr":"Cercle en quartiers"},"Drunkard's Path":{"ko":"드렁커드 패스","ja":"ドランカーズパス","fr":"Chemin de l’ivrogne"},"Half-square triangles":{"ko":"반 사각 삼각형","ja":"ハーフスクエア・トライアングル","fr":"Triangles demi-carrés"},"Scrappy":{"ko":"자투리","ja":"はぎれ風","fr":"Chutes"},"Controlled":{"ko":"정돈된","ja":"まとまり","fr":"Maîtrisé"},"Two-colour":{"ko":"두 가지 색","ja":"2色","fr":"Bicolore"},"Light on dark":{"ko":"어두운 바탕에 밝게","ja":"暗い地に明るく","fr":"Clair sur foncé"},"Dark on light":{"ko":"밝은 바탕에 어둡게","ja":"明るい地に暗く","fr":"Foncé sur clair"},"Grid":{"ko":"격자","ja":"格子","fr":"Grille"},"Black seams":{"ko":"검은 솔기","ja":"黒い縫い目","fr":"Coutures noires"},"Pentatonic":{"ko":"5음계","ja":"ペンタトニック","fr":"Pentatonique"},"Minor":{"ko":"단조","ja":"短調","fr":"Mineur"},"Tonic":{"ko":"장조","ja":"長調","fr":"Majeur"},"Dorian":{"ko":"도리안","ja":"ドリアン","fr":"Dorien"},"Japanese":{"ko":"일본 음계","ja":"都節","fr":"Japonaise"},"Hirajoshi":{"ko":"히라조시","ja":"平調子","fr":"Hirajoshi"},"Egyptian":{"ko":"이집트","ja":"エジプト","fr":"Égyptienne"},"Hijaz":{"ko":"히자즈","ja":"ヒジャーズ","fr":"Hijaz"},"Pad":{"ko":"패드","ja":"パッド","fr":"Nappe"},"Pluck":{"ko":"플럭","ja":"プラック","fr":"Pincé"},"Bells":{"ko":"벨","ja":"ベル","fr":"Cloches"},"Arpeggio":{"ko":"아르페지오","ja":"アルペジオ","fr":"Arpège"},"Off":{"ko":"없음","ja":"なし","fr":"Aucun"},"Lower":{"ko":"낮게","ja":"低め","fr":"Plus grave"},"Normal":{"ko":"보통","ja":"ふつう","fr":"Normal"},"Higher":{"ko":"높게","ja":"高め","fr":"Plus aigu"},"groove":{"ko":"그루브","ja":"グルーヴ","fr":"groove"},"no groove":{"ko":"그루브 없음","ja":"グルーヴなし","fr":"sans groove"},"Pick your colours":{"ko":"색을 고르세요","ja":"色を選ぶ","fr":"Choisissez vos couleurs"},"Everything in Halves starts with colour. Tap a palette and your picture changes straight away. Under the gear you can make your own on a colour wheel, paste colour codes, or take colours from a photo.":{"ko":"Halves의 모든 것은 색에서 시작해요. 팔레트를 누르면 그림이 바로 바뀌어요. 톱니바퀴 아래에서 색상환으로 나만의 팔레트를 만들거나, 색상 코드를 붙여 넣거나, 사진에서 색을 가져올 수 있어요.","ja":"Halvesはすべて色から始まります。パレットをタップすると、絵がすぐに変わります。歯車の中では、カラーホイールで自分だけのパレットを作ったり、カラーコードを貼り付けたり、写真から色を取り出したりできます。","fr":"Dans Halves, tout commence par la couleur. Touchez une palette et votre image change aussitôt. Sous la roue dentée, créez la vôtre sur un cercle chromatique, collez des codes couleur ou prenez les couleurs d’une photo."},"Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.":{"ko":"빈 곳을 누를 때마다 큰 도형이 하나 놓여요. 가로로 두 개가 들어가고, 줄이 화면을 채워요. 대부분의 휴대폰은 네 줄, iPad는 세 줄이에요.","ja":"空いている所をタップするたびに、大きな図形がひとつ置かれます。横に2つ並び、段が画面を埋めます。ほとんどのスマホでは4段、iPadでは3段です。","fr":"Chaque toucher sur un espace vide pose une grande forme. Deux tiennent en largeur, et les rangées remplissent l’écran : quatre sur la plupart des téléphones, trois sur un iPad."},"Tap a shape to split it":{"ko":"도형을 눌러 나누기","ja":"図形をタップして分ける","fr":"Touchez une forme pour la diviser"},"It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches, or tap with two fingers to split two at once. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.":{"ko":"폭이 절반인 도형 네 개가 돼요. 계속하면 열두 단계를 거쳐 작은 점까지 내려가요. 손가락으로 쓸면 닿는 모든 도형이 나뉘고, 두 손가락으로 누르면 두 개가 한꺼번에 나뉘어요. 두 손가락을 벌리면 작은 도형을 확대하고, 가장자리 너머까지 오므리면 그림이 더 큰 그림의 4분의 1이 돼요.","ja":"幅が半分の図形4つに分かれます。続ければ12段階、小さな点まで分けられます。指でなぞると触れた図形がすべて分かれ、2本指でタップすると2つ同時に分かれます。2本指で広げると小さな図形を拡大でき、端を越えてつまむと、絵がもっと大きな絵の4分の1になります。","fr":"Elle devient quatre formes, chacune deux fois moins large. Continuez, sur douze tailles, jusqu’à de minuscules points. Glissez un doigt pour diviser tout ce qu’il touche, ou touchez avec deux doigts pour en diviser deux à la fois. Écartez deux doigts pour zoomer sur les petites, ou pincez au-delà du bord : votre image devient le quart d’une plus grande."},"Undo your last move":{"ko":"마지막 동작 되돌리기","ja":"最後の操作を取り消す","fr":"Annulez votre dernier geste"},"The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.":{"ko":"화면 아래 가운데의 화살표는 한 번 누른 뒤에 나타나요. 한 번 누르면 마지막 터치나 드래그를 되돌려요.","ja":"下中央の矢印は、タップすると現れます。1回押すと、最後のタップやドラッグを取り消します。","fr":"La flèche en bas au centre apparaît après un toucher. Un appui annule votre dernier toucher ou glissement."},"Settings live under the gear":{"ko":"설정은 톱니바퀴 아래에","ja":"設定は歯車の中に","fr":"Les réglages sont sous la roue dentée"},"Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: the look of every shape and the spacing between them. Sound: beat, scale and voice. Draw: split, recolour, carve and more. Stuck for ideas? 🎲 Surprise me at the top picks a whole new look and sound.":{"ko":"왼쪽 아래, 네 개의 탭으로 되어 있어요. 색상: 팔레트, 나만의 팔레트, 배경, 음영. 모양: 도형의 모양과 사이 간격. 소리: 비트, 음계, 음색. 그리기: 나누기, 색 바꾸기, 오려내기 등. 아이디어가 없다면 맨 위의 🎲 깜짝 선택이 새로운 모양과 소리를 통째로 골라 줘요.","ja":"左下にあり、4つのタブに分かれています。色：パレット、自分のパレット、背景、陰影。形：図形の見た目と間隔。音：ビート、音階、音色。描く：分ける、色を変える、切り抜くなど。迷ったら、いちばん上の🎲 おまかせが見た目と音をまるごと選びます。","fr":"En bas à gauche, en quatre onglets. Couleur : palettes, vos propres palettes, fond et nuances. Forme : l’aspect de chaque forme et l’espace entre elles. Son : rythme, gamme et voix. Dessin : diviser, recolorer, découper et plus encore. En panne d’idées ? 🎲 Surprends-moi, en haut, choisit un tout nouveau look et un nouveau son."},"Seven shapes":{"ko":"일곱 가지 모양","ja":"7つの形","fr":"Sept formes"},"Circle, Square, Rounded, Quilt, Tiles (a shape set in each square), Nested (shapes inside shapes) and Blocks (each tap cuts a block in two, Mondrian style). Each picks its best spacing, from an even gap to a hairline to none. Swap any time; your picture redraws.":{"ko":"원, 사각형, 둥근 사각형, 퀼트, 타일(사각형마다 도형 하나), 포개기(도형 안의 도형), 블록(누를 때마다 블록이 둘로 잘리는 몬드리안 스타일). 모양마다 가장 잘 어울리는 간격을 골라요. 고른 틈, 가는 선, 또는 간격 없음. 언제든 바꿀 수 있고, 그림이 다시 그려져요.","ja":"円、四角、角丸、キルト、タイル（四角の中に図形）、入れ子（図形の中に図形）、ブロック（タップするたびにブロックが2つに分かれる、モンドリアン風）。それぞれに合った間隔が選ばれます。均等なすき間、極細の線、すき間なし。いつでも切り替えられ、絵が描き直されます。","fr":"Cercle, Carré, Arrondi, Patchwork, Carreaux (une forme dans chaque carré), Imbriqué (des formes dans des formes) et Blocs (chaque toucher coupe un bloc en deux, à la Mondrian). Chacune choisit son meilleur espacement, d’un écart régulier à un filet ou à aucun. Changez quand vous voulez : votre image se redessine."},"Recolour instead of split":{"ko":"나누는 대신 색 바꾸기","ja":"分けずに色を変える","fr":"Recolorer au lieu de diviser"},"Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.":{"ko":"“누르기와 쓸기 동작”을 색 바꾸기로 바꾸면, 누르거나 쓸 때 도형을 나누지 않고 색만 바뀌어요. 다시 나누려면 나누기로 돌아가세요.","ja":"「タップとスワイプの動作」を「色を変える」にすると、タップやスワイプで図形を分けずに色だけが変わります。分け続けるには「分ける」に戻します。","fr":"Réglez « Action du toucher et du glissement » sur Recolorer : un toucher ou un glissement change la couleur d’une forme sans la diviser. Revenez à Diviser pour continuer à diviser."},"Take away as well as add":{"ko":"더하기만이 아니라 덜어내기도","ja":"足すだけでなく、引く","fr":"Retirer autant qu’ajouter"},"Carve (in Tap and swipe behaviour) dims shapes to a faint shadow of themselves. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.":{"ko":"오려내기(누르기와 쓸기 동작에 있어요)는 도형을 흐릿한 그림자로 바꿔요. 아무 곳이나 길게 누르면 한 묶음이 원래 도형으로 다시 모여요. 무상을 켜면 손대지 않은 부분이 천천히 고요한 모양으로 돌아가요.","ja":"切り抜く（タップとスワイプの動作の中）は図形をうっすらとした影に変えます。どこでも長押しすると、ひとまとまりが元の図形に戻ります。無常をオンにすると、手を触れていない細部がゆっくりと静かな形に戻っていきます。","fr":"Découper (dans Action du toucher et du glissement) estompe les formes en une ombre légère. Maintenez le doigt n’importe où pour regrouper un ensemble dans sa forme d’origine. Activez Impermanence et les détails laissés de côté se replient lentement vers le calme."},"Every shape is a note":{"ko":"도형 하나하나가 음표","ja":"図形のひとつひとつが音","fr":"Chaque forme est une note"},"Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.":{"ko":"큰 도형은 낮은 음, 작은 점은 높은 음이에요. 그루브는 그림을 부드러운 화음 하나씩으로 연주해요. 톱니바퀴 아래에서 음계와 음색을 고르고, Liquid DnB, Prog Breaks, Trap 비트를 더하거나 소리를 끌 수 있어요.","ja":"大きな図形は低い音、小さな点は高い音。グルーヴは絵を、穏やかな和音ひとつずつで奏でます。歯車の中で音階と音色を選び、Liquid DnB、Prog Breaks、Trapのビートを加えたり、音を消したりできます。","fr":"Les grandes formes sont des notes graves, les petits points des notes aiguës. Le groove joue votre image un accord doux à la fois. Sous la roue dentée : choisissez une gamme et une voix, ajoutez un rythme Liquid DnB, Prog Breaks ou Trap, ou coupez le son."},"Share it, or let it play":{"ko":"공유하거나, 저절로 그리게 두기","ja":"共有する、または自動で描かせる","fr":"Partagez-la, ou laissez-la jouer"},"In the Draw tab, Share or keep sends your picture as a still, a time-lapse GIF of it building, a video with your groove, or a sound clip. ▶ Play by itself lets Halves draw on its own, a new look every cycle; touch the screen and your picture comes back.":{"ko":"그리기 탭의 공유·저장으로 그림을 사진, 그려지는 과정을 담은 타임랩스 GIF, 그루브가 담긴 영상, 사운드 클립으로 보낼 수 있어요. ▶ 저절로 그리기를 누르면 Halves가 혼자 그림을 그려요. 매번 새로운 모습으로요. 화면을 만지면 내 그림이 돌아와요.","ja":"描くタブの共有・保存で、絵を静止画、描かれていく様子のタイムラプスGIF、グルーヴ付きの動画、サウンドクリップとして送れます。▶ 自動で描くでは、Halvesがひとりで描き、毎回新しい見た目になります。画面に触れると自分の絵が戻ります。","fr":"Dans l’onglet Dessin, Partager ou garder envoie votre image en photo, en GIF accéléré de sa construction, en vidéo avec votre groove ou en extrait sonore. ▶ Dessiner tout seul laisse Halves dessiner à sa façon, un nouveau look à chaque cycle ; touchez l’écran et votre image revient."}}};</script>
+<script>window.HALVES_I18N = {"langs":{"en":"English","ko":"한국어","ja":"日本語","fr":"Français"},"strings":{"Drawing surface. Tap to place a circle, tap a circle to split it into four.":{"ko":"그림판. 누르면 원이 놓이고, 원을 누르면 넷으로 나뉘어요.","ja":"キャンバス。タップで円を置き、円をタップすると4つに分かれます。","fr":"Surface de dessin. Touchez pour poser un cercle, touchez un cercle pour le diviser en quatre."},"Tap anywhere":{"ko":"아무 곳이나 누르세요","ja":"どこでもタップ","fr":"Touchez n’importe où"},"Settings":{"ko":"설정","ja":"設定","fr":"Réglages"},"Undo last tap":{"ko":"마지막 터치 되돌리기","ja":"最後のタップを取り消す","fr":"Annuler le dernier toucher"},"Show the whole picture":{"ko":"그림 전체 보기","ja":"絵の全体を表示","fr":"Voir toute l’image"},"About":{"ko":"정보","ja":"このアプリについて","fr":"À propos"},"🎲 Surprise me":{"ko":"🎲 깜짝 선택","ja":"🎲 おまかせ","fr":"🎲 Surprends-moi"},"A random look and sound. Your picture stays.":{"ko":"모양과 소리를 무작위로 골라요. 그림은 그대로예요.","ja":"見た目と音をランダムに選びます。絵はそのままです。","fr":"Un look et un son au hasard. Votre image reste."},"Settings sections":{"ko":"설정 항목","ja":"設定の項目","fr":"Sections des réglages"},"Colour":{"ko":"색상","ja":"色","fr":"Couleur"},"Shape":{"ko":"모양","ja":"形","fr":"Forme"},"Sound":{"ko":"소리","ja":"音","fr":"Son"},"Draw":{"ko":"그리기","ja":"描く","fr":"Dessin"},"Palette":{"ko":"팔레트","ja":"パレット","fr":"Palette"},"Edit this palette":{"ko":"이 팔레트 편집","ja":"このパレットを編集","fr":"Modifier cette palette"},"Delete":{"ko":"삭제","ja":"削除","fr":"Supprimer"},"Tap again to delete":{"ko":"한 번 더 누르면 삭제","ja":"もう一度タップで削除","fr":"Touchez encore pour supprimer"},"📷 From a photo":{"ko":"📷 사진에서","ja":"📷 写真から","fr":"📷 Depuis une photo"},"＋ Make your own: pick colours on a wheel, or paste colour codes from Adobe Color, Coolors or any palette site.":{"ko":"＋ 나만의 팔레트: 색상환에서 색을 고르거나, Adobe Color, Coolors 같은 팔레트 사이트의 색상 코드를 붙여 넣으세요.","ja":"＋ 自分で作る：カラーホイールで色を選ぶか、Adobe ColorやCoolorsなどのパレットサイトのカラーコードを貼り付けます。","fr":"＋ Créez la vôtre : choisissez des couleurs sur un cercle, ou collez des codes couleur depuis Adobe Color, Coolors ou tout site de palettes."},"Background":{"ko":"배경","ja":"背景","fr":"Fond"},"Shading":{"ko":"음영","ja":"陰影","fr":"Nuances"},"How far each shape's hue and lightness drift from its palette colour.":{"ko":"도형마다 색조와 밝기가 팔레트 색에서 얼마나 벗어날지 정해요.","ja":"図形ごとの色味と明るさが、パレットの色からどれだけずれるか。","fr":"À quel point la teinte et la clarté de chaque forme s’écartent de sa couleur."},"Reset look":{"ko":"모양 초기화","ja":"見た目をリセット","fr":"Réinitialiser le look"},"Palette, shading, shape, quilt and background. Your picture stays.":{"ko":"팔레트, 음영, 모양, 퀼트, 배경. 그림은 그대로예요.","ja":"パレット、陰影、形、キルト、背景。絵はそのままです。","fr":"Palette, nuances, forme, patchwork et fond. Votre image reste."},"Spacing":{"ko":"간격","ja":"間隔","fr":"Espacement"},"Inside each tile":{"ko":"타일 안쪽","ja":"タイルの中","fr":"Dans chaque carreau"},"Blocks":{"ko":"블록","ja":"ブロック","fr":"Blocs"},"A tap cuts a block in two across its longer side. Black lines give it a Mondrian look.":{"ko":"누르면 블록이 긴 쪽을 가로질러 둘로 잘려요. 검은 선을 쓰면 몬드리안 느낌이 나요.","ja":"タップすると、ブロックが長い辺を横切って2つに切れます。黒い線でモンドリアン風に。","fr":"Un toucher coupe un bloc en deux sur son côté le plus long. Les lignes noires lui donnent un air de Mondrian."},"Nested":{"ko":"포개기","ja":"入れ子","fr":"Imbriqué"},"The same colour looks different on each ground it sits in.":{"ko":"같은 색도 어떤 바탕 위에 있느냐에 따라 달라 보여요.","ja":"同じ色でも、置かれた地の色によって違って見えます。","fr":"Une même couleur change d’aspect selon le fond où elle se trouve."},"Quilt block":{"ko":"퀼트 블록","ja":"キルトのブロック","fr":"Bloc de patchwork"},"Fabric mix":{"ko":"천 조합","ja":"布の組み合わせ","fr":"Mélange de tissus"},"Value":{"ko":"명도","ja":"明暗","fr":"Valeur"},"Contrast between circle and background matters more than colour.":{"ko":"색보다 원과 배경의 대비가 더 중요해요.","ja":"色そのものより、円と背景のコントラストが大切です。","fr":"Le contraste entre le cercle et le fond compte plus que la couleur."},"Quilting lines":{"ko":"퀼팅 선","ja":"キルティングの線","fr":"Lignes de matelassage"},"Binding":{"ko":"테두리","ja":"縁取り","fr":"Bordure"},"Tap and swipe behaviour":{"ko":"누르기와 쓸기 동작","ja":"タップとスワイプの動作","fr":"Action du toucher et du glissement"},"Split":{"ko":"나누기","ja":"分ける","fr":"Diviser"},"Recolour":{"ko":"색 바꾸기","ja":"色を変える","fr":"Recolorer"},"Carve":{"ko":"오려내기","ja":"切り抜く","fr":"Découper"},"Split: a tap or swipe divides shapes into four.":{"ko":"나누기: 누르거나 쓸면 도형이 넷으로 나뉘어요.","ja":"分ける：タップやスワイプで図形が4つに分かれます。","fr":"Diviser : un toucher ou un glissement divise les formes en quatre."},"Recolour: a tap or swipe changes colours and leaves shapes whole.":{"ko":"색 바꾸기: 누르거나 쓸면 도형은 그대로 두고 색만 바뀌어요.","ja":"色を変える：タップやスワイプで、図形はそのまま色だけが変わります。","fr":"Recolorer : un toucher ou un glissement change les couleurs sans diviser les formes."},"Carve: a tap or swipe dims shapes to a faint shadow. Back in Split, tap a dimmed shape to bring it back.":{"ko":"오려내기: 누르거나 쓸면 도형이 흐릿한 그림자로 남아요. 나누기로 돌아가 흐릿한 도형을 누르면 다시 살아나요.","ja":"切り抜く：タップやスワイプで図形がうっすらとした影になります。分けるに戻って薄くなった図形をタップすると元に戻ります。","fr":"Découper : un toucher ou un glissement estompe les formes en une ombre légère. En mode Diviser, touchez une forme estompée pour la ramener."}," Press and hold to gather a group back into one.":{"ko":" 길게 누르면 한 묶음이 하나로 다시 모여요.","ja":" 長押しすると、ひとまとまりがひとつに戻ります。","fr":" Maintenez le doigt pour regrouper un ensemble en une seule forme."},"Impermanence":{"ko":"무상","ja":"無常","fr":"Impermanence"},"Untended detail slowly folds back into calm shapes":{"ko":"손대지 않은 부분이 천천히 고요한 모양으로 돌아가요","ja":"手を触れない細部が、ゆっくり静かな形に戻ります","fr":"Les détails laissés de côté se replient lentement en formes calmes"},"Colour of new shapes":{"ko":"새 도형의 색","ja":"新しい図形の色","fr":"Couleur des nouvelles formes"},"Colour hold":{"ko":"색 유지","ja":"色を保つ","fr":"Garder la couleur"},"Splits keep their shape's colour":{"ko":"나눠도 원래 도형의 색이 유지돼요","ja":"分けても元の図形の色のまま","fr":"Les divisions gardent la couleur de leur forme"},"Edge guard":{"ko":"가장자리 보호","ja":"端の誤操作防止","fr":"Protection des bords"},"Catches an accidental back-swipe so it doesn't leave Halves":{"ko":"실수로 뒤로 쓸어도 Halves가 닫히지 않게 막아요","ja":"うっかり戻るスワイプをしても、Halvesが閉じないようにします","fr":"Bloque un retour arrière accidentel pour ne pas quitter Halves"},"Picture":{"ko":"그림","ja":"絵","fr":"Image"},"Share or keep":{"ko":"공유·저장","ja":"共有・保存","fr":"Partager ou garder"},"Clear":{"ko":"지우기","ja":"消去","fr":"Effacer"},"▶ Play by itself":{"ko":"▶ 저절로 그리기","ja":"▶ 自動で描く","fr":"▶ Dessiner tout seul"},"FX":{"ko":"효과","ja":"エフェクト","fr":"Effets"},"Echo":{"ko":"메아리","ja":"エコー","fr":"Écho"},"Space":{"ko":"공간","ja":"空間","fr":"Espace"},"Gate":{"ko":"게이트","ja":"ゲート","fr":"Gate"},"Dry":{"ko":"드라이","ja":"ドライ","fr":"Sec"},"Echo: a soft room with gentle repeats after each note.":{"ko":"에코: 음마다 부드러운 울림과 잔잔한 반복이 이어져요.","ja":"エコー：音ごとにやわらかな響きと穏やかな繰り返しが続きます。","fr":"Écho : une pièce douce, avec de légères répétitions après chaque note."},"Space: a big soft room, no repeats.":{"ko":"공간: 넓고 부드러운 울림, 반복은 없어요.","ja":"空間：広くやわらかな響き、繰り返しなし。","fr":"Espace : une grande pièce douce, sans répétitions."},"Gate: the sound pulses in time with the beat.":{"ko":"게이트: 소리가 박자에 맞춰 끊어지며 고동쳐요.","ja":"ゲート：音がビートに合わせて刻むように脈打ちます。","fr":"Gate : le son pulse en rythme avec le beat."},"Dry: just the notes, no room or repeats.":{"ko":"드라이: 울림도 반복도 없이 음만 들려요.","ja":"ドライ：響きも繰り返しもなく、音だけ。","fr":"Sec : juste les notes, sans pièce ni répétitions."},"Reset all settings":{"ko":"모든 설정 초기화","ja":"すべての設定をリセット","fr":"Réinitialiser tous les réglages"},"Look, sound and drawing back to how Halves starts, and your picture is cleared. Share or save it first.":{"ko":"모양, 소리, 그리기를 처음 상태로 돌리고 그림도 지워요. 먼저 공유하거나 저장하세요.","ja":"見た目・音・描き方を最初の状態に戻し、絵も消えます。先に共有か保存をしてください。","fr":"Look, son et dessin reviennent à l’état de départ, et votre image est effacée. Partagez-la ou enregistrez-la d’abord."},"Tap again to reset and clear":{"ko":"한 번 더 누르면 초기화하고 지워요","ja":"もう一度タップでリセットして消去","fr":"Touchez encore pour tout réinitialiser et effacer"},"Look, sound and drawing back to how Halves starts. Your picture stays.":{"ko":"모양, 소리, 그리기를 처음 상태로 돌려요. 그림은 그대로예요.","ja":"見た目・音・描き方を最初の状態に戻します。絵はそのままです。","fr":"Look, son et dessin reviennent à l’état de départ. Votre image reste."},"Language":{"ko":"언어","ja":"言語","fr":"Langue"},"Phone's language":{"ko":"휴대폰 언어","ja":"端末の言語","fr":"Langue du téléphone"},"Groove":{"ko":"그루브","ja":"グルーヴ","fr":"Groove"},"Harmonic":{"ko":"화음 맞춤","ja":"ハーモニー","fr":"Harmonique"},"Free":{"ko":"자유","ja":"フリー","fr":"Libre"},"Sound on":{"ko":"소리 켜짐","ja":"音オン","fr":"Son activé"},"Sound off":{"ko":"소리 꺼짐","ja":"音オフ","fr":"Son coupé"},"Mute sound":{"ko":"소리 끄기","ja":"消音","fr":"Couper le son"},"Turn sound on":{"ko":"소리 켜기","ja":"音を出す","fr":"Activer le son"},"Pitch":{"ko":"음높이","ja":"音の高さ","fr":"Hauteur"},"Beat":{"ko":"비트","ja":"ビート","fr":"Rythme"},"🎲 New pattern":{"ko":"🎲 새 패턴","ja":"🎲 新しいパターン","fr":"🎲 Nouveau motif"},"↺ Original":{"ko":"↺ 원래대로","ja":"↺ オリジナル","fr":"↺ Original"},"🎲 New {beat} pattern":{"ko":"🎲 새 {beat} 패턴","ja":"🎲 新しい{beat}パターン","fr":"🎲 Nouveau motif {beat}"},"↺ Original {beat}":{"ko":"↺ 원래 {beat}","ja":"↺ オリジナルの{beat}","fr":"↺ {beat} d’origine"},"Playing a new {beat} pattern (no. {n}). ↺ Original brings back the standard {beat} beat.":{"ko":"새 {beat} 패턴(제{n}번)을 연주하고 있어요. ↺ 원래 {beat}를 누르면 기본 비트로 돌아가요.","ja":"新しい{beat}パターン（{n}番）を演奏中。↺ オリジナルで標準の{beat}ビートに戻ります。","fr":"Motif {beat} nouveau (n° {n}). ↺ Original ramène le rythme {beat} standard."},"Playing the original {beat} beat. 🎲 writes a fresh pattern in the same style.":{"ko":"기본 {beat} 비트를 연주하고 있어요. 🎲를 누르면 같은 스타일의 새 패턴을 만들어요.","ja":"オリジナルの{beat}ビートを演奏中。🎲で同じスタイルの新しいパターンを作ります。","fr":"Rythme {beat} d’origine. 🎲 écrit un nouveau motif dans le même style."},"Scale":{"ko":"음계","ja":"音階","fr":"Gamme"},"Voice":{"ko":"음색","ja":"音色","fr":"Voix"},"Play in background":{"ko":"백그라운드 재생","ja":"バックグラウンド再生","fr":"Jouer en arrière-plan"},"Off: music pauses when you leave":{"ko":"끄면: 앱을 나가면 음악이 멈춰요","ja":"オフ：アプリを離れると音楽が止まります","fr":"Désactivé : la musique s’arrête quand vous partez"},"Reset sound":{"ko":"소리 초기화","ja":"音をリセット","fr":"Réinitialiser le son"},"Bells, Japanese scale, no groove or beat.":{"ko":"벨, 일본 음계, 그루브와 비트 없음.","ja":"ベル、都節音階、グルーヴとビートなし。","fr":"Cloches, gamme japonaise, sans groove ni rythme."},"Done ✓":{"ko":"완료 ✓","ja":"完了 ✓","fr":"C’est fait ✓"},"Tap again to reset":{"ko":"한 번 더 누르면 초기화","ja":"もう一度タップでリセット","fr":"Touchez encore pour réinitialiser"},"Variations on a colour theme visualisation toy – an homage to":{"ko":"색을 주제로 한 시각 장난감의 변주. 오마주:","ja":"色をテーマにしたビジュアル玩具の変奏。オマージュ元：","fr":"Variations sur un jouet visuel autour de la couleur – un hommage à"},"Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Twelve sizes, from big discs down to dust; pinch to zoom in. Drag a finger across to split everything it touches.":{"ko":"빈 곳을 누르면 도형이 놓여요. 도형을 누르면 폭이 절반인 네 개로 나뉘어요. 큰 원부터 먼지 같은 점까지 열두 단계가 있고, 두 손가락을 벌리면 확대돼요. 손가락으로 쓸면 닿는 모든 것이 나뉘어요.","ja":"空いている所をタップすると図形が置かれます。図形をタップすると、幅が半分の4つに分かれます。大きな円から塵のような点まで12段階。2本指で広げると拡大します。指でなぞると、触れたものがすべて分かれます。","fr":"Touchez un espace vide pour poser une forme. Touchez une forme et elle se divise en quatre, chacune deux fois moins large. Douze tailles, des grands disques à la poussière ; écartez deux doigts pour zoomer. Glissez un doigt pour diviser tout ce qu’il touche."},"Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Share or keep turns your picture into an image, a time-lapse, a video or a sound clip.":{"ko":"색 바꾸기 모드에서는 도형을 나누지 않고 색을 바꿔요. 설정에서 팔레트, 배경, 모양을 고르세요. 색 유지를 켜면 나눠도 원래 도형의 색이 유지돼요. 공유·저장으로 그림을 이미지, 타임랩스, 영상, 사운드 클립으로 만들 수 있어요.","ja":"色を変えるモードでは、図形を分けずに色を変えます。設定でパレット、背景、形を選べます。色を保つをオンにすると、分けても元の図形の色のままです。共有・保存で、絵を画像、タイムラプス、動画、サウンドクリップにできます。","fr":"Le mode Recolorer change la couleur d’une forme au lieu de la diviser. Choisissez une palette, un fond et une forme dans les réglages. Garder la couleur fait que chaque division garde la couleur de sa forme. Partager ou garder transforme votre image en photo, en accéléré, en vidéo ou en extrait sonore."},"Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB, Prog Breaks or Trap beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.":{"ko":"도형 하나하나가 음표예요. 크기가 옥타브를 정해요. 큰 원은 깊은 베이스, 작은 점은 반짝이는 고음이에요. 색은 음을 골라요. 그루브는 그림의 주요 색에서 가져온 화음을 하나씩 연주하고, 모든 음이 그 화음에 맞아요. 톱니바퀴 아래에서 Liquid DnB, Prog Breaks, Trap 비트를 더할 수 있어요. 백그라운드 재생을 켜지 않으면 Halves가 백그라운드에 있을 때 음악이 멈춰요.","ja":"図形のひとつひとつが音です。大きさがオクターブを決め、大きな円は深いベース、小さな点はきらめく高音。色が音を選びます。グルーヴは絵の主な色から取った和音をひとつずつ奏で、どの音もその和音に合います。歯車の中でLiquid DnB、Prog Breaks、Trapのビートを加えられます。バックグラウンド再生をオンにしない限り、Halvesがバックグラウンドにあるときは音楽が止まります。","fr":"Chaque forme est une note. La taille fixe l’octave, des disques graves aux petites étincelles aiguës ; la couleur choisit la note. Le groove joue un accord à la fois, tiré des couleurs principales de l’image, et chaque note s’accorde avec lui. Ajoutez un rythme Liquid DnB, Prog Breaks ou Trap sous la roue dentée ; la musique se met en pause quand Halves passe en arrière-plan, sauf si vous activez Jouer en arrière-plan."},"Show the guide":{"ko":"안내 다시 보기","ja":"ガイドを表示","fr":"Voir le guide"},"Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank you, Shawn, for the original idea.":{"ko":"Saturation은 Shawn Roske가 만들었고 2013년 무렵 iPad App Store에 나왔어요. 처음 아이디어를 준 Shawn에게 감사드려요.","ja":"SaturationはShawn Roskeが作り、2013年までにiPadのApp Storeに登場しました。元のアイデアをくれたShawnに感謝します。","fr":"Saturation a été créé par Shawn Roske et est arrivé sur l’App Store iPad en 2013. Merci, Shawn, pour l’idée de départ."},"Version {v}":{"ko":"버전 {v}","ja":"バージョン {v}","fr":"Version {v}"},"Halves {v} hit a snag: {m}":{"ko":"Halves {v}에 문제가 생겼어요: {m}","ja":"Halves {v}で問題が起きました：{m}","fr":"Halves {v} a rencontré un souci : {m}"},"Palette from a photo":{"ko":"사진으로 만든 팔레트","ja":"写真からパレット","fr":"Palette depuis une photo"},"Camera":{"ko":"카메라","ja":"カメラ","fr":"Appareil photo"},"Choose a photo":{"ko":"사진 고르기","ja":"写真を選ぶ","fr":"Choisir une photo"},"Recent in Halves":{"ko":"Halves에서 최근 사용","ja":"Halvesで最近使った写真","fr":"Récentes dans Halves"},"Photos stay on this device. Only the colours you pick are kept.":{"ko":"사진은 이 기기 밖으로 나가지 않아요. 고른 색만 저장돼요.","ja":"写真はこの端末から出ません。選んだ色だけが保存されます。","fr":"Les photos restent sur cet appareil. Seules les couleurs choisies sont gardées."},"Cancel":{"ko":"취소","ja":"キャンセル","fr":"Annuler"},"Take photo":{"ko":"사진 찍기","ja":"撮影","fr":"Prendre la photo"},"Your photo. Tap a spot to pick its colour.":{"ko":"내 사진. 한 곳을 누르면 그 색을 골라요.","ja":"あなたの写真。タップした場所の色を選びます。","fr":"Votre photo. Touchez un endroit pour prendre sa couleur."},"Tap the photo to pick up to five colours.":{"ko":"사진을 눌러 색을 다섯 개까지 고르세요.","ja":"写真をタップして、色を5つまで選びます。","fr":"Touchez la photo pour choisir jusqu’à cinq couleurs."},"Tap the photo to pick up to five colours ({n} of 5).":{"ko":"사진을 눌러 색을 다섯 개까지 고르세요 ({n}/5).","ja":"写真をタップして、色を5つまで選びます（{n}/5）。","fr":"Touchez la photo pour choisir jusqu’à cinq couleurs ({n} sur 5)."},"Five colours picked. Tap a swatch to remove one.":{"ko":"다섯 개를 골랐어요. 견본을 누르면 하나가 빠져요.","ja":"5色選びました。見本をタップすると1つ外せます。","fr":"Cinq couleurs choisies. Touchez une pastille pour en retirer une."},"Remove colour {n}":{"ko":"색 {n} 빼기","ja":"色{n}を外す","fr":"Retirer la couleur {n}"},"Recent photo {n}":{"ko":"최근 사진 {n}","ja":"最近の写真 {n}","fr":"Photo récente {n}"},"Auto":{"ko":"자동","ja":"自動","fr":"Auto"},"Use palette":{"ko":"팔레트 사용","ja":"パレットを使う","fr":"Utiliser la palette"},"The camera isn't available here. Choose a photo instead, or allow camera access for this app in your settings.":{"ko":"여기서는 카메라를 쓸 수 없어요. 사진을 고르거나, 설정에서 이 앱의 카메라 접근을 허용해 주세요.","ja":"ここではカメラを使えません。写真を選ぶか、端末の設定でこのアプリのカメラを許可してください。","fr":"L’appareil photo n’est pas disponible ici. Choisissez plutôt une photo, ou autorisez l’accès à l’appareil photo dans vos réglages."},"Make your own palette":{"ko":"나만의 팔레트 만들기","ja":"自分のパレットを作る","fr":"Créer votre palette"},"Make your own":{"ko":"직접 만들기","ja":"自分で作る","fr":"Créer la vôtre"},"Preview of your palette":{"ko":"내 팔레트 미리보기","ja":"パレットのプレビュー","fr":"Aperçu de votre palette"},"Tap a swatch, then pick its colour on the wheel. The slider sets light and dark.":{"ko":"견본을 누른 다음 색상환에서 색을 고르세요. 슬라이더로 밝기를 정해요.","ja":"見本をタップしてから、ホイールで色を選びます。スライダーで明るさを調整します。","fr":"Touchez une pastille, puis choisissez sa couleur sur le cercle. Le curseur règle clair et foncé."},"Colour wheel":{"ko":"색상환","ja":"カラーホイール","fr":"Cercle chromatique"},"Lightness":{"ko":"밝기","ja":"明るさ","fr":"Clarté"},"Or paste colour codes, e.g. #0f7c8c #f28f6b":{"ko":"또는 색상 코드 붙여 넣기, 예: #0f7c8c #f28f6b","ja":"またはカラーコードを貼り付け（例：#0f7c8c #f28f6b）","fr":"Ou collez des codes couleur, ex. #0f7c8c #f28f6b"},"Paste colour codes":{"ko":"색상 코드 붙여 넣기","ja":"カラーコードを貼り付け","fr":"Coller des codes couleur"},"Save palette":{"ko":"팔레트 저장","ja":"パレットを保存","fr":"Enregistrer la palette"},"Mine {n}":{"ko":"내 팔레트 {n}","ja":"マイパレット {n}","fr":"La mienne {n}"},"Photo":{"ko":"사진","ja":"写真","fr":"Photo"},"{name} palette":{"ko":"{name} 팔레트","ja":"{name}パレット","fr":"Palette {name}"},"Mixed colours":{"ko":"여러 색 섞기","ja":"色をミックス","fr":"Couleurs mélangées"},"Colour {n}":{"ko":"색 {n}","ja":"色{n}","fr":"Couleur {n}"},"Binding colour {n}":{"ko":"테두리 색 {n}","ja":"縁取りの色{n}","fr":"Couleur de bordure {n}"},"{name} background":{"ko":"{name} 배경","ja":"背景：{name}","fr":"Fond {name}"},"Pick your own background colour":{"ko":"배경색 직접 고르기","ja":"背景色を自分で選ぶ","fr":"Choisir votre couleur de fond"},"Your own colour":{"ko":"내가 고른 색","ja":"自分の色","fr":"Votre couleur"},"Background colour":{"ko":"배경색","ja":"背景色","fr":"Couleur de fond"},"Back":{"ko":"이전","ja":"戻る","fr":"Retour"},"Next":{"ko":"다음","ja":"次へ","fr":"Suivant"},"Start":{"ko":"시작","ja":"はじめる","fr":"Commencer"},"Show this guide when Halves opens":{"ko":"Halves를 열 때 이 안내 보기","ja":"Halvesを開いたときにこのガイドを表示","fr":"Afficher ce guide à l’ouverture de Halves"},"Playing by itself · touch to take over":{"ko":"저절로 그리는 중 · 만지면 내가 이어받아요","ja":"自動で描いています · 触れると交代します","fr":"Dessine tout seul · touchez pour reprendre la main"},"New version ready · Tap to update":{"ko":"새 버전 준비 완료 · 눌러서 업데이트","ja":"新しいバージョンがあります · タップで更新","fr":"Nouvelle version prête · Touchez pour mettre à jour"},"Share your picture":{"ko":"그림 공유하기","ja":"絵を共有","fr":"Partager votre image"},"🖼 Picture":{"ko":"🖼 그림","ja":"🖼 画像","fr":"🖼 Image"},"A still image":{"ko":"정지 이미지","ja":"静止画","fr":"Une image fixe"},"🎞 Time-lapse GIF":{"ko":"🎞 타임랩스 GIF","ja":"🎞 タイムラプスGIF","fr":"🎞 GIF accéléré"},"Your picture building itself":{"ko":"그림이 그려지는 과정","ja":"絵ができあがっていく様子","fr":"Votre image qui se construit"},"🎬 Video with sound":{"ko":"🎬 소리 있는 영상","ja":"🎬 音付き動画","fr":"🎬 Vidéo avec le son"},"The time-lapse with your groove":{"ko":"그루브가 담긴 타임랩스","ja":"グルーヴ付きのタイムラプス","fr":"L’accéléré avec votre groove"},"🎵 Sound clip":{"ko":"🎵 사운드 클립","ja":"🎵 サウンドクリップ","fr":"🎵 Extrait sonore"},"20 seconds of your groove":{"ko":"내 그루브 20초","ja":"あなたのグルーヴを20秒","fr":"20 secondes de votre groove"},"Share…":{"ko":"공유…","ja":"共有…","fr":"Partager…"},"Save":{"ko":"저장","ja":"保存","fr":"Enregistrer"},"Back to drawing":{"ko":"그리기로 돌아가기","ja":"描くに戻る","fr":"Retour au dessin"},"Your Halves picture":{"ko":"내 Halves 그림","ja":"あなたのHalvesの絵","fr":"Votre image Halves"},"Press and hold the picture to save it, or share it straight to an app.":{"ko":"그림을 길게 눌러 저장하거나, 앱으로 바로 공유하세요.","ja":"絵を長押しして保存するか、アプリに直接共有できます。","fr":"Maintenez le doigt sur l’image pour l’enregistrer, ou partagez-la directement dans une app."},"Press and hold the picture to save it, or tap Save.":{"ko":"그림을 길게 눌러 저장하거나, 저장을 누르세요.","ja":"絵を長押しして保存するか、保存をタップします。","fr":"Maintenez le doigt sur l’image pour l’enregistrer, ou touchez Enregistrer."},"Share it straight to an app, or save it.":{"ko":"앱으로 바로 공유하거나 저장하세요.","ja":"アプリに直接共有するか、保存できます。","fr":"Partagez-la directement dans une app, ou enregistrez-la."},"Tap Save to keep it on your device.":{"ko":"저장을 누르면 기기에 보관돼요.","ja":"保存をタップすると端末に保存されます。","fr":"Touchez Enregistrer pour la garder sur votre appareil."},"Making your time-lapse…":{"ko":"타임랩스를 만드는 중…","ja":"タイムラプスを作成中…","fr":"Création de votre accéléré…"},"Making your time-lapse… {p}%":{"ko":"타임랩스를 만드는 중… {p}%","ja":"タイムラプスを作成中… {p}%","fr":"Création de votre accéléré… {p} %"},"Recording 20 seconds of your groove…":{"ko":"그루브 20초를 녹음하는 중…","ja":"グルーヴを20秒録音中…","fr":"Enregistrement de 20 secondes de votre groove…"},"Recording your groove… {s} s":{"ko":"그루브 녹음 중… {s}초","ja":"グルーヴを録音中… {s}秒","fr":"Enregistrement de votre groove… {s} s"},"Recording your time-lapse with sound…":{"ko":"소리와 함께 타임랩스를 녹화하는 중…","ja":"音付きタイムラプスを録画中…","fr":"Enregistrement de votre accéléré avec le son…"},"Recording your time-lapse with sound… {s} s":{"ko":"소리와 함께 타임랩스를 녹화하는 중… {s}초","ja":"音付きタイムラプスを録画中… {s}秒","fr":"Enregistrement de votre accéléré avec le son… {s} s"},"Sorry, that didn't work on this device: {e}":{"ko":"죄송해요, 이 기기에서는 되지 않았어요: {e}","ja":"すみません、この端末ではうまくいきませんでした：{e}","fr":"Désolé, cela n’a pas marché sur cet appareil : {e}"},"This browser can't record video.":{"ko":"이 브라우저는 영상을 녹화할 수 없어요.","ja":"このブラウザでは動画を録画できません。","fr":"Ce navigateur ne peut pas enregistrer de vidéo."},"Sharing didn't work here; use Save instead.":{"ko":"여기서는 공유가 되지 않았어요. 저장을 사용하세요.","ja":"ここでは共有できませんでした。保存を使ってください。","fr":"Le partage n’a pas marché ici ; utilisez Enregistrer."},"{pace}: next fold in {t}":{"ko":"{pace}: {t} 뒤에 다음으로 접혀요","ja":"{pace}：次に戻るまで{t}","fr":"{pace} : prochain repli dans {t}"},"{pace}: nothing split to fold back yet":{"ko":"{pace}: 아직 접을 나눈 도형이 없어요","ja":"{pace}：まだ戻す分割がありません","fr":"{pace} : rien de divisé à replier pour l’instant"},"{pace}: folding back now, {n} group ready":{"ko":"{pace}: 지금 접는 중, {n}묶음 준비됨","ja":"{pace}：戻っています、{n}グループ準備完了","fr":"{pace} : repli en cours, {n} groupe prêt"},"{pace}: folding back now, {n} groups ready":{"ko":"{pace}: 지금 접는 중, {n}묶음 준비됨","ja":"{pace}：戻っています、{n}グループ準備完了","fr":"{pace} : repli en cours, {n} groupes prêts"},"{n} s":{"ko":"{n}초","ja":"{n}秒","fr":"{n} s"},"{n} min":{"ko":"{n}분","ja":"{n}分","fr":"{n} min"},"{n} h":{"ko":"{n}시간","ja":"{n}時間","fr":"{n} h"},"Breath":{"ko":"숨","ja":"息","fr":"Souffle"},"Tide":{"ko":"물결","ja":"潮","fr":"Marée"},"Seasons":{"ko":"계절","ja":"季節","fr":"Saisons"},"Folds back fast: most pictures are calm again within about a minute.":{"ko":"빨리 접혀요: 대부분의 그림이 1분쯤이면 다시 고요해져요.","ja":"すばやく戻ります：ほとんどの絵が1分ほどで静けさを取り戻します。","fr":"Se replie vite : la plupart des images redeviennent calmes en une minute environ."},"Ebbs slowly: detail left alone for a minute folds back over 10 to 20 minutes.":{"ko":"천천히 빠져요: 1분 동안 손대지 않은 부분이 10~20분에 걸쳐 접혀요.","ja":"ゆっくり引いていきます：1分触れなかった細部が、10〜20分かけて戻ります。","fr":"Reflue lentement : un détail laissé une minute se replie en 10 à 20 minutes."},"Changes over a day: detail left alone for half an hour folds back one group at a time. Come back later.":{"ko":"하루에 걸쳐 변해요: 30분 동안 손대지 않은 부분이 한 묶음씩 접혀요. 나중에 다시 와 보세요.","ja":"1日かけて変わります：30分触れなかった細部が、ひとまとまりずつ戻ります。また後で見に来てください。","fr":"Change au fil de la journée : un détail laissé une demi-heure se replie un groupe à la fois. Revenez plus tard."},"Night":{"ko":"밤","ja":"夜","fr":"Nuit"},"Charcoal":{"ko":"숯","ja":"チャコール","fr":"Charbon"},"Navy":{"ko":"남색","ja":"紺","fr":"Marine"},"Stone":{"ko":"돌","ja":"石","fr":"Pierre"},"White":{"ko":"흰색","ja":"白","fr":"Blanc"},"Your colour":{"ko":"내 색","ja":"自分の色","fr":"Votre couleur"},"Mosaic":{"ko":"모자이크","ja":"モザイク","fr":"Mosaïque"},"Celadon":{"ko":"청자","ja":"青磁","fr":"Céladon"},"Dusk":{"ko":"해질녘","ja":"夕暮れ","fr":"Crépuscule"},"Paper":{"ko":"종이","ja":"紙","fr":"Papier"},"Reef":{"ko":"산호초","ja":"珊瑚礁","fr":"Récif"},"Ink":{"ko":"먹","ja":"墨","fr":"Encre"},"Greyscale":{"ko":"회색조","ja":"グレー","fr":"Gris"},"Shōwa":{"ko":"쇼와","ja":"昭和","fr":"Shōwa"},"Op":{"ko":"옵아트","ja":"オプ・アート","fr":"Op"},"Flat":{"ko":"없음","ja":"フラット","fr":"Uni"},"Subtle":{"ko":"은은하게","ja":"控えめ","fr":"Subtil"},"Rich":{"ko":"풍부하게","ja":"豊か","fr":"Riche"},"Even":{"ko":"고르게","ja":"均等","fr":"Régulier"},"In proportion":{"ko":"비례","ja":"比例","fr":"Proportionnel"},"Hairline":{"ko":"가는 선","ja":"極細","fr":"Filet"},"None":{"ko":"없음","ja":"なし","fr":"Aucun"},"The same thin gap between every shape, big or small.":{"ko":"크든 작든 모든 도형 사이에 같은 얇은 틈.","ja":"大小に関係なく、すべての図形の間に同じ細いすき間。","fr":"Le même petit écart entre toutes les formes, grandes ou petites."},"Big shapes get wide gaps and small ones narrow gaps, like the original.":{"ko":"큰 도형은 넓은 틈, 작은 도형은 좁은 틈. 원작과 같아요.","ja":"大きな図形は広く、小さな図形は狭いすき間。オリジナルと同じです。","fr":"Grands écarts pour les grandes formes, petits pour les petites, comme l’original."},"A one-pixel line between shapes, like grout in a fine mosaic.":{"ko":"섬세한 모자이크의 줄눈처럼 도형 사이에 1픽셀 선.","ja":"細かなモザイクの目地のように、図形の間に1ピクセルの線。","fr":"Une ligne d’un pixel entre les formes, comme les joints d’une fine mosaïque."},"Shapes touch edge to edge, like one painting. Best with squares, tiles and blocks.":{"ko":"도형이 가장자리끼리 맞닿아 한 장의 그림처럼 보여요. 사각형, 타일, 블록에 잘 어울려요.","ja":"図形どうしが接して、一枚の絵のように。四角、タイル、ブロックに最適です。","fr":"Les formes se touchent bord à bord, comme une seule peinture. Idéal avec carrés, carreaux et blocs."},"Circle":{"ko":"원","ja":"円","fr":"Cercle"},"Square":{"ko":"사각형","ja":"四角","fr":"Carré"},"Rounded":{"ko":"둥근 사각형","ja":"角丸","fr":"Arrondi"},"Quilt":{"ko":"퀼트","ja":"キルト","fr":"Patchwork"},"Tiles":{"ko":"타일","ja":"タイル","fr":"Carreaux"},"Gaps":{"ko":"틈","ja":"すき間","fr":"Écarts"},"Black lines":{"ko":"검은 선","ja":"黒い線","fr":"Lignes noires"},"Thirds and halves":{"ko":"3분의 1과 절반","ja":"3分の1と半分","fr":"Tiers et moitiés"},"Where you tap":{"ko":"누른 곳에서","ja":"タップした所で","fr":"Là où vous touchez"},"Diamond":{"ko":"마름모","ja":"ひし形","fr":"Losange"},"Mixed":{"ko":"섞어서","ja":"ミックス","fr":"Mélangé"},"Squares":{"ko":"사각형","ja":"四角","fr":"Carrés"},"Circles":{"ko":"원","ja":"円","fr":"Cercles"},"Two deep":{"ko":"두 겹","ja":"2重","fr":"Deux niveaux"},"Three deep":{"ko":"세 겹","ja":"3重","fr":"Trois niveaux"},"Quartered circle":{"ko":"사등분 원","ja":"四分円","fr":"Cercle en quartiers"},"Drunkard's Path":{"ko":"드렁커드 패스","ja":"ドランカーズパス","fr":"Chemin de l’ivrogne"},"Half-square triangles":{"ko":"반 사각 삼각형","ja":"ハーフスクエア・トライアングル","fr":"Triangles demi-carrés"},"Scrappy":{"ko":"자투리","ja":"はぎれ風","fr":"Chutes"},"Controlled":{"ko":"정돈된","ja":"まとまり","fr":"Maîtrisé"},"Two-colour":{"ko":"두 가지 색","ja":"2色","fr":"Bicolore"},"Light on dark":{"ko":"어두운 바탕에 밝게","ja":"暗い地に明るく","fr":"Clair sur foncé"},"Dark on light":{"ko":"밝은 바탕에 어둡게","ja":"明るい地に暗く","fr":"Foncé sur clair"},"Grid":{"ko":"격자","ja":"格子","fr":"Grille"},"Black seams":{"ko":"검은 솔기","ja":"黒い縫い目","fr":"Coutures noires"},"Pentatonic":{"ko":"5음계","ja":"ペンタトニック","fr":"Pentatonique"},"Minor":{"ko":"단조","ja":"短調","fr":"Mineur"},"Tonic":{"ko":"장조","ja":"長調","fr":"Majeur"},"Dorian":{"ko":"도리안","ja":"ドリアン","fr":"Dorien"},"Japanese":{"ko":"일본 음계","ja":"都節","fr":"Japonaise"},"Hirajoshi":{"ko":"히라조시","ja":"平調子","fr":"Hirajoshi"},"Egyptian":{"ko":"이집트","ja":"エジプト","fr":"Égyptienne"},"Hijaz":{"ko":"히자즈","ja":"ヒジャーズ","fr":"Hijaz"},"Pad":{"ko":"패드","ja":"パッド","fr":"Nappe"},"Pluck":{"ko":"플럭","ja":"プラック","fr":"Pincé"},"Bells":{"ko":"벨","ja":"ベル","fr":"Cloches"},"Arpeggio":{"ko":"아르페지오","ja":"アルペジオ","fr":"Arpège"},"Off":{"ko":"없음","ja":"なし","fr":"Aucun"},"Lower":{"ko":"낮게","ja":"低め","fr":"Plus grave"},"Normal":{"ko":"보통","ja":"ふつう","fr":"Normal"},"Higher":{"ko":"높게","ja":"高め","fr":"Plus aigu"},"groove":{"ko":"그루브","ja":"グルーヴ","fr":"groove"},"no groove":{"ko":"그루브 없음","ja":"グルーヴなし","fr":"sans groove"},"Pick your colours":{"ko":"색을 고르세요","ja":"色を選ぶ","fr":"Choisissez vos couleurs"},"Everything in Halves starts with colour. Tap a palette and your picture changes straight away. Under the gear you can make your own on a colour wheel, paste colour codes, or take colours from a photo.":{"ko":"Halves의 모든 것은 색에서 시작해요. 팔레트를 누르면 그림이 바로 바뀌어요. 톱니바퀴 아래에서 색상환으로 나만의 팔레트를 만들거나, 색상 코드를 붙여 넣거나, 사진에서 색을 가져올 수 있어요.","ja":"Halvesはすべて色から始まります。パレットをタップすると、絵がすぐに変わります。歯車の中では、カラーホイールで自分だけのパレットを作ったり、カラーコードを貼り付けたり、写真から色を取り出したりできます。","fr":"Dans Halves, tout commence par la couleur. Touchez une palette et votre image change aussitôt. Sous la roue dentée, créez la vôtre sur un cercle chromatique, collez des codes couleur ou prenez les couleurs d’une photo."},"Each tap on empty space places a big shape. Two fit across, and the rows fill the screen: four on most phones, three on an iPad.":{"ko":"빈 곳을 누를 때마다 큰 도형이 하나 놓여요. 가로로 두 개가 들어가고, 줄이 화면을 채워요. 대부분의 휴대폰은 네 줄, iPad는 세 줄이에요.","ja":"空いている所をタップするたびに、大きな図形がひとつ置かれます。横に2つ並び、段が画面を埋めます。ほとんどのスマホでは4段、iPadでは3段です。","fr":"Chaque toucher sur un espace vide pose une grande forme. Deux tiennent en largeur, et les rangées remplissent l’écran : quatre sur la plupart des téléphones, trois sur un iPad."},"Tap a shape to split it":{"ko":"도형을 눌러 나누기","ja":"図形をタップして分ける","fr":"Touchez une forme pour la diviser"},"It becomes four shapes, each half as wide. Keep going, down twelve sizes to tiny dots. Drag a finger across to split everything it touches, or tap with two fingers to split two at once. Pinch with two fingers to zoom in on the small ones, or pinch out past the edge and your picture becomes a quarter of a bigger one.":{"ko":"폭이 절반인 도형 네 개가 돼요. 계속하면 열두 단계를 거쳐 작은 점까지 내려가요. 손가락으로 쓸면 닿는 모든 도형이 나뉘고, 두 손가락으로 누르면 두 개가 한꺼번에 나뉘어요. 두 손가락을 벌리면 작은 도형을 확대하고, 가장자리 너머까지 오므리면 그림이 더 큰 그림의 4분의 1이 돼요.","ja":"幅が半分の図形4つに分かれます。続ければ12段階、小さな点まで分けられます。指でなぞると触れた図形がすべて分かれ、2本指でタップすると2つ同時に分かれます。2本指で広げると小さな図形を拡大でき、端を越えてつまむと、絵がもっと大きな絵の4分の1になります。","fr":"Elle devient quatre formes, chacune deux fois moins large. Continuez, sur douze tailles, jusqu’à de minuscules points. Glissez un doigt pour diviser tout ce qu’il touche, ou touchez avec deux doigts pour en diviser deux à la fois. Écartez deux doigts pour zoomer sur les petites, ou pincez au-delà du bord : votre image devient le quart d’une plus grande."},"Undo your last move":{"ko":"마지막 동작 되돌리기","ja":"最後の操作を取り消す","fr":"Annulez votre dernier geste"},"The arrow at the bottom centre appears after a tap. One press takes back your last tap or drag.":{"ko":"화면 아래 가운데의 화살표는 한 번 누른 뒤에 나타나요. 한 번 누르면 마지막 터치나 드래그를 되돌려요.","ja":"下中央の矢印は、タップすると現れます。1回押すと、最後のタップやドラッグを取り消します。","fr":"La flèche en bas au centre apparaît après un toucher. Un appui annule votre dernier toucher ou glissement."},"Settings live under the gear":{"ko":"설정은 톱니바퀴 아래에","ja":"設定は歯車の中に","fr":"Les réglages sont sous la roue dentée"},"Bottom left, in four tabs. Colour: palettes, your own palettes, background and shading. Shape: the look of every shape and the spacing between them. Sound: beat, scale and voice. Draw: split, recolour, carve and more. Stuck for ideas? 🎲 Surprise me at the top picks a whole new look and sound.":{"ko":"왼쪽 아래, 네 개의 탭으로 되어 있어요. 색상: 팔레트, 나만의 팔레트, 배경, 음영. 모양: 도형의 모양과 사이 간격. 소리: 비트, 음계, 음색. 그리기: 나누기, 색 바꾸기, 오려내기 등. 아이디어가 없다면 맨 위의 🎲 깜짝 선택이 새로운 모양과 소리를 통째로 골라 줘요.","ja":"左下にあり、4つのタブに分かれています。色：パレット、自分のパレット、背景、陰影。形：図形の見た目と間隔。音：ビート、音階、音色。描く：分ける、色を変える、切り抜くなど。迷ったら、いちばん上の🎲 おまかせが見た目と音をまるごと選びます。","fr":"En bas à gauche, en quatre onglets. Couleur : palettes, vos propres palettes, fond et nuances. Forme : l’aspect de chaque forme et l’espace entre elles. Son : rythme, gamme et voix. Dessin : diviser, recolorer, découper et plus encore. En panne d’idées ? 🎲 Surprends-moi, en haut, choisit un tout nouveau look et un nouveau son."},"Seven shapes":{"ko":"일곱 가지 모양","ja":"7つの形","fr":"Sept formes"},"Circle, Square, Rounded, Quilt, Tiles (a shape set in each square), Nested (shapes inside shapes) and Blocks (each tap cuts a block in two, Mondrian style). Each picks its best spacing, from an even gap to a hairline to none. Swap any time; your picture redraws.":{"ko":"원, 사각형, 둥근 사각형, 퀼트, 타일(사각형마다 도형 하나), 포개기(도형 안의 도형), 블록(누를 때마다 블록이 둘로 잘리는 몬드리안 스타일). 모양마다 가장 잘 어울리는 간격을 골라요. 고른 틈, 가는 선, 또는 간격 없음. 언제든 바꿀 수 있고, 그림이 다시 그려져요.","ja":"円、四角、角丸、キルト、タイル（四角の中に図形）、入れ子（図形の中に図形）、ブロック（タップするたびにブロックが2つに分かれる、モンドリアン風）。それぞれに合った間隔が選ばれます。均等なすき間、極細の線、すき間なし。いつでも切り替えられ、絵が描き直されます。","fr":"Cercle, Carré, Arrondi, Patchwork, Carreaux (une forme dans chaque carré), Imbriqué (des formes dans des formes) et Blocs (chaque toucher coupe un bloc en deux, à la Mondrian). Chacune choisit son meilleur espacement, d’un écart régulier à un filet ou à aucun. Changez quand vous voulez : votre image se redessine."},"Recolour instead of split":{"ko":"나누는 대신 색 바꾸기","ja":"分けずに色を変える","fr":"Recolorer au lieu de diviser"},"Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.":{"ko":"“누르기와 쓸기 동작”을 색 바꾸기로 바꾸면, 누르거나 쓸 때 도형을 나누지 않고 색만 바뀌어요. 다시 나누려면 나누기로 돌아가세요.","ja":"「タップとスワイプの動作」を「色を変える」にすると、タップやスワイプで図形を分けずに色だけが変わります。分け続けるには「分ける」に戻します。","fr":"Réglez « Action du toucher et du glissement » sur Recolorer : un toucher ou un glissement change la couleur d’une forme sans la diviser. Revenez à Diviser pour continuer à diviser."},"Take away as well as add":{"ko":"더하기만이 아니라 덜어내기도","ja":"足すだけでなく、引く","fr":"Retirer autant qu’ajouter"},"Carve (in Tap and swipe behaviour) dims shapes to a faint shadow of themselves. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.":{"ko":"오려내기(누르기와 쓸기 동작에 있어요)는 도형을 흐릿한 그림자로 바꿔요. 아무 곳이나 길게 누르면 한 묶음이 원래 도형으로 다시 모여요. 무상을 켜면 손대지 않은 부분이 천천히 고요한 모양으로 돌아가요.","ja":"切り抜く（タップとスワイプの動作の中）は図形をうっすらとした影に変えます。どこでも長押しすると、ひとまとまりが元の図形に戻ります。無常をオンにすると、手を触れていない細部がゆっくりと静かな形に戻っていきます。","fr":"Découper (dans Action du toucher et du glissement) estompe les formes en une ombre légère. Maintenez le doigt n’importe où pour regrouper un ensemble dans sa forme d’origine. Activez Impermanence et les détails laissés de côté se replient lentement vers le calme."},"Every shape is a note":{"ko":"도형 하나하나가 음표","ja":"図形のひとつひとつが音","fr":"Chaque forme est une note"},"Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.":{"ko":"큰 도형은 낮은 음, 작은 점은 높은 음이에요. 그루브는 그림을 부드러운 화음 하나씩으로 연주해요. 톱니바퀴 아래에서 음계와 음색을 고르고, Liquid DnB, Prog Breaks, Trap 비트를 더하거나 소리를 끌 수 있어요.","ja":"大きな図形は低い音、小さな点は高い音。グルーヴは絵を、穏やかな和音ひとつずつで奏でます。歯車の中で音階と音色を選び、Liquid DnB、Prog Breaks、Trapのビートを加えたり、音を消したりできます。","fr":"Les grandes formes sont des notes graves, les petits points des notes aiguës. Le groove joue votre image un accord doux à la fois. Sous la roue dentée : choisissez une gamme et une voix, ajoutez un rythme Liquid DnB, Prog Breaks ou Trap, ou coupez le son."},"Share it, or let it play":{"ko":"공유하거나, 저절로 그리게 두기","ja":"共有する、または自動で描かせる","fr":"Partagez-la, ou laissez-la jouer"},"In the Draw tab, Share or keep sends your picture as a still, a time-lapse GIF of it building, a video with your groove, or a sound clip. ▶ Play by itself lets Halves draw on its own, a new look every cycle; touch the screen and your picture comes back.":{"ko":"그리기 탭의 공유·저장으로 그림을 사진, 그려지는 과정을 담은 타임랩스 GIF, 그루브가 담긴 영상, 사운드 클립으로 보낼 수 있어요. ▶ 저절로 그리기를 누르면 Halves가 혼자 그림을 그려요. 매번 새로운 모습으로요. 화면을 만지면 내 그림이 돌아와요.","ja":"描くタブの共有・保存で、絵を静止画、描かれていく様子のタイムラプスGIF、グルーヴ付きの動画、サウンドクリップとして送れます。▶ 自動で描くでは、Halvesがひとりで描き、毎回新しい見た目になります。画面に触れると自分の絵が戻ります。","fr":"Dans l’onglet Dessin, Partager ou garder envoie votre image en photo, en GIF accéléré de sa construction, en vidéo avec votre groove ou en extrait sonore. ▶ Dessiner tout seul laisse Halves dessiner à sa façon, un nouveau look à chaque cycle ; touchez l’écran et votre image revient."},"Instrument":{"ko":"악기","ja":"楽器","fr":"Instrument"},"Progression":{"ko":"코드 진행","ja":"コード進行","fr":"Progression"},"Chord progression":{"ko":"코드 진행","ja":"コード進行","fr":"Progression d’accords"},"Sound quality":{"ko":"음질","ja":"音質","fr":"Qualité du son"},"Warm pad":{"ko":"따뜻한 패드","ja":"ウォームパッド","fr":"Nappe chaude"},"Slow, wide, breathing":{"ko":"느리고 넓게, 숨 쉬듯","ja":"ゆったり広く、呼吸するように","fr":"Lent, ample, qui respire"},"Felt piano":{"ko":"펠트 피아노","ja":"フェルトピアノ","fr":"Piano feutré"},"Soft hammers, close":{"ko":"부드러운 해머, 가까이서","ja":"やわらかなハンマー、すぐそばで","fr":"Marteaux doux, tout près"},"Glass":{"ko":"유리","ja":"グラス","fr":"Verre"},"Bright bell shimmer":{"ko":"밝게 반짝이는 종소리","ja":"明るくきらめく鐘の音","fr":"Scintillement de cloche"},"Kalimba":{"ko":"칼림바","ja":"カリンバ","fr":"Kalimba"},"Thumb piano, woody":{"ko":"엄지 피아노, 나무 울림","ja":"親指ピアノ、木の響き","fr":"Piano à pouces, boisé"},"Air":{"ko":"바람","ja":"エア","fr":"Souffle"},"Breathy, like wind":{"ko":"숨결 섞인, 바람처럼","ja":"息まじり、風のように","fr":"Soufflé, comme le vent"},"Short and bouncy":{"ko":"짧고 통통 튀는","ja":"短く、弾むように","fr":"Court et rebondissant"},"Steel pan":{"ko":"스틸팬","ja":"スティールパン","fr":"Steel-pan"},"Sunny, island":{"ko":"햇살 가득, 섬의 느낌","ja":"陽気な、島の響き","fr":"Ensoleillé, insulaire"},"Sung synth, warbling":{"ko":"노래하는 신스, 일렁이는 화음","ja":"歌うシンセ、揺れる響き","fr":"Synthé chanté, ondulant"},"Steady":{"ko":"기본","ja":"スタンダード","fr":"Régulier"},"High":{"ko":"높음","ja":"高","fr":"Élevée"},"Standard":{"ko":"표준","ja":"標準","fr":"Standard"},"Light":{"ko":"가벼움","ja":"軽め","fr":"Légère"},"Melancholy":{"ko":"멜랑콜리","ja":"メランコリー","fr":"Mélancolie"},"Slow and wistful":{"ko":"느리고 아련하게","ja":"ゆっくり、切なく","fr":"Lent et nostalgique"},"Pop anthem":{"ko":"팝 찬가","ja":"ポップ・アンセム","fr":"Hymne pop"},"Big singalong":{"ko":"다 함께 떼창","ja":"みんなで大合唱","fr":"Grand refrain à chanter"},"Royal road":{"ko":"로열 로드","ja":"王道進行","fr":"Royal road"},"K-pop and anime":{"ko":"케이팝과 애니메이션","ja":"K-POPとアニメ","fr":"K-pop et anime"},"Sweet":{"ko":"스위트","ja":"スウィート","fr":"Douce"},"Warm, fifties":{"ko":"따뜻한 50년대","ja":"温かい50年代風","fr":"Chaleureux, années 50"},"Lift":{"ko":"상승","ja":"リフト","fr":"Élan"},"Rising, hopeful":{"ko":"떠오르는, 희망찬","ja":"高まる、希望に満ちて","fr":"Montant, plein d’espoir"},"Andalusian":{"ko":"안달루시아","ja":"アンダルシア","fr":"Andalouse"},"Flamenco walk-down":{"ko":"플라멩코식 하강","ja":"フラメンコの下降進行","fr":"Descente flamenca"},"Epic":{"ko":"에픽","ja":"エピック","fr":"Épique"},"Film score":{"ko":"영화 음악","ja":"映画音楽","fr":"Musique de film"},"Dark":{"ko":"다크","ja":"ダーク","fr":"Sombre"},"Brooding":{"ko":"깊이 가라앉은","ja":"物思いに沈む","fr":"Ténébreux"},"Sway":{"ko":"스웨이","ja":"スウェイ","fr":"Balancement"},"Two chords, rocking":{"ko":"두 코드로 흔들흔들","ja":"2つのコードで揺れる","fr":"Deux accords qui balancent"},"Dreamy":{"ko":"몽환","ja":"夢見心地","fr":"Rêveur"},"Two chords, floating":{"ko":"두 코드로 둥실둥실","ja":"2つのコードで漂う","fr":"Deux accords qui flottent"},"Open road":{"ko":"열린 길","ja":"オープンロード","fr":"Route ouverte"},"Bright, a bit rock":{"ko":"밝고, 살짝 록","ja":"明るく、少しロック","fr":"Lumineux, un peu rock"},"Desert":{"ko":"사막","ja":"砂漠","fr":"Désert"},"Hijaz drama":{"ko":"히자즈의 드라마","ja":"ヒジャーズのドラマ","fr":"Drame hijaz"},"Lantern":{"ko":"등불","ja":"ランタン","fr":"Lanterne"},"Still, Japanese":{"ko":"고요한, 일본풍","ja":"静かな、和の響き","fr":"Calme, japonais"},"Mist":{"ko":"안개","ja":"ミスト","fr":"Brume"},"Soft minor":{"ko":"부드러운 단조","ja":"やわらかな短調","fr":"Mineur doux"},"Let go to grow":{"ko":"손을 떼면 넓어져요","ja":"指を離すと広がります","fr":"Lâchez pour agrandir"},"Stereo, long reverb, the most notes at once.":{"ko":"스테레오, 긴 잔향, 동시에 가장 많은 음.","ja":"ステレオ、長い残響、同時に鳴らせる音が最も多い設定。","fr":"Stéréo, longue réverbération, le plus de notes à la fois."},"Mono reverb and fewer notes at once. Right for most phones.":{"ko":"모노 잔향, 동시에 울리는 음은 적게. 대부분의 휴대폰에 알맞아요.","ja":"モノラルの残響で、同時に鳴る音は少なめ。ほとんどのスマホに最適です。","fr":"Réverbération mono et moins de notes à la fois. Idéal pour la plupart des téléphones."},"Short reverb and the simplest sounds. For older phones, or if you hear crackling.":{"ko":"짧은 잔향과 가장 단순한 소리. 오래된 휴대폰용이에요. 지직거리는 소리가 들릴 때도 좋아요.","ja":"短い残響と、いちばんシンプルな音。古いスマホ向けです。ノイズが聞こえるときにも。","fr":"Réverbération courte et sons les plus simples. Pour les téléphones plus anciens, ou si vous entendez des craquements."},"Auto picked {tier} for this device.":{"ko":"자동 설정: 이 기기에는 ‘{tier}’.","ja":"自動設定：この端末には「{tier}」。","fr":"Auto a choisi {tier} pour cet appareil."},"Auto picked {tier} here, so you may hear crackling.":{"ko":"이 기기의 자동 설정은 ‘{tier}’예요. 더 높은 단계에서는 지직거리는 소리가 날 수 있어요.","ja":"この端末の自動設定は「{tier}」です。それより高い設定ではノイズが出るかもしれません。","fr":"Auto avait choisi {tier} ici : vous risquez d’entendre des craquements."},"{n} fit {scale}. {more} more appear with other scales.":{"ko":"{scale}에 맞는 진행 {n}개. 다른 음계에서 {more}개가 더 나와요.","ja":"{scale}に合う進行は{n}個。ほかの音階でさらに{more}個。","fr":"{n} vont avec {scale}. {more} de plus avec d’autres gammes."},"Glass, Japanese scale, no groove or beat.":{"ko":"유리, 일본 음계, 그루브와 비트 없음.","ja":"グラス、都節音階、グルーヴとビートなし。","fr":"Verre, gamme japonaise, sans groove ni rythme."},"Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose an instrument, a scale and a progression, add a beat, or turn sound off.":{"ko":"큰 도형은 낮은 음, 작은 점은 높은 음이에요. 그루브는 그림을 부드러운 화음 하나씩으로 연주해요. 톱니바퀴 아래에서 악기, 음계, 코드 진행을 고르고, 비트를 더하거나 소리를 끌 수 있어요.","ja":"大きな図形は低い音、小さな点は高い音。グルーヴは絵を、穏やかな和音ひとつずつで奏でます。歯車の中で楽器、音階、コード進行を選び、ビートを加えたり、音を消したりできます。","fr":"Les grandes formes sont des notes graves, les petits points des notes aiguës. Le groove joue votre image un accord doux à la fois. Sous la roue dentée : choisissez un instrument, une gamme et une progression, ajoutez un rythme, ou coupez le son."},"Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note, and the instrument you choose under the gear gives it its sound. The groove plays one chord at a time, following the progression you pick, and every note fits that chord. Add a beat, from Steady to Trap, under the gear; the music pauses when Halves is in the background unless you switch on Play in background.":{"ko":"도형 하나하나가 음표예요. 크기가 옥타브를 정해요. 큰 원은 깊은 베이스, 작은 점은 반짝이는 고음이에요. 색은 음을 고르고, 톱니바퀴 아래에서 고른 악기가 소리를 입혀요. 그루브는 고른 코드 진행을 따라 화음을 하나씩 연주하고, 모든 음이 그 화음에 맞아요. 톱니바퀴 아래에서 기본부터 Trap까지 비트를 더할 수 있어요. 백그라운드 재생을 켜지 않으면 Halves가 백그라운드에 있을 때 음악이 멈춰요.","ja":"図形のひとつひとつが音です。大きさがオクターブを決め、大きな円は深いベース、小さな点はきらめく高音。色が音を選び、歯車の中で選んだ楽器がその音色になります。グルーヴは選んだコード進行に沿って和音をひとつずつ奏で、どの音もその和音に合います。歯車の中でスタンダードからTrapまでビートを加えられます。バックグラウンド再生をオンにしない限り、Halvesがバックグラウンドにあるときは音楽が止まります。","fr":"Chaque forme est une note. La taille fixe l’octave, des disques graves aux petites étincelles aiguës ; la couleur choisit la note, et l’instrument choisi sous la roue dentée lui donne son son. Le groove joue un accord à la fois, en suivant la progression que vous choisissez, et chaque note s’accorde avec lui. Ajoutez un rythme, de Régulier à Trap, sous la roue dentée ; la musique se met en pause quand Halves passe en arrière-plan, sauf si vous activez Jouer en arrière-plan."},"Kalimba, Tonic scale, Royal road, Echo, no groove or beat.":{"ko":"칼림바, 장조, 로열 로드, 에코, 그루브와 비트 없음.","ja":"カリンバ、長調、王道進行、エコー、グルーヴとビートなし。","fr":"Kalimba, gamme majeure, Royal road, Écho, sans groove ni rythme."}}};</script>
 </head>
 <body>
 <div class="app">
@@ -288,21 +310,28 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       <button class="t" id="grooveBtn" type="button" aria-pressed="true">Groove</button>
       <button class="t" id="harmBtn" type="button" aria-pressed="true">Harmonic</button>
     </div>
+    <h2>Instrument</h2>
+    <div class="progcards" id="voices" role="group" aria-label="Instrument"></div>
+
+    <h2>Scale</h2>
+    <div class="row" id="scales"></div>
+    <h2>Progression</h2>
+    <div class="progcards" id="progs" role="group" aria-label="Chord progression"></div>
+    <p class="small" id="progNote"></p>
+    <h2>Beat</h2>
+    <div class="row" id="beats"></div>
+    <div class="row" id="beatRow"><button class="t" id="beatGen" type="button">🎲 New pattern</button><button class="t" id="beatClassic" type="button">↺ Original</button></div>
+    <p class="small" id="beatNote"></p>
     <h2>Pitch</h2>
     <div class="row" id="octs"></div>
     <h2>FX</h2>
     <div class="row" id="fxs"></div>
     <p class="small" id="fxNote"></p>
-    <h2>Beat</h2>
-    <div class="row" id="beats"></div>
-    <div class="row" id="beatRow"><button class="t" id="beatGen" type="button">🎲 New pattern</button><button class="t" id="beatClassic" type="button">↺ Original</button></div>
-    <p class="small" id="beatNote"></p>
-    <h2>Scale</h2>
-    <div class="row" id="scales"></div>
-    <h2>Voice</h2>
-    <div class="row" id="voices"></div>
+    <h2>Sound quality</h2>
+    <div class="row" id="tiers"></div>
+    <p class="small" id="tierNote"></p>
     <div class="row"><button class="t" id="bgBtn" type="button" aria-pressed="false">Play in background</button><span class="small">Off: music pauses when you leave</span></div>
-    <div class="row"><button class="t reset" id="resetSound" type="button">Reset sound</button><span class="small">Bells, Japanese scale, no groove or beat.</span></div>
+    <div class="row"><button class="t reset" id="resetSound" type="button">Reset sound</button><span class="small">Kalimba, Tonic scale, Royal road, Echo, no groove or beat.</span></div>
   </div>
 </section>
 <section class="sheet" id="about" hidden aria-label="About">
@@ -310,7 +339,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   <p class="small"><i>Variations on a colour theme visualisation toy – an homage to <a href="https://github.com/sroske/saturation" target="_blank" rel="noopener">Saturation</a></i></p>
   <p>Tap empty space to place a shape. Tap a shape and it splits into four, each half as wide. Twelve sizes, from big discs down to dust; pinch to zoom in. Drag a finger across to split everything it touches.</p>
   <p>Recolour mode changes a shape's colour instead of splitting it. Pick a palette, background and shape in settings. Colour hold makes every split keep its shape's colour. Share or keep turns your picture into an image, a time-lapse, a video or a sound clip.</p>
-  <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note. The groove plays one chord at a time, taken from the picture's main colours, and every note fits that chord. Add a Liquid DnB, Prog Breaks or Trap beat under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
+  <p>Every shape is a note. Size sets the octave, from deep bass discs to high sparkles; colour picks the note, and the instrument you choose under the gear gives it its sound. The groove plays one chord at a time, following the progression you pick, and every note fits that chord. Add a beat, from Steady to Trap, under the gear; the music pauses when Halves is in the background unless you switch on Play in background.</p>
   <div class="row"><button class="t" id="guideAgain" type="button">Show the guide</button></div>
   <p class="small" id="verLabel"></p>
   <p class="small">Saturation was made by Shawn Roske and reached the iPad App Store by 2013. Thank you, Shawn, for the original idea.</p>
@@ -389,7 +418,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.7.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.8.0";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -919,6 +948,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     else if (op.t === "fill") op.n.hole = true;
     else if (op.t === "gather") op.p.kids = op.kids;
     else if (op.t === "paint") { op.n.ci = op.prev.ci; op.n.v = op.prev.v; op.n.c = op.prev.c; if (op.prev.q != null) op.n.q = op.prev.q; }
+    else if (op.t === "grow") { if (grown) grown--; if (!grown) WR = 0; animateCam(fitCam()); }
     else if (op.t === "clear") { roots = op.prev; grown = op.grown || 0; WR = op.WR || 0; const f = fitCam(); setCam(f.z, f.x, f.y); }
   }
 
@@ -933,11 +963,26 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     { name: "Egyptian",   s: [0, 2, 5, 7, 10] },
     { name: "Hijaz",      s: [0, 1, 4, 5, 7, 8, 10] },
   ];
-  const VOICES = ["Pad", "Pluck", "Bells", "Arpeggio"];
-  const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BEATS = ["Off", "Liquid DnB", "Prog Breaks", "Trap"], TEMPO = [84, 174, 130, 140];
+  const VOICE_LIB = [
+    { name: "Warm pad",   mood: "Slow, wide, breathing", kind: "Pad" },
+    { name: "Felt piano", mood: "Soft hammers, close",   kind: "Felt" },
+    { name: "Glass",      mood: "Bright bell shimmer",   kind: "Glass" },
+    { name: "Kalimba",    mood: "Thumb piano, woody",    kind: "Kalimba" },
+    { name: "Air",        mood: "Breathy, like wind",    kind: "Air" },
+    { name: "Pluck",      mood: "Short and bouncy",      kind: "Pluck" },
+    { name: "Steel pan",  mood: "Sunny, island",         kind: "Steel" },   // Adam, 9 Dec
+    { name: "Saeri",      mood: "Sung synth, warbling",  kind: "Vox" },     // Adam, 9 Dec: "a Saeri one of a kind", after a favourite track
+  ];
+  const VOICES = VOICE_LIB.map(v => v.name);
+  const vKind = () => (VOICE_LIB[voice] || VOICE_LIB[2]).kind;
+  const SUSTAINED = k => k === "Pad" || k === "Air" || k === "Warble";
+  const BED = { Pad: ["Glass", 0.2, 0.05], Felt: ["Pad", 0.4, 0], Glass: ["Air", 0.42, 0], Kalimba: ["Felt", 0.22, 0.03], Air: ["Kalimba", 0.2, 0.06], Pluck: ["Pad", 0.4, 0], Steel: ["Pad", 0.4, 0], Vox: ["Warble", 0.5, 0] };
+  window.__halvesBed = () => BED[vKind()];
+  let arp = false, airBuf = null;
+  const ROOT = 45, OCT = [0, 1, 1, 2, 2, 3, 3, 4], BEATS = ["Off", "Liquid DnB", "Prog Breaks", "Trap", "Steady", "Lo-fi", "Saeri break"], TEMPO = [84, 174, 130, 140, 96, 80, 78], BEAT_ORDER = [0, 4, 5, 6, 1, 2, 3];
   let beat = 0, STEP = 60 / TEMPO[0] / 4, delayNode = null, drumBus = null;
   const hstep = () => beat === 1 ? STEP * 2 : STEP;       // over drum and bass the pads move at half time
-  let soundOn = true, groove = false, harmonic = true, scale = 4, voice = 2, octShift = 0;
+  let soundOn = true, groove = false, harmonic = true, scale = 2, voice = 3, octShift = 0;
   let ac = null, master = null, wet = null, winStart = 0, winCount = 0;
   // FX: Echo (the room plus soft repeats, the original sound), Space (a bigger room, no repeats), Gate (notes pulse in time), Dry (just the notes)
   const FX = ["Echo", "Space", "Gate", "Dry"], FX_NOTE = ["Echo: a soft room with gentle repeats after each note.", "Space: a big soft room, no repeats.", "Gate: the sound pulses in time with the beat.", "Dry: just the notes, no room or repeats."];
@@ -976,9 +1021,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const lim = ac.createDynamicsCompressor(); lim.threshold.value = -4; lim.knee.value = 0; lim.ratio.value = 20; lim.attack.value = 0.001; lim.release.value = 0.12;
     master = ac.createGain(); master.gain.value = 0.42;
     master.connect(comp); comp.connect(lim); lim.connect(ac.destination); outNode = lim;
-    const chans = PHONE ? 1 : 2, len = Math.floor(ac.sampleRate * (PHONE ? 1.1 : 2.6)), ir = ac.createBuffer(chans, len, ac.sampleRate);   // reverb is the heaviest part of the engine; phones get a light one
-    for (let ch = 0; ch < chans; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
-    const rev = ac.createConvolver(); rev.buffer = ir;
+    const ir = makeIR();   // reverb is the heaviest part of the engine; phones get a light one
+    const rev = ac.createConvolver(); rev.buffer = ir; revNode = rev;
     const delay = ac.createDelay(1); delay.delayTime.value = STEP * 3; delayNode = delay;
     drumBus = ac.createGain(); drumBus.gain.value = 0.75; drumBus.connect(master);
     const fb = ac.createGain(); fb.gain.value = 0.2;
@@ -1012,20 +1056,116 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   // and the sum overloads (crackle). So at most MAXV notes ring at once, louder crowds are scaled down,
   // and a hard limiter guards the output.
   const PHONE = /Android|iPhone|iPad|Mobile/.test(navigator.userAgent), MAXV = PHONE ? 14 : 24;
+  const TIERS = ["Auto", "High", "Standard", "Light"];
+  let tierPick = 0, tierAuto = PHONE ? "Standard" : "High", revNode = null;
+  try { tierPick = Math.max(0, TIERS.indexOf(localStorage.getItem("halves.soundTier") || "Auto")); tierAuto = localStorage.getItem("halves.tierAuto") || tierAuto; } catch {}
+  const TIER = () => (tierPick ? TIERS[tierPick] : tierAuto);
+  const LITE = () => TIER() !== "High";
+  const BUDGET = () => ({ High: 36, Standard: 21, Light: 12 })[TIER()];   // in Pluck-sized notes ringing at once
+  function makeIR() {
+    const [chans, secs] = ({ High: [2, 2.6], Standard: [1, 1.1], Light: [1, 0.6] })[TIER()], len = Math.floor(ac.sampleRate * secs), ir = ac.createBuffer(chans, len, ac.sampleRate);
+    for (let ch = 0; ch < chans; ch++) { const d = ir.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); }
+    return ir;
+  }
+  (async () => {
+    try {
+      const sr = 48000, oc = new OfflineAudioContext(1, sr, sr);
+      for (let i = 0; i < 16; i++) {
+        const o = oc.createOscillator(); o.type = "sawtooth"; o.frequency.value = 110 * (1 + i / 7);
+        const lp = oc.createBiquadFilter(); try { lp.frequency.automationRate = "k-rate"; } catch {} lp.frequency.setValueAtTime(400, 0); lp.frequency.linearRampToValueAtTime(3000, 1);
+        const g = oc.createGain(); g.gain.value = 0.02; o.connect(lp); lp.connect(g); g.connect(oc.destination); o.start(0);
+      }
+      const t0 = performance.now(); await oc.startRendering(); const ms = performance.now() - t0;
+      tierAuto = PHONE ? (ms < 80 ? "Standard" : "Light") : ms < 80 ? "High" : ms < 200 ? "Standard" : "Light"; window.__tierMs = ms;   // a 2015 laptop takes about 25 ms; phones never get High, their audio deadlines are tighter than their speed suggests
+      try { localStorage.setItem("halves.tierAuto", tierAuto); } catch {}
+      if (typeof renderTier === "function") renderTier();
+    } catch {}
+  })();
   let voiceEnds = [];
+  const vcost = k => k === "Glass" ? (LITE() ? 1.1 : 2) : k === "Pad" ? (TIER() === "Light" ? 1.1 : 2) : ({ Air: LITE() ? 1.8 : 2, Felt: 1.4, Kalimba: 1.1, Steel: LITE() ? 2.4 : 3, Vox: LITE() ? 1.9 : 2.8, Warble: 1.2 })[k] || 1;
   function tone(midi, t, kind, vel = 1, dur) {
     if (!ac) return;
     t = Math.max(t, ac.currentTime + 0.01);               // a note booked in the past would start mid-envelope and click
-    const now = ac.currentTime; voiceEnds = voiceEnds.filter(e => e > now);
-    if (voiceEnds.length >= MAXV) return;
+    const now = ac.currentTime, cost = vcost(kind); voiceEnds = voiceEnds.filter(e => e[0] > now);
+    if (voiceEnds.reduce((sum, e) => sum + e[1], 0) + cost > BUDGET()) return;
     vel *= 1 / Math.sqrt(Math.max(1, voiceEnds.length / 4));
     const f = mtof(midi), out = ac.createGain(), send = ac.createGain(), oscs = [];
     out.connect(synthBus || master); out.connect(send); send.connect(wet);
     let a, d, peak, wetAmt;
+    const pan = (node, p) => { if (LITE() || !ac.createStereoPanner) return node; const s = ac.createStereoPanner(); s.pan.value = p; node.connect(s); return s; };
+    const kr = fl => { try { fl.frequency.automationRate = "k-rate"; fl.Q.automationRate = "k-rate"; } catch {} };   // a sweeping filter recalculates per block, not per sample: the biggest saving
+    const partEnv = (g, level, at, fall) => { g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(level, t + at); g.gain.exponentialRampToValueAtTime(0.0001, t + at + fall); };
     if (kind === "Pad") {
-      a = 0.35; d = dur ?? 2.2; peak = 0.1; wetAmt = 0.6;
-      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = Math.min(3200, f * 4); lp.Q.value = 0.5; lp.connect(out);
-      for (const det of [-8, 8]) { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det; o.connect(lp); oscs.push(o); }
+      a = 0.5; d = dur ?? 2.4; peak = 0.1; wetAmt = 0.6;
+      const top = Math.min(3200, f * 4), lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.7; kr(lp); lp.connect(out);
+      lp.frequency.setValueAtTime(Math.max(200, f * 1.2), t); lp.frequency.linearRampToValueAtTime(top, t + a + 0.6);   // opens as it swells
+      const lfo = ac.createOscillator(), depth = ac.createGain(); lfo.frequency.value = 0.18 + Math.random() * 0.15; depth.gain.value = top * 0.25;
+      lfo.connect(depth); depth.connect(lp.frequency); oscs.push(lfo);                                                 // then breathes slowly
+      for (const [det, p] of TIER() === "Light" ? [[0, 0]] : [[-9, -0.4], [9, 0.4]]) { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det; pan(o, p).connect(lp); oscs.push(o); }
+    } else if (kind === "Felt") {
+      a = 0.008; d = dur ?? 1.7; peak = 0.14; wetAmt = 0.4;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.Q.value = 0.3; kr(lp); lp.connect(out);
+      lp.frequency.setValueAtTime(Math.min(4200, f * 3.2), t); lp.frequency.exponentialRampToValueAtTime(Math.max(300, f * 1.4), t + 0.9);   // felt: muffled, and darker as it rings
+      for (const [r, lv, fall] of [[1, 1, d], [2.001, 0.4, 0.55], [3.004, 0.14, 0.3]]) {
+        const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f * r;
+        const g = ac.createGain(); partEnv(g, lv, a, fall); o.connect(g); g.connect(lp); oscs.push(o);
+      }
+    } else if (kind === "Glass") {
+      a = 0.003; d = dur ?? 2.6; peak = 0.15; wetAmt = 0.65;
+      const mod = ac.createOscillator(), idx = ac.createGain(); mod.frequency.value = f * 3.5; oscs.push(mod);          // a bell: one tone bending another
+      idx.gain.setValueAtTime(f * 2, t); idx.gain.exponentialRampToValueAtTime(f * 0.05, t + 1.4); mod.connect(idx);   // bright strike, mellowing
+      for (const [det, p] of LITE() ? [[0, 0]] : [[-4, -0.3], [4, 0.3]]) { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f; o.detune.value = det; idx.connect(o.frequency); const g = ac.createGain(); g.gain.value = LITE() ? 1 : 0.6; pan(o, p).connect(g); g.connect(out); oscs.push(o); }
+    } else if (kind === "Kalimba") {
+      a = 0.002; d = dur ?? 1.2; peak = 0.17; wetAmt = 0.4;
+      for (const [r, lv, fall] of [[1, 1, d], [2, 0.07, 0.4], [5.95, 0.45, 0.09]]) {                                  // the high partial is the tine's woody tok
+        const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f * r;
+        const g = ac.createGain(); partEnv(g, lv, a, fall); o.connect(g); g.connect(out); oscs.push(o);
+      }
+    } else if (kind === "Steel") {   // a steel pan, modelled on real pan notes Adam sent (9 Dec). Measured:
+      // every overtone is a cluster of 2 or 3 tones 1 to 4% apart, so it beats and shimmers; overtones sit near 1, 2, 2.65, 4.05 and 5.05
+      // (2.65 is the off-key one that makes it a pan); each swells for about 40 ms (the octave about 80 ms), drops about 12 dB by 150 ms,
+      // then rings on; on low notes the octave is louder than the note itself.
+      a = 0.035; d = dur ?? 2.2; peak = 0.085; wetAmt = 0.45;
+      const low = f < 500, lite = LITE();
+      const two = (g, lv, rise, ring) => { g.gain.setValueAtTime(lv * 0.3, t); g.gain.linearRampToValueAtTime(lv, t + rise);
+        g.gain.exponentialRampToValueAtTime(lv * 0.25, t + rise + 0.12); g.gain.exponentialRampToValueAtTime(0.0001, t + rise + 0.12 + ring); };
+      for (const [r, lv, rise, ring, cl] of [
+        [1, low ? 0.45 : 1, 0.035, d, [[0, 0.35], [20, 1], [75, 0.25]]],
+        [2.005, low ? 1.2 : 0.4, 0.075, d * 0.8, [[0, 1], [50, 0.3]]],
+        [2.65, 0.45, 0.06, 0.5, [[0, 1], [60, 0.35]]],
+        [4.06, 0.3, 0.04, 0.35, [[0, 1], [40, 0.5]]],
+        [5.05, 0.22, 0.03, 0.22, [[0, 1], [10, 0.6]]],
+      ]) {
+        const g = ac.createGain(); two(g, lv, rise, ring); g.connect(out);
+        for (const [cents, w] of lite ? cl.slice(0, r === 1 ? 2 : 1) : cl) {
+          const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f * r; o.detune.value = cents;
+          const wg = ac.createGain(); wg.gain.value = w; o.connect(wg); wg.connect(g); oscs.push(o);
+        }
+      }
+    } else if (kind === "Vox") {     // the Saeri voice: two saws sung through three vowel formants that drift from "ah" to "oh", vibrato arriving late
+      a = 0.02; d = dur ?? 2.2; peak = 0.12; wetAmt = 0.55;
+      // gated (Adam, 9 Dec: "I believe its a gated vox synth lead"; measured: the lead pulses on eighth notes and falls about 23 dB between pulses)
+      const mix = ac.createGain(), gate = ac.createGain(); mix.gain.value = 7.5; mix.connect(gate); gate.connect(out);   // x7.5 (was x11, Adam asked to dial it back a little)
+      for (let g0 = t; g0 < t + a + d; g0 += STEP * 2) { gate.gain.setValueAtTime(0.05, g0); gate.gain.linearRampToValueAtTime(1, g0 + 0.005); gate.gain.linearRampToValueAtTime(0.3, g0 + STEP * 1.2); gate.gain.linearRampToValueAtTime(0.05, g0 + STEP * 1.85); }
+      const vib = ac.createOscillator(), vd = ac.createGain(); vib.frequency.value = 5.3; vd.gain.setValueAtTime(0, t); vd.gain.linearRampToValueAtTime(f * 0.011, t + 0.45); vib.connect(vd); oscs.push(vib);
+      const src = ac.createGain(); src.gain.value = 0.5;
+      for (const det of LITE() ? [0] : [-6, 7]) { const o = ac.createOscillator(); o.type = "sawtooth"; o.frequency.value = f; o.detune.value = det; vd.connect(o.frequency); o.connect(src); oscs.push(o); }
+      for (const [f0, f1, q, lv] of (LITE() ? [[760, 520, 7, 1.6], [1150, 860, 9, 1]] : [[760, 520, 7, 1.6], [1150, 860, 9, 1], [2700, 2550, 12, 0.45]])) {
+        const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = q; kr(bp); bp.frequency.setValueAtTime(f0, t); bp.frequency.linearRampToValueAtTime(f1, t + a + d * 0.8);
+        const g = ac.createGain(); g.gain.value = lv; src.connect(bp); bp.connect(g); g.connect(mix);
+      }
+    } else if (kind === "Warble") {  // the Saeri voice's harmony: a soft square chord that wobbles in pitch like worn tape
+      a = 0.09; d = dur ?? 2.4; peak = 0.05; wetAmt = 0.6;
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = Math.min(2400, f * 4); lp.Q.value = 0.6; lp.connect(out);
+      const wob = ac.createOscillator(), wd = ac.createGain(); wob.frequency.value = 6.2 + Math.random() * 0.6; wd.gain.value = f * 0.016; wob.connect(wd); oscs.push(wob);
+      const o = ac.createOscillator(); o.type = "square"; o.frequency.value = f; wd.connect(o.frequency); o.connect(lp); oscs.push(o);
+    } else if (kind === "Air") {
+      a = 0.6; d = dur ?? 2.8; peak = 0.24; wetAmt = 0.7;
+      if (!airBuf) { airBuf = ac.createBuffer(1, ac.sampleRate * 2, ac.sampleRate); const ch = airBuf.getChannelData(0); for (let i = 0; i < ch.length; i++) ch[i] = Math.random() * 2 - 1; }
+      const n = ac.createBufferSource(); n.buffer = airBuf; n.loop = true; n.loopStart = Math.random(); oscs.push(n);
+      const bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = 14;
+      const ng = ac.createGain(); ng.gain.value = 3.2; n.connect(bp); bp.connect(ng); pan(ng, (Math.random() - 0.5) * 0.6).connect(out);   // wind tuned to the note
+      for (const [r, lv] of LITE() ? [[1, 0.34]] : [[1, 0.32], [2, 0.06]]) { const o = ac.createOscillator(); o.type = "sine"; o.frequency.value = f * r; const g = ac.createGain(); g.gain.value = lv; o.connect(g); g.connect(out); oscs.push(o); }
     } else if (kind === "Bells") {
       a = 0.004; d = dur ?? 1.8; peak = 0.14; wetAmt = 0.55;
       for (const [r, g] of [[1, 1], [2, 0.3], [3, 0.1]]) {        // harmonic partials, a music-box bell that sits in tune
@@ -1034,7 +1174,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       }
     } else {
       a = 0.004; d = dur ?? 0.6; peak = 0.18; wetAmt = 0.35;
-      const lp = ac.createBiquadFilter(); lp.type = "lowpass";
+      const lp = ac.createBiquadFilter(); lp.type = "lowpass"; kr(lp);
       lp.frequency.setValueAtTime(Math.min(6000, f * 8), t); lp.frequency.exponentialRampToValueAtTime(Math.max(220, f * 1.5), t + d);
       lp.connect(out);
       const o = ac.createOscillator(); o.type = "triangle"; o.frequency.value = f; o.connect(lp); oscs.push(o);
@@ -1046,12 +1186,12 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     out.gain.exponentialRampToValueAtTime(Math.max(0.0002, peak * vel), t + a);
     out.gain.exponentialRampToValueAtTime(0.0001, t + a + d);
     for (const o of oscs) { o.start(t); o.stop(t + a + d + 0.05); }
-    voiceEnds.push(t + a + d + 0.05);
+    voiceEnds.push([t + a + d + 0.05, cost]);
   }
   function allowNote() {
     const now = ac.currentTime;
     if (now - winStart > 0.25) { winStart = now; winCount = 0; }
-    return ++winCount <= 6;                               // a fast drag stays musical, never a wall of noise
+    return ++winCount <= 10;                               // a fast drag stays musical, never a wall of noise
   }
   // ---------- harmony: one shared chord at a time; every note, taps included, snaps to it ----------
   // The chord is a triad stacked inside the chosen scale (degrees r, r+2, r+4), rooted on the picture's
@@ -1070,9 +1210,50 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     [[0, 3, 7], [10, 2, 5], [8, 0, 3], [7, 11, 2]],     // Egyptian: Am G F E
     [[0, 4, 7], [1, 5, 8], [10, 1, 5], [0, 4, 7]],      // Hijaz: A Bb Gm A
   ];
-  const chordNow = () => { const p = PROGS[scale] || PROGS[0]; return p[chordRoot % p.length]; };
+  const PROG_LIB = [
+    { name: "Melancholy",  mood: "Slow and wistful" },                                     // the scale's own, as today
+    { name: "Pop anthem",  mood: "Big singalong",     p: [[0, 4, 7], [7, 11, 2], [9, 0, 4], [5, 9, 0]] },
+    { name: "Royal road",  mood: "K-pop and anime",   p: [[5, 9, 0], [7, 11, 2], [4, 7, 11], [9, 0, 4]] },
+    { name: "Sweet",       mood: "Warm, fifties",     p: [[0, 4, 7], [9, 0, 4], [5, 9, 0], [7, 11, 2]] },
+    { name: "Lift",        mood: "Rising, hopeful",   p: [[9, 0, 4], [5, 9, 0], [0, 4, 7], [7, 11, 2]] },
+    { name: "Andalusian",  mood: "Flamenco walk-down", p: [[0, 3, 7], [10, 2, 5], [8, 0, 3], [7, 11, 2]] },
+    { name: "Epic",        mood: "Film score",        p: [[0, 3, 7], [8, 0, 3], [3, 7, 10], [10, 2, 5]] },
+    { name: "Dark",        mood: "Brooding",          p: [[0, 3, 7], [5, 8, 0], [0, 3, 7], [7, 11, 2]] },
+    { name: "Sway",        mood: "Two chords, rocking", p: [[0, 3, 7], [8, 0, 3]] },
+    { name: "Dreamy",      mood: "Two chords, floating", p: [[0, 4, 7], [5, 9, 0]] },
+    { name: "Open road",   mood: "Bright, a bit rock", p: [[0, 4, 7], [10, 2, 5], [5, 9, 0], [0, 4, 7]] },
+    { name: "Desert",      mood: "Hijaz drama",       p: [[0, 4, 7], [1, 5, 8], [0, 4, 7], [10, 1, 5]] },
+    { name: "Lantern",     mood: "Still, Japanese",   p: [[0, 3, 7], [1, 5, 8], [8, 0, 3], [0, 3, 7]] },
+    { name: "Mist",        mood: "Soft minor",        p: [[0, 3, 7], [7, 10, 2], [8, 0, 3], [0, 3, 7]] },
+  ];
+  let prog = 2;
+  const progFits = (i, sc = scale) => i === 0 || (PROG_LIB[i].p.every(ch => ch.filter(pc => SCALES[sc].s.includes(pc)).length >= 2) && JSON.stringify(PROG_LIB[i].p) !== JSON.stringify(PROGS[sc]));   // a twin of the scale's own is left out
+  window.__halvesProg = () => curProg();
+  const curProg = () => (prog > 0 && progFits(prog) ? PROG_LIB[prog].p : PROGS[scale] || PROGS[0]);
+  const NOTE = ["A", "B♭", "B", "C", "C♯", "D", "E♭", "E", "F", "F♯", "G", "G♯"];
+  const chordName = ch => NOTE[ch[0]] + ((ch[1] - ch[0] + 12) % 12 === 3 ? "m" : "");
+  let progsFor = -1;
+  function renderProgs() {                                // rebuilt when the scale changes; otherwise only the highlight moves
+    const box = document.getElementById("progs"); if (!box) return;
+    if (!progFits(prog)) prog = 0;
+    if (progsFor !== scale) {
+      progsFor = scale; box.textContent = ""; box.scrollLeft = 0;
+      PROG_LIB.forEach((g, i) => {
+        if (!progFits(i)) return;
+        const b = document.createElement("button"); b.type = "button"; b.className = "prog"; b.dataset.i = i;
+        const chords = (i === 0 ? PROGS[scale] || PROGS[0] : g.p).map(chordName).join(" · ");
+        b.innerHTML = `${T(g.name)}<small>${T(g.mood)}</small><em>${chords}</em>`;
+        b.onclick = () => { prog = i; setChord(chordRoot); renderProgs(); try { saveSoon(); } catch {} if (soundOn) { ensureAudio(); previewScale(); } };
+        box.append(b);
+      });
+      const n = box.children.length, hidden = PROG_LIB.length - n;
+      document.getElementById("progNote").textContent = T("{n} fit {scale}. {more} more appear with other scales.", { n, scale: T(SCALES[scale].name), more: hidden });
+    }
+    [...box.children].forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === prog)));
+  }
+  const chordNow = () => { const p = curProg(); return p[chordRoot % p.length]; };
   function setChord(i) {
-    const p = PROGS[scale] || PROGS[0];
+    const p = curProg();
     chordRoot = ((i % p.length) + p.length) % p.length;
     chordPCs = new Set(chordNow().map(pc => (ROOT + pc) % 12));
   }
@@ -1086,22 +1267,22 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   function sound(midi, t, kind, vel, dur) {
     const m = (harmonic ? snap(midi) : midi) + 12 * octShift;           // Free lets every note keep its own pitch
-    noteLog.push({ t, m, chord: [...chordPCs] }); if (noteLog.length > 400) noteLog.shift();
+    noteLog.push({ t, m, chord: [...chordPCs], kind }); if (noteLog.length > 400) noteLog.shift();
     tone(m, t, kind, vel, dur);
   }
   function playSoft(n) {                                  // removing, gathering and weathering sound low and quiet
     if (!soundOn || !ac || !allowNote()) return;
     sound(noteFor(n) - 12, ac.currentTime + Math.max(0.03, ac.baseLatency || 0), "Bells", 0.3);
   }
-  function playNodes(ns) {
+  function playNodes(ns, v) {
     if (!soundOn) return;
     ensureAudio(); if (!ac) return;
-    const kind = VOICES[voice], t = ac.currentTime + Math.max(0.03, ac.baseLatency || 0);
+    const kind = vKind(), t = ac.currentTime + Math.max(0.03, ac.baseLatency || 0);
     const sorted = [...ns].sort((a, b) => noteFor(a) - noteFor(b));
-    const gap = kind === "Arpeggio" ? 0.11 : kind === "Pad" ? 0 : kind === "Bells" ? 0.06 : 0.03;
-    const timbre = kind === "Arpeggio" ? "Pluck" : kind;
-    sorted.forEach((n, i) => { if (allowNote()) sound(noteFor(n), t + i * gap, timbre, ns.length > 1 ? 0.7 : 1); });
-    if (kind === "Arpeggio" && sorted.length && allowNote()) sound(noteFor(sorted[sorted.length - 1]) + 12, t + sorted.length * gap, "Pluck", 0.55);
+    const gap = arp ? 0.11 : SUSTAINED(kind) ? 0 : kind === "Glass" || kind === "Kalimba" || kind === "Steel" ? 0.06 : kind === "Vox" ? 0.04 : 0.03;
+    const timbre = kind;
+    sorted.forEach((n, i) => { if (allowNote()) sound(noteFor(n), t + i * gap, timbre, v ?? (ns.length > 1 ? 0.7 : 1)); });
+    if (arp && sorted.length && allowNote()) sound(noteFor(sorted[sorted.length - 1]) + 12, t + sorted.length * gap, timbre, 0.55);
   }
   // the groove reads the picture once a bar: big shapes hold the bass, middles the chord pad, small ones the plucks, dust the sparkle
   let nextT = 0, step = 0, bar = null, barNo = 0;
@@ -1126,10 +1307,11 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
     const { big, mid, small, dust } = bar;
     if (s === 0 && big.length) sound(chordMidi(0, ROOT - 12), t, "Pad", 0.9, hstep() * 14);
-    if (s === 0 && mid.length >= 2) for (let k = 0; k < 3; k++) sound(chordMidi(k, ROOT + 12), t + 0.02, "Pad", 0.4, hstep() * 15);
+    const [bk, bv, roll] = BED[vKind()] || BED.Pluck;
+    if (mid.length >= 2 && (s === 0 || (s === 8 && !SUSTAINED(bk)))) for (let k = 0; k < 3; k++) sound(chordMidi(k, ROOT + 12), t + 0.02 + k * roll, bk, s ? bv * 0.6 : bv, hstep() * (s ? 7 : 15));
     if (s === 8 && big.length > 2) sound(chordMidi(2, ROOT - 12), t, "Pad", 0.55, hstep() * 6);
     const pPluck = Math.min(0.6, small.length / 48 + mid.length / 120);
-    if ((mid.length || small.length) && Math.random() < pPluck) sound(noteFor(any(small.length ? small : mid)), t, "Pluck", 0.45);
+    if ((mid.length || small.length) && Math.random() < pPluck) sound(noteFor(any(small.length ? small : mid)), t, SUSTAINED(vKind()) ? "Pluck" : vKind(), 0.45);
     const pDust = Math.min(0.5, dust.length / 80);
     if (s % 2 === 1 && dust.length && Math.random() < pDust) sound(noteFor(any(dust)) - 12, t, "Bells", 0.3, 0.9);
   }
@@ -1179,6 +1361,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const sh = ac.createWaveShaper(), k = new Float32Array(256); for (let i = 0; i < 256; i++) { const x = i / 127.5 - 1; k[i] = Math.tanh(2.2 * x); } sh.curve = k;   // a little grit so phones can hear it
     o.connect(sh); sh.connect(g); g.connect(drumBus); o.start(t); o.stop(t + dur + 0.05);
   }
+  function drumTom(t, hz, v) {
+    const o = ac.createOscillator(), g = env(t, 0.6 * v, 0.3); o.frequency.setValueAtTime(hz * 1.4, t); o.frequency.exponentialRampToValueAtTime(hz, t + 0.06);
+    o.connect(g); o.start(t); o.stop(t + 0.32);
+  }
   function drumShaker(t, v) {
     const n = noise(), bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 6500; bp.Q.value = 1.2;
     const g = env(t, 0.07 * v, 0.05); n.connect(bp); bp.connect(g); n.start(t); n.stop(t + 0.06);
@@ -1189,6 +1375,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     2: { kick: [0, 7, 10, 16, 22, 26], snare: [4, 12, 20, 28], ghost: [9, 15, 25, 31], hat: [0, 2, 4, 8, 10, 12, 16, 18, 20, 24, 26, 28], open: [6, 14, 22, 30], shaker: false },  // prog breaks
     3: { kick: [0, 11, 16, 22, 27], snare: [8, 24], ghost: [], hat: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], open: [], roll: { 14: 3, 29: 2, 30: 2, 31: 2 }, shaker: false, clap: true, bass: true },  // trap: half-time clap, rolling hats, 808 on the kicks
   };
+  CLASSIC[4] = { kick: [0, 8, 16, 24], snare: [4, 12, 20, 28], ghost: [], hat: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], open: [30], shaker: false, hatV: 0.8 };   // steady
+  CLASSIC[6] = { kick: [0, 3, 10, 16, 19, 26, 27], snare: [4, 12, 20, 28], ghost: [7, 9, 14, 23, 25, 31], hat: [...Array(32).keys()], open: [], roll: { 6: 2, 14: 2, 22: 2, 30: 3 }, shaker: false, hatV: 0.5, fill: true };   // Saeri break
+  CLASSIC[5] = { kick: [0, 10, 16, 22, 26], snare: [4, 12, 20, 28], ghost: [14], hat: [0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 26, 28, 30], open: [], shaker: false, hatV: 0.55, swing: 0.17 };   // lo-fi, swung eighths
   // the beat generator: a fresh pattern in the same style, from a seed, so a pattern you like comes back after a restart
   function genPattern(style, seed) {
     if (!seed) return CLASSIC[style];
@@ -1196,6 +1385,10 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const n = (lo, hi) => lo + Math.floor(r() * (hi - lo + 1)), sort = a => [...new Set(a)].sort((x, y) => x - y);
     if (style === 1) return { kick: sort([0, 16, ...pickN([6, 10, 11, 22, 26, 27], n(2, 3))]), snare: [4, 12, 20, 28], ghost: sort(pickN([3, 7, 9, 14, 15, 19, 23, 25, 30, 31], n(2, 5))), hat: sort([2, 6, 10, 14, 18, 22, 26, 30].filter(() => r() < 0.85)), open: pickN([14, 30], n(0, 1) + (r() < 0.6 ? 1 : 0)), shaker: r() < 0.7 };
     if (style === 2) return { kick: sort([0, 16, ...pickN([3, 7, 10, 19, 22, 26, 29], n(2, 4))]), snare: [4, 12, 20, 28], ghost: sort(pickN([9, 11, 15, 25, 27, 31], n(1, 4))), hat: sort([...Array(16)].map((_, i) => i * 2).filter(() => r() < 0.8)), open: sort(pickN([6, 14, 22, 30], n(1, 3))), shaker: r() < 0.3 };
+    if (style === 6) { const roll = {}; for (const q of pickN([6, 14, 22, 30, 11, 27], n(2, 4))) roll[q] = r() < 0.35 ? 3 : 2;
+      return { kick: sort([0, 16, ...pickN([3, 6, 10, 11, 19, 22, 26, 27], n(3, 5))]), snare: [4, 12, 20, 28], ghost: sort(pickN([2, 7, 9, 14, 15, 18, 23, 25, 31], n(3, 6))), hat: [...Array(32).keys()].filter(() => r() < 0.85), open: [], roll, shaker: false, hatV: 0.5, fill: true }; }
+    if (style === 4) return { kick: sort([0, 8, 16, 24, ...pickN([6, 14, 22, 30], n(0, 2))]), snare: [4, 12, 20, 28], ghost: [], hat: sort([...Array(16)].map((_, i) => i * 2).filter(i => i % 4 === 0 || r() < 0.9)), open: r() < 0.5 ? pickN([14, 30], 1) : [], shaker: r() < 0.3, hatV: 0.8 };
+    if (style === 5) return { kick: sort([0, 16, ...pickN([6, 10, 22, 26, 30], n(2, 3))]), snare: [4, 12, 20, 28], ghost: sort(pickN([14, 30, 6], n(0, 2))), hat: sort([...Array(16)].map((_, i) => i * 2).filter(() => r() < 0.9)), open: [], shaker: false, hatV: 0.55, swing: 0.13 + r() * 0.08 };
     const roll = {}; for (const s of pickN([6, 13, 14, 15, 22, 28, 29, 30, 31], n(2, 4))) roll[s] = r() < 0.4 ? 3 : 2;
     return { kick: sort([0, ...pickN([3, 6, 10, 11, 14, 16, 19, 22, 26, 27], n(3, 5))]), snare: [8, 24], ghost: r() < 0.5 ? pickN([15, 31, 23], 1) : [], hat: sort([...Array(16)].map((_, i) => i * 2).filter(() => r() < 0.9)), open: r() < 0.4 ? pickN([12, 28], 1) : [], roll, shaker: false, clap: true, bass: true };
   }
@@ -1203,13 +1396,18 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const PATTERNS = new Proxy({}, { get: (_, k) => (PAT && PAT.style === +k) ? PAT.p : (PAT = { style: +k, p: genPattern(+k, beatSeed) }).p });
   const drumLog = [];                                    // last hits, for checking the patterns
   function drumStep(i, t) {
-    const p = PATTERNS[beat], s = i % 32, tt = t + (s % 2 === 1 ? STEP * 0.12 : 0);   // a little swing on the off-16ths
+    const p = PATTERNS[beat], s = i % 32, tt = t + (p.swing ? (s % 4 === 2 ? STEP * p.swing : 0) : (s % 2 === 1 ? STEP * 0.12 : 0));   // a little swing on the off-16ths, or lazy swung eighths for lo-fi
+    if (p.swing) t = tt;
     const hit = name => { drumLog.push({ s, name }); if (drumLog.length > 300) drumLog.shift(); };
+    if (p.fill && Math.floor(i / 16) % 4 === 3 && s % 16 >= 8) { const k = s % 16 - 8, v = 0.35 + 0.09 * k;
+      if (k >= 6) { drumSnare(t, v); drumSnare(t + STEP / 2, v + 0.05); } else drumSnare(t, v);
+      if (k === 0 || k === 4) drumKick(t, 0.8); if (k === 2) drumTom(t, 190, 0.7); if (k === 5) drumTom(t, 130, 0.75);
+      hit("fill"); return; }
     if (p.kick.includes(s)) { drumKick(t, s % 16 === 0 ? 1 : 0.85); hit("kick"); if (p.bass) { const next = p.kick.find(k => k > s) ?? 32; drum808(t, chordMidi(0, ROOT - 12), Math.min(1.4, (next - s) * STEP * 0.95)); hit("808"); } }
     if (p.snare.includes(s)) { if (p.clap) drumClap(t, 1); else drumSnare(t, 1); hit("snare"); }
     if (p.ghost.includes(s)) { drumSnare(tt, 0.28); hit("ghost"); }
     if (p.roll && p.roll[s]) { const k = p.roll[s]; for (let j = 0; j < k; j++) drumHat(t + j * STEP / k, 0.45 + 0.35 * j / k, false); hit("roll"); }   // 32nds or triplets
-    else if (p.hat.includes(s)) { drumHat(tt, s % 4 === 2 ? 0.9 : 0.55, false); hit("hat"); }
+    else if (p.hat.includes(s)) { drumHat(tt, (s % 4 === 2 ? 0.9 : 0.55) * (p.hatV || 1), false); hit("hat"); }
     if (p.open.includes(s)) { drumHat(tt, 0.7, true); hit("open"); }
     if (p.shaker) drumShaker(tt, s % 2 ? 0.55 : 0.9);
   }
@@ -1289,7 +1487,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (mode === "split") {
       if (now - n.born < DUR * 0.7 + 60) return;      // a fresh circle finishes growing before a drag splits it again
       if (Math.min(nw(n), nh(n)) * VS < 3) return;    // too small to see at this zoom: pinch in to split further
-      const op = split(n, now); if (op) { st.ops.push(op); kick(); playNodes(op.n.kids); }
+      const op = split(n, now); if (op) { st.ops.push(op); kick(); if (st.moved) playNodes([op.n.kids[st.ops.length % op.n.kids.length]], 0.6); else playNodes(op.n.kids); }
     } else if (!st.seen.has(n)) {
       st.seen.add(n);
       const op = recolour(n); if (op) { st.ops.push(op); draw(); playNodes([n]); }
@@ -1297,24 +1495,66 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
   // Two fingers move the camera; one finger draws. A second finger that lands within 0.35 s takes back what the first one just did.
-  const pins = new Map(); let pinch = null, holdDraw = false;
+  const pins = new Map(); let pinch = null, holdDraw = false, pinchEndAt = 0;
   function startPinch() {
     const [a, b] = [...pins.values()];
     const now = performance.now();
     let undone = 0; const fresh = [...strokes.values()].every(st => now - st.t0 < 350);
-    for (const st of strokes.values()) if (now - st.t0 < 350) for (let i = st.ops.length - 1; i >= 0; i--, undone++) revert(st.ops[i]);
+    for (const st of strokes.values()) if (now - st.t0 < 500) for (let i = st.ops.length - 1; i >= 0; i--, undone++) revert(st.ops[i]);
     strokes.clear();
     if (undone) { hidePrompt(); syncUi(); rebuildBase(); }
     camAnim++;
     pinch = { d0: Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m0: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], z0: camZ, x0: camX, y0: camY, fresh, t0: now, s0: new Map([...pins].map(([id, p]) => [id, p.slice()])), far: 0 };
   }
+  const GROW_AT = 0.65;
+  function growHint(on) {
+    let el = document.getElementById("growHint");
+    if (!on) { if (el) el.style.opacity = "0"; return; }
+    if (!el) {
+      el = document.createElement("div"); el.id = "growHint"; el.setAttribute("aria-hidden", "true");
+      el.style.cssText = "position:fixed;pointer-events:none;z-index:2;border:1.5px dashed rgba(150,150,150,.55);border-radius:4px;transition:opacity 160ms ease;opacity:0";
+      const line = css => { const i = document.createElement("i"); i.style.cssText = "position:absolute;" + css; return i; };
+      const lab = document.createElement("b"); lab.textContent = T("Let go to grow");
+      lab.style.cssText = "position:absolute;font:500 15px/1.3 var(--ui);color:rgba(160,160,160,.85);transform:translate(-50%,-50%);white-space:nowrap;background:rgba(11,12,14,.9);padding:3px 10px;border-radius:10px";
+      el.append(line("top:0;bottom:0;border-left:1.5px dashed rgba(150,150,150,.55)"), line("left:0;right:0;border-top:1.5px dashed rgba(150,150,150,.55)"), lab);
+      document.body.append(el);
+    }
+    const [wc, wr] = worldDims(), ww = wc * VS, wh = wr * VS;
+    Object.assign(el.style, { left: VX + "px", top: VY + "px", width: 2 * ww + "px", height: 2 * wh + "px", opacity: "1" });
+    el.children[0].style.left = ww + "px"; el.children[1].style.top = wh + "px";
+    const lx = Math.min(innerWidth - 90, Math.max(90, VX + 1.5 * ww)), ly = Math.min(innerHeight - 130, Math.max(60, VY + 1.5 * wh));   // the words stay on screen, inside the new space where possible
+    Object.assign(el.children[2].style, { left: lx - VX + "px", top: ly - VY + "px" });
+  }
+  window.__growHint = () => { const el = document.getElementById("growHint"); return el ? { shown: el.style.opacity === "1", text: el.textContent } : { shown: false }; };
   function movePinch() {
     const [a, b] = [...pins.values()], p = pinch;
     const d = Math.hypot(a[0] - b[0], a[1] - b[1]) || 1, m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
     const S0 = L * p.z0, sx = (p.m0[0] - OX - p.x0) / S0, sy = (p.m0[1] - OY - p.y0) / S0;   // the picture point under the fingers stays under them
     const z = p.z0 * d / p.d0, S = L * z;
     setCam(z, m[0] - sx * S - OX, m[1] - sy * S - OY); draw();
+    const now = performance.now(); (p.hist ||= []).push([now, camZ]); while (p.hist.length > 2 && now - p.hist[0][0] > 160) p.hist.shift();
+    growHint(camZ < fitCam().z * GROW_AT && roots.size && grown < 8);
+    fitGlow(camZ < p.z0 * 0.97 && camZ > fitCam().z * 1.02);
   }
+  let glowOff = 0;
+  function fitGlow(on) {
+    const b = document.getElementById("fitBtn"); if (!b) return;
+    clearTimeout(glowOff);
+    if (on) b.classList.add("glow"); else if (b.classList.contains("glow")) glowOff = setTimeout(() => b.classList.remove("glow"), 1500);
+  }
+  function spaceCorners() {
+    const g = document.getElementById("gear"), i = document.getElementById("info"); if (!g || !i || !g.offsetParent) return;
+    const box = g.offsetParent.getBoundingClientRect(), gc = g.getBoundingClientRect(), ic = i.getBoundingClientRect();
+    const x0 = gc.left + gc.width / 2 - box.left, x1 = ic.left + ic.width / 2 - box.left;
+    const mid = ["mute", "undo", "fitBtn"].map(id => document.getElementById(id)).filter(Boolean);
+    const shown = mid.filter(b => !b.hidden && !b.disabled);
+    shown.forEach((b, k) => { b.style.left = (x0 + (x1 - x0) * (k + 1) / (shown.length + 1) - b.offsetWidth / 2) + "px"; });
+  }
+  { const mo = new MutationObserver(spaceCorners);
+    for (const id of ["mute", "undo", "fitBtn"]) { const b = document.getElementById(id); if (b) mo.observe(b, { attributes: true, attributeFilter: ["hidden", "disabled"] }); }
+    addEventListener("resize", spaceCorners); requestAnimationFrame(spaceCorners); }
+  window.__corners = () => ["gear", "mute", "undo", "fitBtn", "info"].map(id => { const b = document.getElementById(id), r = b.getBoundingClientRect(); return b.hidden || b.disabled ? null : [id, Math.round(r.left + r.width / 2)]; }).filter(Boolean);
+  window.__fitGlow = () => document.getElementById("fitBtn").classList.contains("glow");
   function twoTap(p) {                                     // a quick two-finger tap that barely moved: a tap under each finger
     setCam(p.z0, p.x0, p.y0);
     const st = { ops: [], seen: new Set(), placed: new Set(), t0: 0, p0: [0, 0], moved: true };
@@ -1322,14 +1562,24 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     if (st.ops.length) undoStack = [{ t: "group", items: st.ops }];
     rebuildBase(); draw(); syncUi();
   }
-  function settleCam() {
+  const newestEmpty = () => grown > 0 && ![...roots.keys()].some(k => k.startsWith(grown + ":"));
+  function ungrowEmpty() { let n = 0; while (newestEmpty()) { grown--; n++; } if (!grown) WR = 0; return n; }
+  function centreOnOld() {                                  // is the middle of the screen over the picture as it was before the last grow?
+    let ux = (W / 2 - VX) / VS, uy = (H / 2 - VY) / VS; if (land) [ux, uy] = [uy, ux];
+    return ux < 2 * 2 ** (grown - 1) && uy < worldRows() * 2 ** (grown - 1);
+  }
+  window.__zoomInfo = () => ({ z: +(camZ / fitCam().z).toFixed(2), grown, undo: undoStack.length ? (undoStack[0].t || "group") : null });
+  function settleCam(p) {
     const fit = fitCam();
-    if (camZ < fit.z * 0.8 && roots.size && grown < 8) {   // pinched out past the whole picture: it becomes a quarter of a bigger one
+    growHint(false); fitGlow(false);
+    if (camZ < fit.z * GROW_AT && roots.size && grown < 8) {   // pinched out past the whole picture: it becomes a quarter of a bigger one
       if (!grown) WR = lrows;
-      grown++;
+      grown++; undoStack = [{ t: "grow" }];
       const f2 = fitCam(); animateCam(f2, 520); return;
     }
-    if (camZ < fit.z * 1.02) { animateCam(fit); return; }
+    const out = p && camZ < p.z0;
+    if (camZ < fit.z * 1.02 || (out && (camZ < fit.z * 1.5 || p.flick))) { animateCam(fit); return; }
+    if (p && camZ > p.z0 && newestEmpty() && centreOnOld() && ungrowEmpty()) { setCam(camZ, camX, camY); rebuildBase(); draw(); syncUi(); return; }
     rebuildBase(); draw();
   }
   let wheelT = 0;
@@ -1343,7 +1593,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   cv.addEventListener("pointerdown", e => {
     pins.set(e.pointerId, at(e));
     if (pins.size === 2) { startPinch(); return; }
-    if (pins.size > 2 || pinch || holdDraw) return;
+    if (pins.size > 2 || pinch || holdDraw || performance.now() - pinchEndAt < 450) return;
     try { armBackGuard(); } catch (err) { report(err); }
     try { cv.setPointerCapture(e.pointerId); } catch {}
     if (soundOn) { try { ensureAudio(); } catch (err) { report(err); } }   // phones only allow sound to start from a touch; a sound fault must never block drawing
@@ -1370,8 +1620,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     pins.delete(e.pointerId);
     if (pinch) {
       if (pins.size < 2) {
-        const p = pinch; pinch = null; holdDraw = pins.size > 0;
-        if (p.fresh && performance.now() - p.t0 < 320 && p.far < 14) twoTap(p); else settleCam();
+        const p = pinch; pinch = null; holdDraw = pins.size > 0; pinchEndAt = performance.now();
+        const h0 = p.hist && p.hist[0]; p.flick = !!(h0 && camZ / h0[1] < 0.7);   // closed by 30% in the last 160 ms: a flick home
+        if (p.fresh && performance.now() - p.t0 < 320 && p.far < 14) twoTap(p); else settleCam(p);
       }
       return;
     }
@@ -1446,8 +1697,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
         box2.append(b);
       });
     };
-    chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
-    chips("voices", VOICES, () => voice, i => { voice = i; if (soundOn) { ensureAudio(); previewScale(); } });
+    chips("scales", SCALES.map(s => s.name), () => scale, i => { scale = i; renderProgs(); setChord(chordRoot); if (soundOn) { ensureAudio(); previewScale(); } });
+    renderVoices(true);
     function shapeOpts() { $("quiltOpts").hidden = shape !== 3; $("tileOpts").hidden = shape !== 4; $("nestOpts").hidden = shape !== 5; $("blockOpts").hidden = shape !== 6; }
     const sb = $("shapes"); sb.textContent = "";
     SHAPES.forEach((nm, i) => {                          // shapes as picture tiles in the current palette
@@ -1479,7 +1730,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     const LCODES = ["auto", ...Object.keys(I18N.langs)];   // language names are shown in their own script, so anyone can find theirs
     chips("langs", LCODES.map(c => c === "auto" ? "Phone's language" : I18N.langs[c]), () => Math.max(0, LCODES.indexOf(langPref)), i => { langPref = LCODES[i]; try { localStorage.setItem(LANG_KEY, langPref); } catch {} relang(); });
     [...$("langs").children].forEach((b, i) => { if (i) b.lang = LCODES[i]; });
-    chips("beats", BEATS, () => beat, i => { beatSeed = 0; setBeat(i); if (i && !groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); beatUi(); });
+    chips("beats", BEAT_ORDER.map(k => BEATS[k]), () => BEAT_ORDER.indexOf(beat), j => { const i = BEAT_ORDER[j]; beatSeed = 0; setBeat(i); if (i && !groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); beatUi(); });
     beatUi();
     chips("octs", ["Lower", "Normal", "Higher"], () => octShift + 1, i => { octShift = i - 1; if (soundOn) { ensureAudio(); previewScale(); } });
     chips("fxs", FX, () => fx, i => { fx = i; applyFx(); $("fxNote").textContent = T(FX_NOTE[fx]); if (soundOn) { ensureAudio(); previewScale(); } });
@@ -1550,8 +1801,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     undoStack = undoStack.filter(g => !(g.items || []).some(o => o.t === "paint"));
   }
   function resetSound() {
-    soundOn = true; groove = false; harmonic = true; scale = 4; voice = 2; octShift = 0; bgPlay = false; beatSeed = 0; fx = 0; applyFx();
-    setBeat(0); setChord(chordRoot);
+    tierPick = 0; try { localStorage.removeItem("halves.soundTier"); } catch {} if (revNode && ac) revNode.buffer = makeIR(); if (typeof renderTier === "function") renderTier();
+    soundOn = true; groove = false; harmonic = true; scale = 2; voice = 3; arp = false; octShift = 0; bgPlay = false; beatSeed = 0; fx = 0; applyFx();
+    prog = 2; setBeat(0); setChord(chordRoot);
   }
   function resetDraw() { mode = "split"; hold = false; edgeGuard = true; impOn = false; impSpeed = 1; }
   const armReset = (id, label, run, armedLabel) => {
@@ -1692,7 +1944,36 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   $("beatGen").onclick = () => { if (!beat) return; beatSeed = 1 + Math.floor(Math.random() * 9998); PAT = null; if (!groove) { groove = true; syncUi(); } if (soundOn) ensureAudio(); beatUi(); saveSoon(); };
   $("beatClassic").onclick = () => { beatSeed = 0; PAT = null; beatUi(); saveSoon(); };
+  function renderVoices(build) {
+    const box = document.getElementById("voices"); if (!box) return;
+    if (build || !box.children.length) {
+      box.textContent = "";
+      VOICE_LIB.forEach((v, i) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "prog"; b.dataset.i = i;
+        b.innerHTML = `${T(v.name)}<small>${T(v.mood)}</small>`;
+        b.onclick = () => { voice = i; renderVoices(); try { saveSoon(); } catch {} if (soundOn) { ensureAudio(); previewScale(); } };
+        box.append(b);
+      });
+    }
+    [...box.children].forEach(b => b.setAttribute("aria-pressed", String(+b.dataset.i === voice)));
+    const ab = document.getElementById("arpBtn"); if (ab) ab.setAttribute("aria-pressed", String(arp));
+  }
+  function renderTier() {
+    const box = document.getElementById("tiers"); if (!box) return;
+    if (!box.children.length) TIERS.forEach((nm, i) => {
+      const b = document.createElement("button"); b.className = "t"; b.type = "button"; b.textContent = T(nm);
+      b.onclick = () => { tierPick = i; try { localStorage.setItem("halves.soundTier", nm); } catch {} if (revNode && ac) revNode.buffer = makeIR(); renderTier(); if (soundOn) { ensureAudio(); previewScale(); } };
+      box.append(b);
+    });
+    [...box.children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === tierPick)));
+    const say = { High: "Stereo, long reverb, the most notes at once.", Standard: "Mono reverb and fewer notes at once. Right for most phones.", Light: "Short reverb and the simplest sounds. For older phones, or if you hear crackling." };
+    const above = tierPick && TIERS.indexOf(TIER()) < TIERS.indexOf(tierAuto);   // a richer profile than Auto chose
+    document.getElementById("tierNote").textContent = [tierPick ? "" : T("Auto picked {tier} for this device.", { tier: T(tierAuto) }), T(say[TIER()]), above ? T("Auto picked {tier} here, so you may hear crackling.", { tier: T(tierAuto) }) : ""].filter(Boolean).join(" ");
+  }
+  window.__halvesTier = () => ({ pick: TIERS[tierPick], auto: tierAuto, tier: TIER(), budget: BUDGET(), ms: window.__tierMs, revChans: revNode && revNode.buffer ? revNode.buffer.numberOfChannels : null, revSecs: revNode && revNode.buffer ? +revNode.buffer.duration.toFixed(2) : null });
+  window.__halvesVoice = () => ({ name: VOICES[voice], kind: vKind(), arp });
   function syncUi() {
+    renderProgs(); renderVoices(); renderTier();
     drawPreview();
     [...$("swatches").children].forEach((b, i) => b.setAttribute("aria-pressed", String(i === sw + 1)));
     $("mSplit").setAttribute("aria-pressed", String(mode === "split"));
@@ -1717,8 +1998,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   $("edgeBtn").onclick = () => { edgeGuard = !edgeGuard; syncUi(); layout(); };
   function previewScale() {
     if (!ac) return;
-    const kind = VOICES[voice] === "Arpeggio" ? "Pluck" : VOICES[voice], t = ac.currentTime + 0.03, p = PROGS[scale] || PROGS[0];
-    [p[0], p[1]].forEach((ch, c) => ch.forEach((pc, i) => tone(ROOT + 12 + pc + (pc < ch[0] ? 12 : 0) + 12 * octShift, t + c * 0.7 + i * 0.14, kind, 0.5, kind === "Pad" ? 1.2 : undefined)));   // the scale's first two chords, gently
+    const kind = vKind(), t = ac.currentTime + 0.03, p = curProg();
+    [p[0], p[1]].forEach((ch, c) => ch.forEach((pc, i) => tone(ROOT + 12 + pc + (pc < ch[0] ? 12 : 0) + 12 * octShift, t + c * 0.7 + i * (arp ? 0.14 : 0.025), kind, 0.5, SUSTAINED(kind) ? 1.2 : undefined)));
+    if (arp) [p[0], p[1]].forEach((ch, c) => tone(ROOT + 24 + ch[0] + 12 * octShift, t + c * 0.7 + 3 * 0.14, kind, 0.4));   // the scale's first two chords, gently
   }
   let muteT = 0;
   $("soundBtn").onclick = () => {
@@ -1739,6 +2021,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     syncUi();
   };
   $("grooveBtn").onclick = () => { groove = !groove; syncUi(); };
+
   $("mute").onclick = () => { $("soundBtn").click(); try { saveSoon(); } catch {} };   // the canvas mute button is the same switch as Sound in the settings
   $("harmBtn").onclick = () => { harmonic = !harmonic; syncUi(); };
   $("bgBtn").onclick = () => { bgPlay = !bgPlay; syncUi(); };
@@ -1997,7 +2280,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   }
   setInterval(weather, 1000);
   window.__halvesWeather = () => weather(true);
-  $("fitBtn").onclick = () => animateCam(fitCam());
+  $("fitBtn").onclick = () => { if (ungrowEmpty()) { setCam(camZ, camX, camY); syncUi(); } animateCam(fitCam()); };
   window.__halvesCam = () => ({ z: camZ, fit: fitCam().z, grown, WR, keys: [...roots.keys()] });
   $("keepClose").onclick = () => { kQuiet(); $("keep").hidden = true; };
 
@@ -2015,7 +2298,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     { t: "Recolour instead of split", b: "Switch “Tap and swipe behaviour” to Recolour and a tap or swipe changes a shape's colour without dividing it. Switch back to Split to keep dividing.",
       a: () => gCanvas("recolour") },
     { t: "Take away as well as add", b: "Carve (in Tap and swipe behaviour) dims shapes to a faint shadow of themselves. Press and hold anywhere to gather a group back into the shape it came from. Turn on Impermanence and untended detail slowly folds back into calm.", a: () => gCanvas("carve", "gather") },
-    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose a scale and voice, add a Liquid DnB, Prog Breaks or Trap beat, or turn sound off.", a: () => gCanvas("notes") },
+    { t: "Every shape is a note", b: "Big shapes are low notes, tiny dots are high. The groove plays your picture as one gentle chord at a time. Under the gear: choose an instrument, a scale and a progression, add a beat, or turn sound off.", a: () => gCanvas("notes") },
     { t: "Share it, or let it play", b: "In the Draw tab, Share or keep sends your picture as a still, a time-lapse GIF of it building, a video with your groove, or a sound clip. ▶ Play by itself lets Halves draw on its own, a new look every cycle; touch the screen and your picture comes back.", a: () => gCanvas("play") },
   ];
   // ---------- guide animations: a soft fingertip acts out each card, on a loop ----------
@@ -2353,7 +2636,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function relang() {
     const from = LANG; LANG = pickLang();
     translateDom(from);
-    buildPickers(); syncUi(); weather();
+    progsFor = -1; buildPickers(); renderVoices(true); syncUi(); weather();
     $("surpriseNote").textContent = T("A random look and sound. Your picture stays.");
     $("verLabel").textContent = T("Version {v}", { v: APP_VERSION });
     if (!$("guide").hidden) renderGuide();
@@ -2371,7 +2654,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
       roots = new Map(data.roots.map(([k, o]) => [k, de(o)]).filter(([k]) => { const [x, y] = k.split(",").map(Number); return x < 2 && y < 12; }).concat(data.roots.filter(([k]) => k.includes(":")).map(([k, o]) => [k, de(o)])));
       grown = Math.min(8, (data.world && data.world.grown) | 0); WR = grown ? ((data.world && data.world.WR) | 0) || 4 : 0;
       pal = Math.min(data.pal | 0, PALETTES.length - 1); if (data.palKey) { const k = PALETTES.findIndex(p => palKey(p) === data.palKey); if (k >= 0) pal = k; } sw = data.sw ?? -1; mode = ["paint", "carve"].includes(data.mode) ? data.mode : "split"; impOn = !!(data.imp && data.imp.on); impSpeed = Math.min(2, (data.imp && data.imp.speed) ?? 1); bg = Math.min(BGS.length, data.bg | 0); if (data.bgCustom) bgCustom = data.bgCustom; hold = !!data.hold;
-      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 4; voice = data.voice ?? 2; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; spacing = Math.min(SPACING.length - 1, data.spacing | 0); octShift = data.octShift | 0; fx = Math.min(FX.length - 1, data.fx | 0); edgeGuard = data.edgeGuard ?? true;
+      soundOn = data.soundOn ?? true; groove = data.groove ?? false; harmonic = data.harmonic ?? true; scale = data.scale ?? 2; prog = data.prog ?? (data.scale == null ? 2 : 0); voice = data.inst ?? (data.voice != null ? [0, 5, 2, 5][data.voice] ?? 2 : 3); arp = false; shape = data.shape | 0; bgPlay = !!data.bgPlay; beat = Math.min(BEATS.length - 1, data.beat | 0); beatSeed = data.beatSeed | 0; shading = data.shading ?? 1; spacing = Math.min(SPACING.length - 1, data.spacing | 0); octShift = data.octShift | 0; fx = Math.min(FX.length - 1, data.fx | 0); edgeGuard = data.edgeGuard ?? true;
       if (data.quilt) ({ qBlock = 0, qMix = 0, qValue = 2, qLines = 1, qBind = -1 } = data.quilt);
       if (data.motif) ({ tInner = 3, nForm = 0, nDepth = 1, bLines = 0, bCut = 0 } = data.motif);
       shape = Math.min(SHAPES.length - 1, shape);
@@ -2379,7 +2662,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     }
     buildPickers(); syncUi(); layout(); setChord(0); setBeat(beat);
   }
-  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, voice, shape, beat, beatSeed, bgPlay, shading, octShift, fx, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth, bLines, bCut }, photo: (PALETTES.find(p => p.photo) || {}).c });
+  const snapshot = () => ({ roots: [...roots].map(([k, n]) => [k, ser(n)]), pal, palKey: palKey(PALETTES[pal]), sw, mode, bg, bgCustom, spacing, hold, soundOn, groove, harmonic, scale, prog, voice, inst: voice, shape, beat, beatSeed, bgPlay, shading, octShift, fx, edgeGuard, imp: { on: impOn, speed: impSpeed }, world: { grown, WR }, quilt: { qBlock, qMix, qValue, qLines, qBind }, motif: { tInner, nForm, nDepth, bLines, bCut }, photo: (PALETTES.find(p => p.photo) || {}).c });
 
   // ---------- autosave: the picture and settings survive closing the app, restarts and updates ----------
   const STATE_KEY = "halves.state";

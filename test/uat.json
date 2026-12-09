@@ -1,5 +1,5 @@
 {
-  "version": "26.7.0",
+  "version": "26.8.0",
   "areas": [
     {
       "name": "Install and update",
@@ -81,7 +81,7 @@
           "steps": [
             "Drag a finger slowly across several shapes."
           ],
-          "expect": "Every shape the finger crosses splits."
+          "expect": "Every shape the finger crosses splits, and each one makes a note (quieter than a tap), so a long swipe sounds like a run of notes."
         },
         {
           "id": "B4",
@@ -110,6 +110,15 @@
             "Then put two fingers down and spread them apart."
           ],
           "expect": "The quick two-finger tap splits both shapes, and one ↩︎ undoes both. Spreading the fingers zooms, and nothing splits."
+        },
+        {
+          "id": "B9",
+          "title": "No stray shape after a pinch",
+          "steps": [
+            "Zoom in with two fingers, let go, and straight away tap with one finger as you would by accident.",
+            "Wait a second, then tap again."
+          ],
+          "expect": "The tap straight after the pinch does nothing. The tap a second later places or splits a shape as usual."
         },
         {
           "id": "B7",
@@ -461,15 +470,15 @@
             "Make sure the phone is not on silent and the volume is up.",
             "On a fresh install, tap and split shapes."
           ],
-          "expect": "Each new shape plays a soft bell note on the Japanese scale, with no groove until you switch it on. Big shapes are low, small ones high."
+          "expect": "Each new shape plays a soft Kalimba note (a woody thumb piano) on the Tonic scale (plain major), with no groove until you switch it on. Big shapes are low, small ones high."
         },
         {
           "id": "G2",
-          "title": "Scale and voice",
+          "title": "Scale and instrument",
           "steps": [
-            "⚙ → Sound. Tap each Scale, then each Voice."
+            "⚙ → Sound. Tap each Instrument card, then each Scale."
           ],
-          "expect": "Each tap plays a short preview of that scale or voice."
+          "expect": "Each tap plays a short preview. The Instrument cards sit in two rows of four with no sideways scrolling: Warm pad, Felt piano, Glass, Kalimba, Air, Pluck, Steel pan, Saeri. Each has a mood line, and the chosen card is white."
         },
         {
           "id": "G3",
@@ -484,9 +493,9 @@
           "id": "G4",
           "title": "Beats",
           "steps": [
-            "⚙ → Sound → Beat: try Liquid DnB, Prog Breaks and Trap."
+            "⚙ → Sound → Beat: try Steady, Lo-fi, Saeri break, Liquid DnB, Prog Breaks and Trap."
           ],
-          "expect": "Picking a beat switches the groove on and the drums start within a second. Trap is slower and heavy: a deep 808 bass, a clap and rolling hi-hats."
+          "expect": "The beats are in that order after Off. Picking one switches the groove on and the drums start within a second. Steady is a plain nod-along beat; Lo-fi is slower with a gentle swing; Trap is heavy, with a deep 808 bass, a clap and rolling hi-hats."
         },
         {
           "id": "H10",
@@ -538,7 +547,7 @@
           "id": "G10",
           "title": "Busy drawing stays clean",
           "steps": [
-            "Sound tab: Bells, Japanese, groove on, beat Prog Breaks.",
+            "Sound tab: Glass, Japanese, groove on, beat Prog Breaks.",
             "On a detailed picture, drag fast across the screen several times."
           ],
           "expect": "Notes follow your finger closely, with no crackle, distortion or growing delay. A very fast drag thins the notes rather than stacking them up."
@@ -573,6 +582,59 @@
             "Mute, then close Halves and open it again."
           ],
           "expect": "The four bottom icons are evenly spaced. Mute fades the sound out smoothly with no click or sputter, and the speaker shows a cross. Tapping again fades the sound back in. ⚙ → Sound agrees with the button. Halves remembers mute after reopening."
+        },
+        {
+          "id": "G14",
+          "title": "Each instrument has its own partner",
+          "steps": [
+            "Draw a busy picture and switch Groove on.",
+            "Tap through the Instrument cards, listening for 10 seconds on each."
+          ],
+          "expect": "The melody changes with the card, and so does the chord underneath it: for example Felt piano has a warm pad under it, Glass has a breathy Air chord, Kalimba has soft piano. No two cards sound alike."
+        },
+        {
+          "id": "G15",
+          "title": "Progressions",
+          "steps": [
+            "⚙ → Sound → Progression: swipe through the cards and tap a few.",
+            "Change Scale and look again."
+          ],
+          "expect": "Each card has a mood word (Melancholy, Pop anthem, Mist and so on). Chord names show only on the card you tap. Only progressions that fit the scale are shown, and the line under them says how many more appear with other scales."
+        },
+        {
+          "id": "G16",
+          "title": "Saeri voice and Saeri break",
+          "steps": [
+            "Pick the Saeri card and the Saeri break beat, with Groove on, Minor scale, Melancholy progression.",
+            "Listen for a minute."
+          ],
+          "expect": "A sung synth voice that pulses in time with the beat, over a wobbly warbling chord. The beat is busy and tight, and every fourth bar ends in a short drum fill. No crackle."
+        },
+        {
+          "id": "G17",
+          "title": "Steel pan",
+          "steps": [
+            "Pick the Steel pan card and tap shapes."
+          ],
+          "expect": "It sounds like a real steel drum, with a shimmering ring, not like a piano."
+        },
+        {
+          "id": "G18",
+          "title": "Sound quality",
+          "steps": [
+            "⚙ → Sound → Sound quality: read the note under the buttons.",
+            "Tap High on a phone, then Auto.",
+            "Pick High again, then Reset sound (tap twice)."
+          ],
+          "expect": "Auto is chosen and the note says what it picked for this device (Standard or Light on a phone, High on a fast laptop). Picking a richer level than Auto chose adds a warning that you may hear crackling. Reset sound puts it back on Auto."
+        },
+        {
+          "id": "G19",
+          "title": "No crackle on busy beats",
+          "steps": [
+            "With a detailed picture, groove on, try each instrument with Liquid DnB and Trap for 20 seconds each."
+          ],
+          "expect": "No crackling, clicks or dropouts. If anything crackles, note the instrument and beat."
         }
       ]
     },
@@ -629,7 +691,7 @@
             "Change scale, voice and switch the groove on.",
             "Sound tab → tap Reset sound twice."
           ],
-          "expect": "Sound returns to Bells, Japanese scale, groove and beat off, normal pitch."
+          "expect": "Sound returns to Kalimba, Tonic scale, Royal road progression, Echo, groove and beat off, normal pitch, and Sound quality back on Auto."
         },
         {
           "id": "R3",
@@ -685,17 +747,38 @@
           "id": "Z4",
           "title": "Back to the whole picture",
           "steps": [
-            "Tap the ⤢ button beside undo."
+            "Zoomed in, pinch your fingers back together to roughly the whole picture and let go.",
+            "Zoom in again, then close your fingers quickly, like a flick.",
+            "Zoom in again and tap the ⤢ button."
           ],
-          "expect": "The view glides back to the whole picture and the button disappears."
+          "expect": "Each one glides back to the whole picture. While your fingers close, the ⤢ button glows softly, and the glow fades a moment after you let go."
         },
         {
           "id": "Z5",
           "title": "Grow the picture",
           "steps": [
-            "From the whole picture, pinch your fingers together well past the edges and let go."
+            "From the whole picture, pinch your fingers together slowly past the edges and watch.",
+            "Let go while the grey outline shows."
           ],
-          "expect": "Your picture shrinks into the top-left quarter of a bigger picture with three empty quarters to fill. Taps there place new shapes."
+          "expect": "A faint grey dashed outline shows the bigger picture it would become, with Let go to grow. A light pinch springs back; let go while the outline shows and your picture shrinks into the top-left quarter of a bigger picture with three empty quarters to fill."
+        },
+        {
+          "id": "Z8",
+          "title": "Undo a grow you did not mean",
+          "steps": [
+            "Grow the picture by mistake, then tap ↩.",
+            "Grow it again, then pinch back in on your picture without drawing in the new space.",
+            "Grow it again, then tap ⤢."
+          ],
+          "expect": "Each time the empty bigger picture goes away and you are back to your picture full screen. If you have drawn in the new space, pinching in keeps the grown picture."
+        },
+        {
+          "id": "Z9",
+          "title": "Bottom buttons evenly spaced",
+          "steps": [
+            "Look at the bottom bar on a fresh picture, after a tap, and when zoomed in."
+          ],
+          "expect": "Whichever of 🔊, ↩ and ⤢ are showing sit evenly spaced between ⚙ and ⓘ, and glide to their new places when one appears or goes."
         },
         {
           "id": "Z6",
