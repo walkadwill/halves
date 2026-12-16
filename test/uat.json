@@ -1,5 +1,5 @@
 {
-  "version": "26.8.1",
+  "version": "26.8.2",
   "areas": [
     {
       "name": "Install and update",
@@ -651,7 +651,7 @@
             "Tap ⓘ → Show the guide.",
             "Step through the cards after the palettes."
           ],
-          "expect": "The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. After unticking, the guide no longer opens at start, but Show the guide brings it back. From the second card on, each card shows a little moving picture: a soft fingertip acting out the tip (tap, split and drag, undo, the gear, recolour, carve and gather, notes, Play by itself), on a loop, in your palette and background."
+          "expect": "The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. The last card also has a link, “Halves is open source: see the code on GitHub”, that opens github.com/walkadwill/halves. After unticking, the guide no longer opens at start, but Show the guide brings it back. From the second card on, each card shows a little moving picture: a soft fingertip acting out the tip (tap, split and drag, undo, the gear, recolour, carve and gather, notes, Play by itself), on a loop, in your palette and background."
         },
         {
           "id": "H2",

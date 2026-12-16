@@ -154,6 +154,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gdots span { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); }
 .gdots span.on { background: var(--ink); }
 .gnav { justify-content: space-between; }
+.gcard p.glink { margin: -4px 0 0; font-size: 13.5px; color: var(--muted); }
+.gcard p.glink a { color: inherit; text-underline-offset: 3px; }
 .gshow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
 .gshow input { width: 18px; height: 18px; accent-color: var(--ink); margin: 0; }
 #keep { position: fixed; inset: 0; z-index: 6; background: var(--night); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
@@ -373,6 +375,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div class="gart" id="gArt" aria-hidden="true"></div>
     <h2 id="gTitle"></h2>
     <p id="gBody"></p>
+    <p class="glink" id="gLink" hidden><a href="https://github.com/walkadwill/halves" target="_blank" rel="noopener">Halves is open source: see the code on GitHub</a></p>
     <div class="gdots" id="gDots" aria-hidden="true"></div>
     <div class="row gnav">
       <button class="t" id="gBack" type="button">Back</button>
@@ -398,7 +401,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.8.1";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.8.2";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -2365,7 +2368,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   function guideWanted() { try { return localStorage.getItem(gShowKey) !== "off"; } catch { return true; } }
   function renderGuide() {
     const s = GUIDE[gi];
-    $("gTitle").textContent = T(s.t); $("gBody").textContent = T(s.b); $("gArt").innerHTML = s.a();
+    $("gTitle").textContent = T(s.t); $("gBody").textContent = T(s.b); $("gLink").hidden = gi !== GUIDE.length - 1; $("gArt").innerHTML = s.a();
     requestAnimationFrame(() => { document.querySelectorAll("#gArt canvas[data-gcard]").forEach(c => paintSample(c, CARD, 4, 2, +c.dataset.gcard, shape)); document.querySelectorAll("#gArt canvas[data-gshape]").forEach(c => paintSample(c, +c.dataset.gshape === 6 ? BTILE : TILE, 2, 2, pal, +c.dataset.gshape)); });
     requestAnimationFrame(gaRun);
     $("gDots").innerHTML = GUIDE.map((_, i) => `<span class="${i === gi ? "on" : ""}"></span>`).join("");
