@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 26.8.2)
+# Halves · user acceptance test (version 26.9.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left, a speaker next to it, and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.8.2. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.9.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -108,6 +108,8 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | ID | Case | Steps | Expected |
 |---|---|---|---|
 | H1 | Guide | 1. Step through the guide with Next and Back.<br>2. Untick Show this guide when Halves opens, tap Start.<br>3. Close and reopen Halves.<br>4. Tap ⓘ → Show the guide.<br>5. Step through the cards after the palettes. | The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. The last card also has a link, “Halves is open source: see the code on GitHub”, that opens github.com/walkadwill/halves. After unticking, the guide no longer opens at start, but Show the guide brings it back. From the second card on, each card shows a little moving picture: a soft fingertip acting out the tip (tap, split and drag, undo, the gear, recolour, carve and gather, notes, Play by itself), on a loop, in your palette and background. |
+| H4 | What's new after an update | 1. Open Halves for the first time since it updated to this version (if you were on 26.8 or earlier, this happens once by itself). | The guide opens on a What's new page that lists what changed since the version you last had, newest first, with a line inviting you to tap the version number 5 times for the test script. Next carries on into the guide, or Start closes it if you had the guide switched off. Close Halves and open it again: What's new does not come back. |
+| H5 | What's new in the guide | 1. ⓘ → Show the guide. | The first page is What's new for this version only, then the usual guide pages. |
 | H2 | Autosave | 1. Draw something and change a few settings.<br>2. Close Halves completely (swipe it away), then reopen. | The picture and your settings are exactly as you left them. |
 | H3 | Update banner (next release) | 1. When Adam publishes a newer version, open Halves with internet. | A New version ready · Tap to update banner appears at the top. Tapping it updates without losing the picture, and ⓘ shows the new number. |
 
@@ -125,6 +127,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | ID | Case | Steps | Expected |
 |---|---|---|---|
 | Z1 | Pinch to zoom in | 1. Make a picture and split one corner down to small dots.<br>2. Put two fingers on that corner and spread them apart. | The picture zooms in smoothly around your fingers; nothing new is placed or split by the pinch. A ⤢ button appears beside undo. |
+| Z10 | Sharp while you pinch | 1. Split some shapes down small, then pinch slowly to zoom in about three times, and keep your fingers on the screen.<br>2. Hold still for a second, then keep pinching in. | Edges look crisp the whole way, not blurry or blocky until you let go. Holding still, the picture is exactly as sharp as after letting go. The pinch stays smooth, with no stutter. |
 | Z2 | Split past the old limit | 1. Zoomed in, keep tapping the small shapes.<br>2. Pinch in further and keep going. | Shapes keep splitting down to twelve sizes. Shapes too small to see at the current zoom do not split until you zoom in. |
 | Z3 | Move around while zoomed | 1. Zoomed in, slide two fingers together across the screen. | The view pans with your fingers; one finger still draws. |
 | Z4 | Back to the whole picture | 1. Zoomed in, pinch your fingers back together to roughly the whole picture and let go.<br>2. Zoom in again, then close your fingers quickly, like a flick.<br>3. Zoom in again and tap the ⤢ button. | Each one glides back to the whole picture. While your fingers close, the ⤢ button glows softly, and the glow fades a moment after you let go. |

@@ -1,6 +1,7 @@
 // Halves service worker: keeps the app's own files on the device so it plays offline.
-// Bump VERSION whenever any cached file changes, so devices pick up the new copy.
-const VERSION = "halves-v52";
+// VERSION is stamped from the app version by build.ts, so every release replaces the cached copies (26.8.0 and 26.8.1 forgot
+// the hand bump and phones kept the 26.6.0 tester checklist, 83 cases instead of 93; Adam, 9 Dec 2026).
+const VERSION = "halves-26.9.0";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "icon-maskable-512.png", "uat.json"];
 
 self.addEventListener("install", e => {
@@ -19,11 +20,11 @@ self.addEventListener("activate", e => {
 self.addEventListener("fetch", e => {
   const req = e.request;
   if (req.method !== "GET" || new URL(req.url).origin !== location.origin) return;
-  if (req.mode === "navigate") {
+  if (req.mode === "navigate" || new URL(req.url).pathname.endsWith("/uat.json")) {   // the page and the tester checklist: network first
     e.respondWith(
       fetch(req)
-        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put("index.html", copy)); return res; })
-        .catch(() => caches.match("index.html"))
+        .then(res => { const copy = res.clone(); caches.open(VERSION).then(c => c.put(req.mode === "navigate" ? "index.html" : req, copy)); return res; })
+        .catch(() => caches.match(req.mode === "navigate" ? "index.html" : req))
     );
     return;
   }

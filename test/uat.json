@@ -1,5 +1,5 @@
 {
-  "version": "26.8.2",
+  "version": "26.9.0",
   "areas": [
     {
       "name": "Install and update",
@@ -654,6 +654,22 @@
           "expect": "The first step is “Pick your colours”, with nine palette cards that each show a little Halves picture: tapping one changes your picture straight away. Later steps cover the seven shapes (with picture tiles), taking away (Carve, press and hold, Impermanence), and Share or keep and Play by itself. The last card also has a link, “Halves is open source: see the code on GitHub”, that opens github.com/walkadwill/halves. After unticking, the guide no longer opens at start, but Show the guide brings it back. From the second card on, each card shows a little moving picture: a soft fingertip acting out the tip (tap, split and drag, undo, the gear, recolour, carve and gather, notes, Play by itself), on a loop, in your palette and background."
         },
         {
+          "id": "H4",
+          "title": "What's new after an update",
+          "steps": [
+            "Open Halves for the first time since it updated to this version (if you were on 26.8 or earlier, this happens once by itself)."
+          ],
+          "expect": "The guide opens on a What's new page that lists what changed since the version you last had, newest first, with a line inviting you to tap the version number 5 times for the test script. Next carries on into the guide, or Start closes it if you had the guide switched off. Close Halves and open it again: What's new does not come back."
+        },
+        {
+          "id": "H5",
+          "title": "What's new in the guide",
+          "steps": [
+            "ⓘ → Show the guide."
+          ],
+          "expect": "The first page is What's new for this version only, then the usual guide pages."
+        },
+        {
           "id": "H2",
           "title": "Autosave",
           "steps": [
@@ -725,6 +741,15 @@
             "Put two fingers on that corner and spread them apart."
           ],
           "expect": "The picture zooms in smoothly around your fingers; nothing new is placed or split by the pinch. A ⤢ button appears beside undo."
+        },
+        {
+          "id": "Z10",
+          "title": "Sharp while you pinch",
+          "steps": [
+            "Split some shapes down small, then pinch slowly to zoom in about three times, and keep your fingers on the screen.",
+            "Hold still for a second, then keep pinching in."
+          ],
+          "expect": "Edges look crisp the whole way, not blurry or blocky until you let go. Holding still, the picture is exactly as sharp as after letting go. The pinch stays smooth, with no stutter."
         },
         {
           "id": "Z2",

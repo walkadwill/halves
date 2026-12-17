@@ -37,7 +37,16 @@ if (!html.includes("<title>Halves</title>") || !html.includes('id="c"')) throw n
 await Bun.write("index.html", html);
 const version = src.match(/const APP_VERSION = "([^"]+)"/)?.[1];
 if (!version) throw new Error("build: APP_VERSION not found");
+// Every release says what changed: the first open of a new version shows its What's new page (Adam, 9 Dec 2026). No entry, no build.
+{ const wn = src.match(/const WHATS_NEW = \[([\s\S]*?)\n  \];/)?.[1];
+  if (!wn) throw new Error("build: WHATS_NEW list not found in src/halves.html");
+  const m = wn.match(new RegExp(`v: "${version.replace(/\./g, "\\.")}", items: \\[([^\\]]*)\\]`));
+  if (!m || !/"[^"]{8,}"/.test(m[1])) throw new Error(`build: no What's new entry for ${version}. Add { v: "${version}", items: [...] } at the top of WHATS_NEW in src/halves.html`); }
 await Bun.write("version.json", JSON.stringify({ version }) + "\n");
+// The offline cache is named after the version, so each release replaces every cached file (a forgotten hand bump left the old checklist on phones).
+{ const sw = await Bun.file("sw.js").text(), next = sw.replace(/const VERSION = "[^"]+";/, `const VERSION = "halves-${version}";`);
+  if (next === sw && !sw.includes(`"halves-${version}"`)) throw new Error("build: VERSION line not found in sw.js");
+  await Bun.write("sw.js", next); }
 console.log(`index.html written (${html.length} bytes), version.json = ${version}`);
 
 // User acceptance test: one list of cases (test/uat.json) becomes the tester page (uat.html) and UAT.md.

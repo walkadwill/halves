@@ -106,7 +106,7 @@ Open the page on a phone or tablet. On an iPhone or iPad, tap **Share → Add to
 
 The whole app is one HTML file, `src/halves.html`, with no dependencies. `build.ts` (run with Bun) wraps it into the published `index.html`, writes `version.json`, and builds the tester page `uat.html` and `UAT.md` from `test/uat.json`.
 
-Settled shapes are painted once onto a background layer and only shapes still growing redraw each frame. A camera draws only what's on screen, and branches smaller than a pixel are drawn as one dot, so a picture of twenty thousand shapes zooms as smoothly as one of six. Detailed repaints are spread across frames so the screen never freezes. `sw.js` caches the app for offline play.
+Settled shapes are painted once onto a background layer and only shapes still growing redraw each frame. A camera draws only what's on screen, and branches smaller than a pixel are drawn as one dot, so a picture of twenty thousand shapes zooms as smoothly as one of six. Detailed repaints are spread across frames so the screen never freezes, and while you pinch the picture is repainted at the new zoom in the same small slices, so it stays sharp mid-gesture. `sw.js` caches the app for offline play.
 
 ## Testing
 
@@ -117,6 +117,8 @@ Testing on one phone? Open [Halves with `?test`](https://walkadwill.github.io/ha
 ## Versions
 
 New features raise the main number (16, 17, 18, 19, …). Fixes and small refinements to a release raise the middle number (15.1.0, 15.2.0, …).
+
+Every release adds its entry to the top of `WHATS_NEW` in `src/halves.html`. The first time a phone opens a new version, the guide opens on a What's new page listing everything since the version that phone last ran, with the invitation to tap the version number five times for the test script. `build.ts` refuses to build a version that has no entry.
 
 - **25** · Play by itself: a demo mode that draws on its own, a fresh picture every cycle, and hands back your picture at a touch; 25.1 uses the whole canvas and recolours and carves too; 25.2 brings the guide up to date, and 25.3 draws the little sample cards with tighter gaps
 - **24** · Blocks: unequal rectangles, cut across the longer side, with gaps or black lines; 24.1 quiets the live groove while a recorded clip plays; 24.2 fixes a snag when switching apps; 24.3 adds Hairline and None spacing, 24.4 gives each shape its best spacing, and in 24.5 blocks fold back to whole squares in other shapes and return when you pick Blocks again
