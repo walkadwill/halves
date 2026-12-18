@@ -137,7 +137,9 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .pnav { justify-content: space-between; }
 #pSw { min-height: 34px; }
 #guide { position: fixed; inset: 0; z-index: 7; background: rgba(5, 6, 8, 0.72); display: grid; place-items: center; padding: 24px max(16px, env(safe-area-inset-right, 0px)) 24px max(16px, env(safe-area-inset-left, 0px)); }
-.gcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: 22px 20px 18px; width: min(380px, 100%); display: grid; gap: 12px; }
+.gcard { background: var(--sheet); border: 1px solid var(--rule); border-radius: 20px; padding: 22px 20px 18px; width: min(380px, 100%); display: flex; flex-direction: column; gap: 12px; max-height: 100%; overflow-y: auto; }
+.gcard .gdots { margin-top: auto; }
+#gNext, #gBack { min-width: 6.5em; justify-content: center; text-align: center; }   /* Next and Start take the same width, so the button never shifts */   /* the card keeps one height (the tallest card), so spare room sits above the dots and Next never moves (Adam, 19 Dec) */
 .gcard h2 { margin: 0; font-size: 19px; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); text-wrap: balance; }
 .gcard p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--ink); }
 .gart { min-height: 92px; display: flex; align-items: center; justify-content: center; gap: 10px; color: var(--ink); font-size: 30px; }
@@ -2373,7 +2375,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;
   const gPal = () => `<span class="gcards">${PALETTES.map((p, i) => `<button type="button" class="card" data-gpal="${i}" aria-pressed="${i === pal}"><canvas data-gcard="${i}"></canvas>${palName(p).replace(/[<&]/g, "")}</button>`).join("")}</span>`;
   const WHATS_NEW = [
-    { v: "26.10.1", items: ["The guide has a Skip button on every card, and the phone Back button closes it too."] },
+    { v: "26.10.1", items: ["The guide has a Skip button on every card, and the phone Back button closes it too.", "Every guide card is the same size, so Next stays in one spot and you can tap straight through."] },
     { v: "26.10.0", items: ["Clear asks you to tap again, so a stray tap can no longer wipe your picture.", "Back closes an open panel instead of leaving Halves.", "The buttons along the bottom sit on a soft dark backing, so they show over light shapes.", "A big picture shows a note while it opens or gets ready to share.", "Leaving Blocks says your block cuts are kept: switch back to Blocks to see them."] },
     { v: "26.9.0", items: ["Zoom stays sharp while you pinch, not only when you let go.", "On an iPad, the picture fills the whole screen: four big shapes across and three down. The buttons sit closer to the bottom edge.", "Sound keeps up however long you play, so Play by itself no longer lags and stops.", "After turning the screen, a tap is never mistaken for a zoom.", "After each update, this page shows what changed."] },
     { v: "26.8.1", items: ["Shapes start with a fine hairline gap."] },
@@ -2498,7 +2500,16 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     $("gSkip").hidden = gi === (guideOnlyNew ? 0 : GUIDE.length - 1);   // the last card already says Start
     $("gNext").textContent = T(gi === (guideOnlyNew ? 0 : GUIDE.length - 1) ? "Start" : "Next");
   }
-  function openGuide(onlyNew) { guideOnlyNew = onlyNew === true; gi = guideFrom; $("gShow").checked = guideWanted(); closeSheets(); renderGuide(); try { history.pushState({ halves: "guide" }, ""); } catch {} $("guide").hidden = false; $("gNext").focus(); }
+  // Every card gets the height of the tallest, so Back, Skip and Next sit at the same spot on every card and a thumb can tap through.
+  function fitGuideHeight() {
+    const card = document.querySelector(".gcard"), keep = gi, last = guideOnlyNew ? gi : GUIDE.length - 1;
+    if ($("guide").hidden) return;
+    card.style.minHeight = ""; let h = 0;
+    for (gi = guideOnlyNew ? keep : guideFrom; gi <= last; gi++) { renderGuide(); h = Math.max(h, card.offsetHeight); }
+    gi = keep; renderGuide(); card.style.minHeight = h + "px";
+  }
+  addEventListener("resize", () => { clearTimeout(fitGuideHeight.t); fitGuideHeight.t = setTimeout(fitGuideHeight, 150); });
+  function openGuide(onlyNew) { guideOnlyNew = onlyNew === true; gi = guideFrom; $("gShow").checked = guideWanted(); closeSheets(); renderGuide(); try { history.pushState({ halves: "guide" }, ""); } catch {} $("guide").hidden = false; fitGuideHeight(); $("gNext").focus(); }
   function closeGuide() { $("guide").hidden = true; guideFrom = 0; newList = WHATS_NEW.filter(e => e.v === APP_VERSION); guideOnlyNew = false; }
   $("gNext").onclick = () => { if (!guideOnlyNew && gi < GUIDE.length - 1) { gi++; renderGuide(); } else closeGuide(); };
   $("gBack").onclick = () => { if (gi > guideFrom) { gi--; renderGuide(); } };
@@ -2747,7 +2758,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     progsFor = -1; buildPickers(); renderVoices(true); syncUi(); weather();
     $("surpriseNote").textContent = T("A random look and sound. Your picture stays.");
     $("verLabel").textContent = T("Version {v}", { v: APP_VERSION });
-    if (!$("guide").hidden) renderGuide();
+    if (!$("guide").hidden) fitGuideHeight();
   }
   window.__halvesLang = { set: code => { langPref = code; relang(); }, now: () => LANG, pref: () => langPref };
   function start(data) {

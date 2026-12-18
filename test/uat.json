@@ -998,6 +998,15 @@
             "Open the guide again and press the phone Back button (Android)."
           ],
           "expect": "Skip guide shows on every card except the last (which says Start) and closes the guide straight away. Back also closes it, and you stay in Halves."
+        },
+        {
+          "id": "N8",
+          "title": "Next stays put",
+          "steps": [
+            "Open the guide (ⓘ → guide, or reopen Halves).",
+            "Rest your thumb on Next and tap through every card without moving it."
+          ],
+          "expect": "Every card is the same size, Next is under your thumb on every card, and the last tap (Start) closes the guide."
         }
       ]
     }

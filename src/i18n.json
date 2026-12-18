@@ -100,6 +100,7 @@
     "Leaving Blocks says your block cuts are kept: switch back to Blocks to see them.": { "ko": "블록에서 다른 모양으로 바꾸면 블록 조각이 남아 있다고 알려 줘요. 블록으로 돌아가면 다시 보여요.", "ja": "ブロックから切り替えると、分割が残っていることをお知らせします。ブロックに戻すと見えます。", "fr": "En quittant Blocs, un message indique que vos découpes sont conservées : revenez à Blocs pour les voir." },
     "Skip guide": { "ko": "안내 건너뛰기", "ja": "ガイドをスキップ", "fr": "Passer le guide" },
     "The guide has a Skip button on every card, and the phone Back button closes it too.": { "ko": "안내의 모든 카드에 건너뛰기 버튼이 생겼고, 휴대폰의 뒤로 가기 버튼으로도 닫을 수 있어요.", "ja": "ガイドのどのカードにもスキップボタンが付き、スマホの戻るボタンでも閉じられます。", "fr": "Le guide a un bouton Passer sur chaque carte, et le bouton Retour du téléphone le ferme aussi." },
+    "Every guide card is the same size, so Next stays in one spot and you can tap straight through.": { "ko": "안내 카드의 크기가 모두 같아져서 다음 버튼이 늘 같은 자리에 있어요. 엄지로 계속 눌러 넘길 수 있어요.", "ja": "ガイドのカードがすべて同じ大きさになり、「次へ」がいつも同じ位置に。続けてタップで進めます。", "fr": "Toutes les cartes du guide ont la même taille : Suivant reste au même endroit et vous pouvez avancer d’un pouce." },
     "Clear": { "ko": "지우기", "ja": "消去", "fr": "Effacer" },
     "▶ Play by itself": { "ko": "▶ 저절로 그리기", "ja": "▶ 自動で描く", "fr": "▶ Dessiner tout seul" },
     "FX": {"ko": "효과", "ja": "エフェクト", "fr": "Effets"},
