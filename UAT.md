@@ -1,4 +1,4 @@
-# Halves · user acceptance test (version 26.9.0)
+# Halves · user acceptance test (version 26.10.0)
 
 Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your phone, mark each case, and send the copied results. This file is generated from `test/uat.json` by `bun build.ts`.
 
@@ -8,7 +8,7 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 |---|---|---|---|
 | A1 | Open Halves | 1. Open walkadwill.github.io/halves in Safari (iPhone, iPad) or Chrome (Android). | A black screen says TAP ANYWHERE, with a gear bottom left, a speaker next to it, and ⓘ bottom right. The guide opens on top. |
 | A2 | Add to home screen | 1. iPhone or iPad: Share → Add to Home Screen → Add. Android: ⋮ menu → Add to home screen.<br>2. Open Halves from the new icon. | The Halves icon (circles on black) is on the home screen. The app opens full screen with no browser bar. |
-| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.9.0. |
+| A3 | Version number | 1. Tap ⓘ (bottom right). | The info sheet shows Version 26.10.0. |
 | A4 | Works offline | 1. Open Halves once with internet, then close it.<br>2. Turn on aeroplane mode.<br>3. Open Halves from the home screen icon. | Halves opens and you can draw. Turn aeroplane mode off afterwards. |
 | A5 | Tester card | 1. Open walkadwill.github.io/halves/?test (or tap the tester-card link at the top of the tester page).<br>2. Read the case at the top, do it in the app, then tap Pass, Fail or Skip.<br>3. Swipe the card sideways, or use ‹ ›, to move between cases. Tap – to shrink it, tap the case name to open it again.<br>4. Tap ⋯, add your name and phone, then Copy results.<br>5. Close Halves and open it again (the home-screen icon too).<br>6. On an iPhone or iPad home-screen app: tap ⓘ, then tap the version number five times. | The card stays at the top over the app and the settings. Marking a case moves to the next one. Results copy as a list. The card comes back after reopening until you tap ⋯ → End testing twice. On iPhone and iPad the home-screen app keeps its own storage, so five taps on the version number turn the card on or off there (the page reloads). |
 
@@ -157,3 +157,14 @@ Testers: open [uat.html](https://walkadwill.github.io/halves/uat.html) on your p
 | L2 | Choose a language | 1. Open ⚙︎ → Draw tab → Language.<br>2. Tap 한국어, then 日本語, then Français, then English. | Each tap switches every label, hint and button at once, with no English left over (beat names such as Liquid DnB stay as they are). Your picture and settings are unchanged. |
 | L3 | Language is remembered | 1. Choose 日本語 under Draw → Language.<br>2. Close Halves fully and open it again. | Halves opens in Japanese. Choosing Phone's language goes back to following the phone. |
 | L4 | Nothing spills over | 1. In each language, open every settings tab, the guide (ⓘ → Show the guide), and Share or keep. | No text is cut off, overlaps a button, or runs off the screen. Korean breaks lines between words, not mid-word. |
+
+## New in 26.10.0
+
+| ID | Case | Steps | Expected |
+|---|---|---|---|
+| N1 | Clear asks first | 1. Draw a few shapes.<br>2. Open ⚙ → Draw and tap Clear once.<br>3. Wait 4 seconds, then tap Clear twice quickly. | The first tap changes the button to Tap again to clear and nothing is wiped; after 3 seconds it goes back to Clear. Two quick taps clear the picture, and ↩ brings it back. |
+| N2 | Back closes a panel (Android) | 1. Tap ⓘ to open the info sheet.<br>2. Press the phone Back button (or swipe back).<br>3. Open ⚙, then press Back again. | Each time the panel closes and you stay in Halves with your picture. |
+| N3 | Bottom icons over light shapes | 1. Pick a light palette (Paper or Greyscale) and fill the bottom of the screen with light shapes. | The gear, speaker, undo and ⓘ icons each sit on a soft dark circle and are easy to see. |
+| N4 | Big picture notes | 1. Make a very detailed picture (a few thousand splits).<br>2. Close Halves fully and open it again.<br>3. Tap share (Picture). | While it opens, Opening your picture… shows in the middle. While the share preview builds, Making your picture… shows. Neither sits there with no message. |
+| N5 | Leaving Blocks | 1. Pick Shape → Blocks and split some squares.<br>2. Switch to any other shape.<br>3. Switch back to Blocks. | On switching away, a note says Your block cuts are kept. Switch back to Blocks to see them. Back in Blocks, the cuts are all there. |
+| N6 | What is new | 1. Update from 26.9.0 and open Halves. | The What is new page lists the five changes in this release and mentions the 5-tap tester script under ⓘ. |

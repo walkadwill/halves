@@ -1,5 +1,5 @@
 {
-  "version": "26.9.0",
+  "version": "26.10.0",
   "areas": [
     {
       "name": "Install and update",
@@ -927,6 +927,67 @@
             "In each language, open every settings tab, the guide (ⓘ → Show the guide), and Share or keep."
           ],
           "expect": "No text is cut off, overlaps a button, or runs off the screen. Korean breaks lines between words, not mid-word."
+        }
+      ]
+    },
+    {
+      "name": "New in 26.10.0",
+      "cases": [
+        {
+          "id": "N1",
+          "title": "Clear asks first",
+          "steps": [
+            "Draw a few shapes.",
+            "Open ⚙ → Draw and tap Clear once.",
+            "Wait 4 seconds, then tap Clear twice quickly."
+          ],
+          "expect": "The first tap changes the button to Tap again to clear and nothing is wiped; after 3 seconds it goes back to Clear. Two quick taps clear the picture, and ↩ brings it back."
+        },
+        {
+          "id": "N2",
+          "title": "Back closes a panel (Android)",
+          "steps": [
+            "Tap ⓘ to open the info sheet.",
+            "Press the phone Back button (or swipe back).",
+            "Open ⚙, then press Back again."
+          ],
+          "expect": "Each time the panel closes and you stay in Halves with your picture."
+        },
+        {
+          "id": "N3",
+          "title": "Bottom icons over light shapes",
+          "steps": [
+            "Pick a light palette (Paper or Greyscale) and fill the bottom of the screen with light shapes."
+          ],
+          "expect": "The gear, speaker, undo and ⓘ icons each sit on a soft dark circle and are easy to see."
+        },
+        {
+          "id": "N4",
+          "title": "Big picture notes",
+          "steps": [
+            "Make a very detailed picture (a few thousand splits).",
+            "Close Halves fully and open it again.",
+            "Tap share (Picture)."
+          ],
+          "expect": "While it opens, Opening your picture… shows in the middle. While the share preview builds, Making your picture… shows. Neither sits there with no message."
+        },
+        {
+          "id": "N5",
+          "title": "Leaving Blocks",
+          "steps": [
+            "Pick Shape → Blocks and split some squares.",
+            "Switch to any other shape.",
+            "Switch back to Blocks."
+          ],
+          "expect": "On switching away, a note says Your block cuts are kept. Switch back to Blocks to see them. Back in Blocks, the cuts are all there."
+        },
+        {
+          "id": "N6",
+          "title": "What is new",
+          "steps": [
+            "Update from 26.9.0 and open Halves."
+          ],
+          "expect": "The What is new page lists the five changes in this release and mentions the 5-tap tester script under ⓘ."
         }
       ]
     }
