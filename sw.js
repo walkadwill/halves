@@ -1,7 +1,7 @@
 // Halves service worker: keeps the app's own files on the device so it plays offline.
 // VERSION is stamped from the app version by build.ts, so every release replaces the cached copies (26.8.0 and 26.8.1 forgot
 // the hand bump and phones kept the 26.6.0 tester checklist, 83 cases instead of 93; Adam, 9 Dec 2026).
-const VERSION = "halves-26.10.0";
+const VERSION = "halves-26.10.1";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png", "apple-touch-icon.png", "icon-maskable-512.png", "uat.json"];
 
 self.addEventListener("install", e => {

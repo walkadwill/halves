@@ -1,5 +1,5 @@
 {
-  "version": "26.10.0",
+  "version": "26.10.1",
   "areas": [
     {
       "name": "Install and update",
@@ -931,7 +931,7 @@
       ]
     },
     {
-      "name": "New in 26.10.0",
+      "name": "New in 26.10",
       "cases": [
         {
           "id": "N1",
@@ -988,6 +988,16 @@
             "Update from 26.9.0 and open Halves."
           ],
           "expect": "The What is new page lists the five changes in this release and mentions the 5-tap tester script under ⓘ."
+        },
+        {
+          "id": "N7",
+          "title": "Skip the guide",
+          "steps": [
+            "Tap ⓘ and open the guide (or reopen Halves with the guide tickbox on).",
+            "Tap Next twice, then tap Skip guide.",
+            "Open the guide again and press the phone Back button (Android)."
+          ],
+          "expect": "Skip guide shows on every card except the last (which says Start) and closes the guide straight away. Back also closes it, and you stay in Halves."
         }
       ]
     }

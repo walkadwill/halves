@@ -161,6 +161,8 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 .gdots span { width: 6px; height: 6px; border-radius: 50%; background: var(--rule); }
 .gdots span.on { background: var(--ink); }
 .gnav { justify-content: space-between; }
+.gnav .gskip { background: none; border: 0; color: var(--muted); font: 600 13.5px/1 var(--ui); padding: 10px 8px; cursor: pointer; text-underline-offset: 3px; }
+.gnav .gskip:hover { color: var(--ink); text-decoration: underline; }
 .gcard p.glink { margin: -4px 0 0; font-size: 13.5px; color: var(--muted); }
 .gcard p.glink a { color: inherit; text-underline-offset: 3px; }
 .gshow { display: flex; gap: 8px; align-items: center; font-size: 12.5px; color: var(--muted); }
@@ -388,6 +390,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     <div class="gdots" id="gDots" aria-hidden="true"></div>
     <div class="row gnav">
       <button class="t" id="gBack" type="button">Back</button>
+      <button class="gskip" id="gSkip" type="button">Skip guide</button>
       <button class="t" id="gNext" type="button" aria-pressed="true">Next</button>
     </div>
     <label class="gshow"><input type="checkbox" id="gShow" checked> Show this guide when Halves opens</label>
@@ -411,7 +414,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
 
 <script>
 (() => {
-  const APP_VERSION = "26.10.0";                           // bump with every published release; build.ts writes version.json from this
+  const APP_VERSION = "26.10.1";                           // bump with every published release; build.ts writes version.json from this
   // ---------- languages: English is the key; build.ts puts src/i18n.json in the page as window.HALVES_I18N ----------
   // The phone's own language is used unless one is chosen under Draw → Language. Anything missing falls back to English.
   const I18N = window.HALVES_I18N || { langs: { en: "English" }, strings: {} };
@@ -2370,6 +2373,7 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
   const dot = (c, s) => `<i style="width:${s}px;height:${s}px;background:${c}"></i>`;
   const gPal = () => `<span class="gcards">${PALETTES.map((p, i) => `<button type="button" class="card" data-gpal="${i}" aria-pressed="${i === pal}"><canvas data-gcard="${i}"></canvas>${palName(p).replace(/[<&]/g, "")}</button>`).join("")}</span>`;
   const WHATS_NEW = [
+    { v: "26.10.1", items: ["The guide has a Skip button on every card, and the phone Back button closes it too."] },
     { v: "26.10.0", items: ["Clear asks you to tap again, so a stray tap can no longer wipe your picture.", "Back closes an open panel instead of leaving Halves.", "The buttons along the bottom sit on a soft dark backing, so they show over light shapes.", "A big picture shows a note while it opens or gets ready to share.", "Leaving Blocks says your block cuts are kept: switch back to Blocks to see them."] },
     { v: "26.9.0", items: ["Zoom stays sharp while you pinch, not only when you let go.", "On an iPad, the picture fills the whole screen: four big shapes across and three down. The buttons sit closer to the bottom edge.", "Sound keeps up however long you play, so Play by itself no longer lags and stops.", "After turning the screen, a tap is never mistaken for a zoom.", "After each update, this page shows what changed."] },
     { v: "26.8.1", items: ["Shapes start with a fine hairline gap."] },
@@ -2491,12 +2495,15 @@ span.small, p.small { font-size: 12.5px; color: var(--muted); }
     requestAnimationFrame(gaRun);
     $("gDots").innerHTML = (guideOnlyNew ? GUIDE.slice(0, 1) : GUIDE.slice(guideFrom)).map((_, k, a, i = k + guideFrom) => `<span class="${i === gi ? "on" : ""}"></span>`).join("");
     $("gBack").disabled = gi === guideFrom;
+    $("gSkip").hidden = gi === (guideOnlyNew ? 0 : GUIDE.length - 1);   // the last card already says Start
     $("gNext").textContent = T(gi === (guideOnlyNew ? 0 : GUIDE.length - 1) ? "Start" : "Next");
   }
-  function openGuide(onlyNew) { guideOnlyNew = onlyNew === true; gi = guideFrom; $("gShow").checked = guideWanted(); closeSheets(); renderGuide(); $("guide").hidden = false; $("gNext").focus(); }
+  function openGuide(onlyNew) { guideOnlyNew = onlyNew === true; gi = guideFrom; $("gShow").checked = guideWanted(); closeSheets(); renderGuide(); try { history.pushState({ halves: "guide" }, ""); } catch {} $("guide").hidden = false; $("gNext").focus(); }
   function closeGuide() { $("guide").hidden = true; guideFrom = 0; newList = WHATS_NEW.filter(e => e.v === APP_VERSION); guideOnlyNew = false; }
   $("gNext").onclick = () => { if (!guideOnlyNew && gi < GUIDE.length - 1) { gi++; renderGuide(); } else closeGuide(); };
   $("gBack").onclick = () => { if (gi > guideFrom) { gi--; renderGuide(); } };
+  $("gSkip").onclick = () => closeGuide();                     // leave the guide from any card (Adam, 19 Dec)
+  addEventListener("popstate", () => { if (!$("guide").hidden) closeGuide(); });   // phone Back leaves the guide too
   $("gArt").onclick = e => { const b = e.target.closest("[data-gpal]"); if (!b) return; setPalette(+b.dataset.gpal); saveSoon(); renderGuide(); };
   $("gShow").onchange = () => { try { localStorage.setItem(gShowKey, $("gShow").checked ? "on" : "off"); } catch {} };
   $("guideAgain").onclick = () => { newList = WHATS_NEW.filter(e => e.v === APP_VERSION); guideFrom = 0; openGuide(false); };
